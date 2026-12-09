@@ -19,7 +19,7 @@ roadmap:
 - [x] save game in the browser (cash, upgrades, stats, high scores)
 - [x] day and night cycle and fog rolling in, with lighting changes
 - [x] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
-- [ ] earnings and spending (done: fuel + pumps; left: repairs after crashes, rent due every few in-game days, tow when empty)
+- [ ] earnings and spending (done: fuel + pumps; done: repairs after crashes (body %, power loss, smoke, pump repair), tow on Y; left: rent due every few in-game days)
 - [ ] home base: a small apartment screen to rest, end the shift, upgrade furniture
 - [ ] in-game phone ui: fare offers, messages from regular passengers, bank balance, map
 - [ ] passenger personalities and short dialogue, ratings that unlock better fares
@@ -32,9 +32,7 @@ roadmap:
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
 ## today's request
-radio is done. now the garage upgrade at the top of the roadmap.
-(done: radio -- 3 stations, R key, hud widget, pause volume slider, saved station.)
-add an in-car radio with 3 stations. each station has its own original music generated with web audio (for example: lo-fi beats, upbeat synth pop, mellow jazz), a station name and a short dj-style intro text. switch stations with a key (r) and a small radio widget in the hud that shows the station name; include an off position. radio volume follows the master volume and has its own slider in the pause menu; remember the last station in the save. music must be original, no real songs or real station names.
+none
 <!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
 
 ## log
@@ -46,3 +44,4 @@ add an in-car radio with 3 stations. each station has its own original music gen
 2026-12-08 22h Pacific: garage rims (5 styles), window tint, side-stripe liveries, 60s test drive, readme. 5 commits (visual check not possible in sandbox, syntax-checked only).
 2026-12-08 23h Pacific: tuning shop: per-car parts and sliders (gearing, brake bias, camber with visible tilt, coilovers, tire pressure, turbo + boost gauge, rear wing, steering lock, exhaust), live stat bars, presets set sliders. 8 commits (syntax-checked only, no browser in sandbox).
 2026-12-09 08h Pacific: fuel system (tank, gauge, empty cut-out, 12 pump stations with map pins, auto refuel), fuel tank upgrade, plan checkoffs. 6 commits (syntax-checked only).
+2026-12-09 09h Pacific: body damage from crashes (hud bar, power loss, bonnet smoke, saved), repairs at the pumps, tow on Y when out of fuel, controls page and readme. 3 commits (syntax-checked only).
