@@ -28,6 +28,10 @@
   #garage .buy { padding: 8px 14px; min-width: 96px; background: #ffcc4d; color: #14181f; font-weight: 800; } #garage .buy[disabled] { background: rgba(246,243,230,.14); color: rgba(246,243,230,.5); cursor: default; }
   #garage input[type=range] { flex: 1; min-width: 120px; accent-color: #ffcc4d; } #garage .sl { display: flex; align-items: center; gap: 10px; padding: 5px 0; } #garage .sl > span { width: 108px; } #garage .sl small { margin: 0; width: 44px; } #garage .sl em { width: 44px; font-style: normal; color: #ffcc4d; text-align: right; }
   #garage .close { padding: 9px 16px; background: rgba(246,243,230,.12); } #garage .wipe { background: none; color: rgba(246,243,230,.45); font-weight: 500; margin-top: 16px; padding: 0; text-decoration: underline; }
+  #touch { position: fixed; inset: 0; z-index: 4; display: none; pointer-events: none; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #touch.on { display: block; } #touch button { position: absolute; pointer-events: auto; touch-action: none; font: 800 15px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.5); border: 2px solid rgba(246,243,230,.28); border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+  #touch button.d { background: rgba(255,204,77,.55); color: #14181f; }
+  #touch .big { width: 84px; height: 84px; font-size: 26px; } #touch .mid { width: 62px; height: 62px; } #touch .sm { width: 46px; height: 46px; font-size: 12px; }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
@@ -1686,6 +1690,15 @@ const ALIAS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRigh
 addEventListener('keydown', e => { const c = ALIAS[e.code] || e.code; if (USED.includes(c) || ALIAS[e.code]) e.preventDefault(); if (!e.repeat) press(c); keys[c] = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); } });            // switching tabs pauses the drive
 addEventListener('keyup', e => { keys[ALIAS[e.code] || e.code] = false; });
+// touch controls: on-screen buttons feed the same keys as the keyboard (shown on the first touch, so a laptop never sees them)
+const touchEl = document.createElement('div'); touchEl.id = 'touch';
+{ const B = [['KeyA', '\u25C0', 'big', 'left:18px;bottom:22px'], ['KeyD', '\u25B6', 'big', 'left:116px;bottom:22px'], ['KeyW', 'gas', 'big', 'right:18px;bottom:22px'], ['KeyS', 'brake', 'mid', 'right:112px;bottom:22px'], ['Space', 'hand', 'mid', 'right:112px;bottom:92px'],
+    ['KeyE', 'horn', 'sm', 'right:30px;bottom:122px'], ['KeyC', 'cam', 'sm', 'right:30px;bottom:178px'], ['KeyM', 'map', 'sm', 'left:22px;bottom:122px'], ['Escape', 'II', 'sm', 'left:22px;top:22px']];
+  for (const [code, label, size, pos] of B) { const b = document.createElement('button'); b.textContent = label; b.className = size; b.style.cssText = pos; b.dataset.k = code;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} audio(); b.classList.add('d'); if (!keys[code]) press(code); keys[code] = true; });
+    const up = e => { e.preventDefault(); b.classList.remove('d'); keys[code] = false; }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault()); touchEl.appendChild(b); }
+  document.body.appendChild(touchEl); }
+let touchOn = false; addEventListener('touchstart', () => { if (!touchOn) { touchOn = true; touchEl.classList.add('on'); } }, { passive: true });
 // gamepad: triggers and buttons feed the same keys as the keyboard, the left stick steers in analog
 const PADMAP = { 0: 'Space', 2: 'KeyE', 3: 'KeyC', 4: 'KeyQ', 5: 'KeyH', 8: 'KeyM', 9: 'Escape', 10: 'KeyU', 11: 'KeyP', 12: 'KeyR', 13: 'KeyF', 14: 'KeyG', 15: 'KeyB' };
 const padPrev = {}; let padSteer = 0, padOn = false;
@@ -2095,6 +2108,7 @@ function drawBig() {            // north-up map of the streets a few kilometres 
 function hud(dt) {
   const W0 = hudC.width, H0 = hudC.height, k = clamp(Math.min(W0 / 1100, H0 / 760), 0.55, 1), W = W0 / k, H = H0 / k; hudK = k; hits = [];
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W0, H0); g.setTransform(k, 0, 0, k, 0, 0);
+  { const sv = mode === 'play' ? 'visible' : 'hidden'; if (touchEl.style.visibility !== sv) touchEl.style.visibility = sv; }            // touch buttons only while driving
   if (mode === 'menu') {
     g.fillStyle = 'rgba(12,18,26,.35)'; g.fillRect(0, 0, W, H);
     g.lineJoin = 'round'; g.font = `800 92px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(15,20,28,.8)'; g.lineWidth = 10; g.strokeText('fog city cab', W / 2, H / 2 - 110); g.fillStyle = INK; g.fillText('fog city cab', W / 2, H / 2 - 110);
