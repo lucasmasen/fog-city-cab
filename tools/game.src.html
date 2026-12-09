@@ -1485,7 +1485,7 @@ function stepPeds(dt) {
 const NAMES = ['maya', 'dre', 'priya', 'tomas', 'june', 'kenji', 'lola', 'marcus', 'ines', 'omar', 'rosa', 'theo', 'aiko', 'luis', 'nadia', 'ben'];            // even = women, odd = men
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
-let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['B', 'next car you own'], ['P', 'garage'], ['T', 'mode: taxi, sprint, free roam'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'back on the road'], ['esc', 'pause']];
+let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['B', 'next car you own'], ['P', 'garage'], ['T', 'mode: taxi, sprint, free roam'], ['J', 'jump'], ['K', 'graphics quality'], ['U', 'back on the road'], ['esc', 'pause']];
 let summ = null; let money = 0, trips = 0, job = null, mode = 'menu', cam = 0, shake = 0, rideT = 0, band = 5;
 const toastQ = [], pax = peds[PAX], leaver = peds[LEAVER];
 const mark = (() => {
@@ -1582,7 +1582,7 @@ function stepJob(dt) {
 
 // ---------------------------------------------------------------- input and sound
 const keys = {};
-const USED = ['Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyC', 'KeyF'];
+const USED = ['Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyU', 'KeyC', 'KeyF'];
 const ALIAS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
 addEventListener('keydown', e => { const c = ALIAS[e.code] || e.code; if (USED.includes(c) || ALIAS[e.code]) e.preventDefault(); if (!e.repeat) press(c); keys[c] = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); } });            // switching tabs pauses the drive
@@ -1702,7 +1702,7 @@ function press(code) {
   if (code === 'KeyT') { activity = (activity + 1) % ACTS.length; clearJob(); toast('mode: ' + ACTS[activity], '#9fd0ff'); }
   if (code === 'KeyJ' && P.air === 0 && !P.hold && !P.tun) { P.air = 0.01; P.yv = 13.2; P.jmp = true; P.over = 0; P.lastOver = null; }
   if (code === 'KeyE') horn();
-  if (code === 'KeyR') respawn('back on the road');
+  if (code === 'KeyU') respawn('back on the road');
 }
 function respawn(msg) { const s = P.safe; P.x = s.x; P.z = s.z; P.th = s.th; P.y = s.y; P.vx = P.vz = P.yv = P.gv = 0; P.air = 0; if (msg) toast(msg); }
 
@@ -1894,7 +1894,7 @@ function hud(dt) {
     text('the real map. every street in san francisco.', W / 2, H / 2 - 40, 22, INK, 'center', 600);
     panel(W / 2 - 350, H / 2, 700, 118);
     text('W gas     S brake (again when stopped = reverse)     A D steer     space handbrake: drift, or hold with W for a burnout', W / 2, H / 2 + 30, 13, INK, 'center', 700);
-    text('C change camera     M big map     Q look back     E horn     F day / sunset / night     G weather     H high beams     N mute     R reset     esc pause     B change car     T mode (taxi / sprint / free roam)     J jump', W / 2, H / 2 + 58, 14, INK, 'center', 700);
+    text('C change camera     M big map     Q look back     E horn     F day / sunset / night     G weather     H high beams     N mute     U back on road     esc pause     B change car     T mode (taxi / sprint / free roam)     J jump', W / 2, H / 2 + 58, 14, INK, 'center', 700);
     text('stop next to the person waving. drive smooth: they rate you, and hitting anyone costs you.', W / 2, H / 2 + 90, 14, DIM, 'center', 600);
     if (ST.fares) text('welcome back: ' + ST.fares + ' rides, $' + Math.round(ST.earned) + ' earned, ' + (ST.meters / 1609.34).toFixed(1) + ' mi driven', W / 2, H / 2 + 138, 15, '#ffcc4d', 'center', 700);
     if (Math.floor(performance.now() / 600) % 2) text('press space or click', W / 2, H / 2 + 175, 26, INK, 'center', 800);
@@ -1938,7 +1938,7 @@ function hud(dt) {
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
   }
-  if (W > 700) text('C camera   M map   Q look back   E horn   F time   G weather   H beams   N mute   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   R reset   esc pause', 204, H - 34, 12, DIM);
+  if (W > 700) text('C camera   M map   Q look back   E horn   F time   G weather   H beams   N mute   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   U back on road   esc pause', 204, H - 34, 12, DIM);
 }
 
 // ---------------------------------------------------------------- loop

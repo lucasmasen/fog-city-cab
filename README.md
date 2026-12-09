@@ -25,6 +25,7 @@ Drive to the person waving, stop next to them, then take them where they want to
 | T | mode: taxi, sprint, free roam |
 | Esc | pause: career stats, volume, graphics quality (H on the pause screen lists every key) |
 | N | mute |
+| U | put the cab back on the road |
 
 ## Features
 
