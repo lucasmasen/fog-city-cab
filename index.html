@@ -21,6 +21,7 @@
   #garage .sw { width: 34px; height: 34px; border-radius: 50%; margin: 0 7px 6px 0; outline: 2px solid rgba(246,243,230,.25); } #garage .sw.on { outline: 3px solid #ffcc4d; }
   #garage .row { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-top: 1px solid rgba(246,243,230,.1); } #garage .row > div:first-child { flex: 1; }
   #garage .pips { display: flex; gap: 5px; } #garage .pips i { width: 26px; height: 8px; border-radius: 4px; background: rgba(246,243,230,.18); } #garage .pips i.f { background: #ffcc4d; }
+  #garage .lvl { color: #ffcc4d; font-size: 13px; }
   #garage .stats { display: grid; gap: 6px; margin: 4px 0 2px; } #garage .st { display: flex; align-items: center; gap: 10px; } #garage .st > span { width: 62px; color: rgba(246,243,230,.7); font-weight: 600; }
   #garage .bar { position: relative; flex: 1; height: 9px; border-radius: 5px; background: rgba(246,243,230,.14); overflow: hidden; } #garage .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #ffcc4d; } #garage .bar b { position: absolute; top: 0; bottom: 0; background: #7df0a0; }
   #garage .st em { width: 112px; font-style: normal; text-align: right; font-size: 12px; color: rgba(246,243,230,.7); }
@@ -1004,6 +1005,7 @@ const UPS = [{ k: 'pow', n: 'power', d: '+10% pull per stage', cost: [300, 600, 
 const TUNES = [{ n: 'balanced', d: 'as built', pow: 1, grip: 1, brk: 1 }, { n: 'drift', d: 'loose tail, a bit more power', pow: 1.06, grip: 0.72, brk: 1 }, { n: 'track', d: 'more grip and brakes, a bit less power', pow: 0.95, grip: 1.12, brk: 1.08 }];
 function carUp(i) { const u = SAVE.up[i]; if (u && u.int === undefined) u.int = 0; return u || (SAVE.up[i] = { pow: 0, brk: 0, chs: 0, int: 0 }); }
 function carStats(i, up) { const gI = GARAGE[i], u = up || carUp(i), t = TUNES[SAVE.tune[i] || 0]; return { pow: gI.pow * (1 + 0.1 * u.pow) * t.pow, grip: gI.grip * (1 + 0.08 * u.chs) * t.grip, brk: (1 + 0.12 * u.brk) * t.brk }; }
+function cabLevel() { const u = carUp(garI); return 1 + u.pow + u.brk + u.chs + u.int + SAVE.owned.length - 1; }
 function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; }
 function setCar(i) { garI = i; const gI = GARAGE[i], old = car, col = SAVE.col[i] !== undefined ? SAVE.col[i] : gI.col; car = makeCar(col, gI.kind, gI.tag); car.position.copy(old.position); car.rotation.copy(old.rotation); scene.remove(old); scene.add(car); applyTune(); setTime(timeIdx); }
 const PLACES = [
@@ -1983,6 +1985,7 @@ function hud(dt) {
   }
   panel(22, 22, 290, 124); text((money < 0 ? '-$' : '$') + Math.abs(money), 40, 50, 30, money < 0 ? '#ff6b61' : '#7df0a0', 'left', 800);
   text((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road', 40, 82, 14, DIM);
+  text('cab lvl ' + cabLevel(), 296, 82, 13, '#ffcc4d', 'right', 700);
   text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn), 296, 50, 13, DIM, 'right', 700);
   { const riding = job && job.stage === 'drop';            // no ratings: a fare pays more the faster it is delivered
     if (riding) { const m = fareMult(job.par / Math.max(rideT, 1)); text(fmtT(rideT) + ' of ' + fmtT(job.par) + '  ·  pays ' + m.toFixed(1) + 'x' + (streak > 0 ? '  ·  streak x' + (streak + 1) : ''), 40, 118, 15, m >= 1.5 ? '#7df0a0' : m >= 1 ? '#ffd24a' : '#ff6b61', 'left', 700); }
@@ -2118,7 +2121,7 @@ function setGfx(i) { SAVE.gfx = i; const q = GFX[i]; bloomOn = q.bl; renderer.se
 function saveGame() { SAVE.money = money; try { localStorage.setItem('fogcab-save', JSON.stringify(SAVE)); } catch (err) {} }
 function drawGarage() {
   const hex = c => '#' + c.toString(16).padStart(6, '0'), u = carUp(garI), cur = SAVE.col[garI] !== undefined ? SAVE.col[garI] : GARAGE[garI].col, tn = SAVE.tune[garI] || 0;
-  let h = `<div class="box"><div class="top"><h2>garage</h2><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (P)</button></div><h3>cars</h3><div class="grid">`;
+  let h = `<div class="box"><div class="top"><h2>garage</h2><span class="lvl">cab level ${cabLevel()}</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (P)</button></div><h3>cars</h3><div class="grid">`;
   GARAGE.forEach((c, i) => { const own = SAVE.owned.includes(i); h += `<button class="card${i === garI ? ' on' : ''}" data-a="car" data-i="${i}">${c.n}<small>${i === garI ? 'driving now' : own ? 'owned · click to drive' : money >= c.cost ? 'buy for $' + c.cost : '$' + c.cost + ' · need $' + (c.cost - money) + ' more'}</small></button>`; });
   h += `</div><h3>paint · free</h3><div>`; for (const c of SWATCH) h += `<button class="sw${c === cur ? ' on' : ''}" style="background:${hex(c)}" data-a="col" data-i="${c}" title="${hex(c)}"></button>`;
   h += `</div><h3>upgrades for the ${GARAGE[garI].n.replace(/ \(.*/, '')}</h3><div class="stats">`;
