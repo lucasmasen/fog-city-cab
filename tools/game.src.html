@@ -1663,6 +1663,19 @@ const ALIAS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRigh
 addEventListener('keydown', e => { const c = ALIAS[e.code] || e.code; if (USED.includes(c) || ALIAS[e.code]) e.preventDefault(); if (!e.repeat) press(c); keys[c] = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); } });            // switching tabs pauses the drive
 addEventListener('keyup', e => { keys[ALIAS[e.code] || e.code] = false; });
+// gamepad: triggers and buttons feed the same keys as the keyboard, the left stick steers in analog
+const PADMAP = { 0: 'Space', 2: 'KeyE', 3: 'KeyC', 4: 'KeyQ', 5: 'KeyH', 8: 'KeyM', 9: 'Escape', 10: 'KeyU', 11: 'KeyP', 12: 'KeyR', 13: 'KeyF', 14: 'KeyG', 15: 'KeyB' };
+const padPrev = {}; let padSteer = 0, padOn = false;
+function padBtn(code, down) { if (!!padPrev[code] === down) return; padPrev[code] = down; if (down) { if (!keys[code]) press(code); keys[code] = true; } else keys[code] = false; }
+function pollPad() {
+  let gp = null; try { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) { gp = g; break; } } catch (err) {}
+  if (!gp) { if (padOn) { padOn = false; padSteer = 0; for (const c in padPrev) padBtn(c, false); } return; }
+  if (!padOn) { padOn = true; toast('gamepad connected', '#9fd0ff'); }
+  const b = i => gp.buttons[i] ? (gp.buttons[i].value || (gp.buttons[i].pressed ? 1 : 0)) : 0;
+  let ax = gp.axes[0] || 0; ax = Math.abs(ax) < 0.12 ? 0 : Math.sign(ax) * (Math.abs(ax) - 0.12) / 0.88; padSteer = Math.sign(ax) * Math.pow(Math.abs(ax), 1.4);
+  padBtn('KeyW', b(7) > 0.15); padBtn('KeyS', b(6) > 0.15 || b(1) > 0.5);
+  for (const i in PADMAP) padBtn(PADMAP[i], b(i) > 0.5);
+}
 let vol = 1; try { const v = parseFloat(localStorage.getItem('fogcab-vol')); if (v >= 0 && v <= 1) vol = v; } catch (err) {}
 let muted = false, muteGain = null; try { muted = localStorage.getItem('fogcab-mute') === '1'; } catch (err) {}
 let ac = null, snd = null, rpm = 900, gear = 1, shiftT = 0;
@@ -1896,7 +1909,7 @@ function stepCar(dt) {
   P.slip = clamp((P.slip || 0) + (hb && Math.abs(vf) > 5 ? 4.5 : rearLock ? 1.3 * P.tf.bias / 2 : powerSlide ? 1.5 : keys.KeyW && Math.abs(vl) > 3 && Math.abs(vf) > 7 ? -0.2 : -1.8) * dt, 0, 1);
   if (!fly && P.slip > 0.3 && Math.abs(vl) > 3 && Math.abs(vf) > 7) P.driftT = (P.driftT || 0) + dt; else { if (P.driftT > 1.2) { const pay = Math.round(P.driftT * 14);            /* no cap: the longer you hold the slide, the more it pays */ money += pay; toast('drift  ' + P.driftT.toFixed(1) + ' s  +$' + pay, '#9fd0ff'); } P.driftT = 0; }            // handbrake breaks the back end loose; staying on the gas holds the slide
   vl *= Math.exp(-(fly ? 0.2 : lerp(7.5, 0.9, P.slip) * (P.grip || 1) * (1 + (P.tf ? P.tf.down : 0) * 0.03 * clamp(Math.abs(vf) / 35, 0, 1)) * (weather === 4 ? 0.76 : weather === 3 ? 0.84 : 1)) * dt);
-  const want = (keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0);
+  const want = padSteer ? -padSteer : (keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0);
   { const dS = want - P.steer, rate = (want === 0 ? 4.2 : 2.6 + 2.2 * Math.abs(dS)) / (1 + Math.abs(vf) / 70); P.steer += clamp(dS * (1 - Math.exp(-dt * 9)), -rate * dt, rate * dt); }
   P.th += P.steer * (P.tf ? P.tf.lock : 1) * lerp(3.6, 4.6, P.slip) / (1 + Math.abs(vf) / 34) * (fly ? 0.35 : 1) * clamp(vf / 5, -1, 1) * dt;
   const f2x = Math.sin(P.th), f2z = Math.cos(P.th);
@@ -2188,7 +2201,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepTow(dt); stepRent(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { pollPad(); stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepTow(dt); stepRent(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
