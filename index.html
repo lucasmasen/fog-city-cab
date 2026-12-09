@@ -1037,6 +1037,14 @@ function stepFuel(dt) {            // the engine burns more when the pedal is do
   fuel = clamp(fuel - (0.0012 + (P.thr || 0) * (0.006 + sp * 0.0004)) * dt, 0, cap);
   const f = fuel / cap; if (fuel <= 0 && fuelWarn < 3) { fuelWarn = 3; toast('out of fuel: the engine cut out', '#ff6b61'); } else if (f < 0.1 && fuelWarn < 2) { fuelWarn = 2; toast('fuel almost gone', '#ff6b61'); } else if (f < 0.25 && fuelWarn < 1) { fuelWarn = 1; toast('fuel is low', '#ffd872'); } else if (f > 0.3) fuelWarn = 0;
 }
+const RENT_EVERY = 720;            // seconds of driving between rent days
+if (typeof SAVE.rentT !== 'number') SAVE.rentT = RENT_EVERY; if (!SAVE.rentPaid) SAVE.rentPaid = 0;
+function rentDue() { return 120 + 20 * Math.min(10, cabLevel() - 1); }            // a better cab means a better parking spot
+function stepRent(dt) {
+  SAVE.rentT -= dt; if (SAVE.rentT > 0) return;
+  const r = rentDue(); money -= r; SAVE.rentPaid += r; SAVE.rentT += RENT_EVERY; chime(330);
+  toast(money < 0 ? 'rent day: -$' + r + ', you are in the red. take some fares' : 'rent day: -$' + r + ' for the parking spot', money < 0 ? '#ff6b61' : '#ffd872'); saveGame();
+}
 function cabLevel() { const u = carUp(garI); return 1 + u.pow + u.brk + u.chs + u.int + u.tnk + SAVE.owned.length - 1; }
 function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; const f = tuneFx(garI); P.grip *= f.grip; P.brk *= f.brk; P.tf = f; fitWing(); if (typeof exIdx !== 'undefined') exIdx = exFor(garI); }
 function fitWing() {            // the wing is a little rear spoiler that grows with the downforce slider
@@ -2063,6 +2071,7 @@ function hud(dt) {
   text((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road', 40, 82, 14, DIM);
   text('cab lvl ' + cabLevel(), 296, 82, 13, '#ffcc4d', 'right', 700);
   text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn), 296, 50, 13, DIM, 'right', 700);
+  { const m = Math.ceil(Math.max(0, SAVE.rentT) / 60); text('rent $' + rentDue() + ' in ' + m + 'm', 296, 100, 12, SAVE.rentT < 90 ? '#ffd872' : DIM, 'right', 700); }
   { const riding = job && job.stage === 'drop';            // no ratings: a fare pays more the faster it is delivered
     if (riding) { const m = fareMult(job.par / Math.max(rideT, 1)); text(fmtT(rideT) + ' of ' + fmtT(job.par) + '  ·  pays ' + m.toFixed(1) + 'x' + (streak > 0 ? '  ·  streak x' + (streak + 1) : ''), 40, 118, 15, m >= 1.5 ? '#7df0a0' : m >= 1 ? '#ffd24a' : '#ff6b61', 'left', 700); }
     else text(trips ? trips + (trips === 1 ? ' ride' : ' rides') + '  ·  best ' + bestMult.toFixed(1) + 'x' : 'beat the eta: fare cubes with speed, streaks stack', 40, 118, 13, DIM); }
@@ -2178,7 +2187,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepTow(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepTow(dt); stepRent(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
