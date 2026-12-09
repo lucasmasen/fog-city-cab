@@ -1011,14 +1011,15 @@ if (SAVE.radio === undefined) SAVE.radio = 0; if (typeof SAVE.rvol !== 'number')
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
 const ST = SAVE.stats; if (!ST.tips) ST.tips = 0;
 const UPS = [{ k: 'pow', n: 'power', d: '+10% pull per stage', cost: [300, 600, 1000] }, { k: 'brk', n: 'brakes', d: '+12% stopping per stage', cost: [200, 400, 700] }, { k: 'chs', n: 'chassis', d: '+8% grip per stage', cost: [250, 500, 800] }, { k: 'int', n: 'interior', d: 'nicer seats: riders tip 15% more per stage', cost: [350, 700, 1100] }];
-const TN0 = { gear: 0, bias: 0, lock: 0 };
+const TN0 = { gear: 0, bias: 0, lock: 0, camF: 0, camR: 0 };
 const TGROUPS = [
   { k: 'drive', n: 'gearing', cost: 350, d: 'final drive ratio: short gears pull harder off the line, long gears reach a higher top speed', ps: [{ k: 'gear', n: 'final drive', lo: -3, hi: 3, a: 'short', b: 'long' }] },
   { k: 'brakes', n: 'brake balance', cost: 200, d: 'front-biased stops straight; rear-biased stops sooner but the tail steps out when you brake hard in a turn', ps: [{ k: 'bias', n: 'brake bias', lo: -3, hi: 3, a: 'front', b: 'rear' }] },
+  { k: 'camber', n: 'camber kit', cost: 300, d: 'tilt the wheels in: front camber bites in corners, rear camber lets the tail go loose and looks the part; both cost a little straight-line pull', ps: [{ k: 'camF', n: 'front camber', lo: 0, hi: 4, a: '0°', b: '-4°' }, { k: 'camR', n: 'rear camber', lo: 0, hi: 4, a: '0°', b: '-4°' }] },
   { k: 'steer', n: 'steering rack', cost: 250, d: 'steering lock: more lock turns tighter, less lock is calmer at speed', ps: [{ k: 'lock', n: 'steering lock', lo: -3, hi: 3, a: 'calm', b: 'tight' }] },
 ];
 function carTn(i) { const o = SAVE.tn && SAVE.tn[i]; return Object.assign({}, TN0, o); }
-function tuneFx(i, ov) { const t = ov ? Object.assign(carTn(i), ov) : carTn(i); return { acc: 1 - 0.06 * t.gear, drag: 1 - 0.06 * t.gear, grip: 1, brk: 1 + 0.02 * t.bias, lock: 1 + 0.08 * t.lock, bias: t.bias }; }
+function tuneFx(i, ov) { const t = ov ? Object.assign(carTn(i), ov) : carTn(i); return { acc: (1 - 0.06 * t.gear) * (1 - 0.012 * (t.camF + t.camR)), drag: 1 - 0.06 * t.gear, grip: 1 + 0.025 * t.camF - 0.03 * t.camR, camF: t.camF, camR: t.camR, brk: 1 + 0.02 * t.bias, lock: 1 + 0.08 * t.lock, bias: t.bias }; }
 const TUNES = [{ n: 'balanced', d: 'as built', pow: 1, grip: 1, brk: 1 }, { n: 'drift', d: 'loose tail, a bit more power', pow: 1.06, grip: 0.72, brk: 1 }, { n: 'track', d: 'more grip and brakes, a bit less power', pow: 0.95, grip: 1.12, brk: 1.08 }];
 function carUp(i) { const u = SAVE.up[i]; if (u && u.int === undefined) u.int = 0; return u || (SAVE.up[i] = { pow: 0, brk: 0, chs: 0, int: 0 }); }
 function carStats(i, up, ov) { const gI = GARAGE[i], u = up || carUp(i), t = TUNES[SAVE.tune[i] || 0], f = tuneFx(i, ov), pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; return { pow, grip: gI.grip * (1 + 0.08 * u.chs) * t.grip * f.grip, brk: (1 + 0.12 * u.brk) * t.brk * f.brk, acc: pow * f.acc, top: Math.sqrt(pow * f.acc / f.drag) }; }
@@ -1887,7 +1888,7 @@ function stepCar(dt) {
     car.rotation.x += P.spx; car.rotation.z += P.spz; }
   car.userData.tl.color.set(P.brake > 0.1 || hb ? 0xff4033 : P.rev ? 0xf2f2f2 : 0x8a1f1b);
   car.userData.cock.visible = cam === 3; for (const m of car.userData.ext) m.visible = cam !== 3; car.userData.wheel.rotation.z = P.steer * 1.4;
-  for (const w of car.userData.wheels) { w.mesh.rotation.x += (P.burn && !w.front ? 55 * dt : vf * dt / car.userData.r); if (w.front) w.pivot.rotation.y = P.steer * (P.tf ? P.tf.lock : 1) * 0.52 / (1 + Math.abs(vf) / 30); }
+  for (const w of car.userData.wheels) { w.pivot.rotation.z = (w.pivot.position.x < 0 ? -1 : 1) * (P.tf ? (w.front ? P.tf.camF : P.tf.camR) : 0) * 0.04; w.mesh.rotation.x += (P.burn && !w.front ? 55 * dt : vf * dt / car.userData.r); if (w.front) w.pivot.rotation.y = P.steer * (P.tf ? P.tf.lock : 1) * 0.52 / (1 + Math.abs(vf) / 30); }
   stepAudio(dt, vf, vl, fly || P.burn);
 }
 
