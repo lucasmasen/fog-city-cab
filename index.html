@@ -1041,7 +1041,8 @@ const RENT_EVERY = 720;            // seconds of driving between rent days
 if (typeof SAVE.rentT !== 'number') SAVE.rentT = RENT_EVERY; if (!SAVE.rentPaid) SAVE.rentPaid = 0;
 function rentDue() { return 120 + 20 * Math.min(10, cabLevel() - 1); }            // a better cab means a better parking spot
 function stepRent(dt) {
-  SAVE.rentT -= dt; if (SAVE.rentT > 0) return;
+  const was = SAVE.rentT; SAVE.rentT -= dt; if (was > 60 && SAVE.rentT <= 60) toast('rent due in a minute: $' + rentDue() + (money < rentDue() ? ' and you are short' : ''), '#ffd872');
+  if (SAVE.rentT > 0) return;
   const r = rentDue(); money -= r; SAVE.rentPaid += r; SAVE.rentT += RENT_EVERY; chime(330);
   toast(money < 0 ? 'rent day: -$' + r + ', you are in the red. take some fares' : 'rent day: -$' + r + ' for the parking spot', money < 0 ? '#ff6b61' : '#ffd872'); saveGame();
 }
