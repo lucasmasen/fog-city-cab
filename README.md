@@ -42,6 +42,7 @@ Gamepad (plug in or press a button, the game says "gamepad connected"): right tr
 - Career stats (rides, earnings, best fare, miles, time at the wheel) saved in your browser, shown on the pause screen.
 - In-car radio (R): three original stations made live with Web Audio (lo-fi beats, synth pop, swing jazz), each with a DJ intro. Its own volume slider is on the pause screen and your last station is remembered.
 - Calm rides earn a tip: no crashes and no hard braking while you have a passenger pays up to 30% extra.
+- Passengers have personalities (chatty, quiet, hurried, tourist, grumpy, cheery): they greet you, react to crashes and hard braking, say goodbye, and tip differently.
 - Pause screen with volume and graphics quality; the game also pauses when you switch tabs.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
