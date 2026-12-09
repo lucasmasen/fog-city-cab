@@ -947,7 +947,7 @@ function carGeo(kind) {
   for (const z of [zf, zr]) rest.push([bx(W + 0.03, r + 0.15, 2 * r + 0.24, 0, h0 + (r + 0.15) / 2 - 0.03, z), TR]);
   const front = [], tail = [];
   for (const x of [-1, 1]) { front.push([bx(0.42, 0.15, 0.06, x * (W / 2 - 0.32), h0 + bh * 0.72, L / 2 + 0.005), WH]); tail.push([bx(0.42, 0.14, 0.06, x * (W / 2 - 0.3), h0 + bh * 0.75, -L / 2 - 0.005), WH]); }
-  const G = { spec: sp, paint: mergeGeo(paint), rest: mergeGeo(rest), front: mergeGeo(front), tail: mergeGeo(tail), wheel: wheelGeo(r), wpos, top, h0 };
+  const G = { spec: sp, paint: mergeGeo(paint), rest: mergeGeo(rest), glass: mergeGeo([rest[0]]), front: mergeGeo(front), tail: mergeGeo(tail), wheel: wheelGeo(r), wpos, top, h0 };
   const wg = wheelGeo(r);
   G.whole = mergeGeo([[G.paint, null], [G.rest, null], [mergeGeo(front.map(f => [f[0], 0x25282c])), null], [mergeGeo(tail.map(f => [f[0], 0x25282c])), null], ...wpos.map(([x, z]) => [wg.clone().translate(x, r, z), null])]);
   return CARGEO[kind] = G;
@@ -962,6 +962,7 @@ const PAINT = {}, restMat = gloss({ vertexColors: true }, 0.35, 0.22), wheelMat 
 // a soft dark patch under every car: it ties the car to the road, and still shows where the real shadows don't reach
 const shadeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.85, 'rgba(255,255,255,0.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const BLOBGEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), BLOBMAT = new THREE.MeshBasicMaterial({ map: shadeTex, color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -12, polygonOffsetUnits: -120 });
+const TINTS = [{ n: 'clear', a: 0, cost: 0 }, { n: 'light tint', a: 0.3, cost: 120 }, { n: 'dark tint', a: 0.55, cost: 200 }, { n: 'limo black', a: 0.8, cost: 300 }];
 const SIGNS = [{ n: 'classic', w: 0.72, h: 0.2, d: 0.3, c: 0xfff3b0 }, { n: 'light bar', w: 1.15, h: 0.1, d: 0.22, c: 0xfff3b0 }, { n: 'tall lantern', w: 0.42, h: 0.34, d: 0.42, c: 0xffe27a }, { n: 'mint', w: 0.72, h: 0.2, d: 0.3, c: 0xa8f5d0 }];
 function makeCar(color, kind, taxi, opt) {
   opt = opt || {};
@@ -970,6 +971,7 @@ function makeCar(color, kind, taxi, opt) {
   const rest = new THREE.Mesh(G.rest, restMat), tl = new THREE.MeshBasicMaterial({ color: 0x8a1f1b }), tail = new THREE.Mesh(G.tail, tl);
   paint.castShadow = rest.castShadow = true; grp.add(paint, rest, new THREE.Mesh(G.front, frontMat), tail);
   const wheels = G.wpos.map(([x, z]) => { const pivot = new THREE.Group(); pivot.position.set(x, sp.r, z); const m = new THREE.Mesh(opt.rim ? wheelGeo(sp.r, opt.rim) : G.wheel, wheelMat); m.castShadow = true; pivot.add(m); grp.add(pivot); return { pivot, mesh: m, front: z > 0 }; });
+  if (opt.tint) { const tg = G.glass.clone(); tg.computeBoundingBox(); const c = tg.boundingBox.getCenter(new THREE.Vector3()), tm = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: TINTS[opt.tint].a, depthWrite: false })); tm.scale.setScalar(1.012); tm.position.copy(c).multiplyScalar(-0.012); grp.add(tm); }
   grp.userData = { tl, wheels, r: sp.r, L: sp.L, W: sp.W, ext: [paint, rest] };
   { const b = new THREE.Mesh(BLOBGEO, BLOBMAT); b.scale.set(sp.W * 1.45, 1, sp.L * 1.22); b.position.y = 0.05; b.renderOrder = 1; grp.add(b); grp.userData.blob = b; }
   if (taxi && taxi !== 'meplain') {
@@ -1011,7 +1013,7 @@ function carUp(i) { const u = SAVE.up[i]; if (u && u.int === undefined) u.int = 
 function carStats(i, up) { const gI = GARAGE[i], u = up || carUp(i), t = TUNES[SAVE.tune[i] || 0]; return { pow: gI.pow * (1 + 0.1 * u.pow) * t.pow, grip: gI.grip * (1 + 0.08 * u.chs) * t.grip, brk: (1 + 0.12 * u.brk) * t.brk }; }
 function cabLevel() { const u = carUp(garI); return 1 + u.pow + u.brk + u.chs + u.int + SAVE.owned.length - 1; }
 function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; }
-function setCar(i) { garI = i; const gI = GARAGE[i], old = car, col = SAVE.col[i] !== undefined ? SAVE.col[i] : gI.col; car = makeCar(col, gI.kind, gI.tag, { rim: SAVE.rim && SAVE.rim[i] }); car.position.copy(old.position); car.rotation.copy(old.rotation); scene.remove(old); scene.add(car); applyTune(); setTime(timeIdx); }
+function setCar(i) { garI = i; const gI = GARAGE[i], old = car, col = SAVE.col[i] !== undefined ? SAVE.col[i] : gI.col; car = makeCar(col, gI.kind, gI.tag, { rim: SAVE.rim && SAVE.rim[i], tint: SAVE.tint && SAVE.tint[i] }); car.position.copy(old.position); car.rotation.copy(old.rotation); scene.remove(old); scene.add(car); applyTune(); setTime(timeIdx); }
 const PLACES = [
   ['union square', 37.7880, -122.4075], ['the ferry building', 37.7955, -122.3937], ['coit tower', 37.8024, -122.4058], ["fisherman's wharf", 37.8080, -122.4177], ['lombard street', 37.8021, -122.4187],
   ['chinatown', 37.7908, -122.4058], ['the ballpark', 37.7786, -122.3893], ['the painted ladies', 37.7763, -122.4328], ['the haight', 37.7699, -122.4469], ['golden gate park', 37.7715, -122.4687],
@@ -2133,6 +2135,7 @@ function drawGarage() {
   h += `</div>`;
   for (const up of UPS) { const lv = u[up.k], max = lv >= 3, cost = up.cost[lv]; const nx = { ...u, [up.k]: lv + 1 }, a = carStats(garI), b = carStats(garI, nx), ch = up.k === 'int' ? (lv < 3 ? 'tips +' + 15 * lv + '% → +' + 15 * (lv + 1) + '%' : '') : (lv < 3 ? up.k === 'chs' ? 'grip ' + Math.round(a.grip * 100) + '% → ' + Math.round(b.grip * 100) + '%' : up.k + ' ' + Math.round(a[up.k] * 100) + '% → ' + Math.round(b[up.k] * 100) + '%' : ''); h += `<div class="row"><div>${up.n}<small>${up.d}${ch ? ' · ' + ch : ''}</small></div><div class="pips">${[0, 1, 2].map(n => `<i class="${n < lv ? 'f' : ''}"></i>`).join('')}</div><button class="buy" data-a="up" data-i="${up.k}" ${max || money < cost ? 'disabled' : ''}>${max ? 'maxed' : '$' + cost}</button></div>`; }
   { const cr = (SAVE.rim && SAVE.rim[garI]) | 0, own = (SAVE.rimOwn || {})[garI] || []; h += `<h3>rims</h3><div class="grid">`; RIMS.forEach((q, i) => { const has = !q.cost || own.includes(i); h += `<button class="card${i === cr ? ' on' : ''}" data-a="rim" data-i="${i}">${q.n}<small>${i === cr ? 'fitted' : has ? 'owned · click to fit' : money >= q.cost ? 'buy for $' + q.cost : '$' + q.cost + ' · need $' + (q.cost - money) + ' more'}</small></button>`; }); h += `</div>`; }
+  { const ct = (SAVE.tint && SAVE.tint[garI]) | 0, own = (SAVE.tintOwn || {})[garI] || []; h += `<h3>window tint</h3><div class="grid">`; TINTS.forEach((q, i) => { const has = !q.cost || own.includes(i); h += `<button class="card${i === ct ? ' on' : ''}" data-a="tint" data-i="${i}">${q.n}<small>${i === ct ? 'fitted' : has ? 'owned · click to fit' : money >= q.cost ? 'buy for $' + q.cost : '$' + q.cost + ' · need $' + (q.cost - money) + ' more'}</small></button>`; }); h += `</div>`; }
   if (GARAGE[garI].tag === 'me') { h += `<h3>roof sign · free</h3><div class="grid">`; SIGNS.forEach((q, i) => { h += `<button class="card${i === ((SAVE.sign | 0)) ? ' on' : ''}" data-a="sign" data-i="${i}">${q.n}</button>`; }); h += `</div>`; }
   h += `<h3>tune · free</h3><div class="grid">`; TUNES.forEach((t, i) => { h += `<button class="card${i === tn ? ' on' : ''}" data-a="tune" data-i="${i}">${t.n}<small>${t.d}</small></button>`; });
   h += `</div><h3>graphics (K)</h3><div class="grid">`; GFX.forEach((q, i) => { h += `<button class="card${i === (SAVE.gfx === undefined ? 1 : SAVE.gfx) ? ' on' : ''}" data-a="gfx" data-i="${i}">${q.n}<small>${q.d}</small></button>`; });
@@ -2149,11 +2152,12 @@ gEl.addEventListener('click', e => {
   if (a === 'col') { SAVE.col[garI] = +i; setCar(garI); }
   if (a === 'up') { const up = UPS.find(q => q.k === i), u = carUp(garI), cost = up.cost[u[i]]; if (u[i] >= 3 || money < cost) return; money -= cost; u[i]++; applyTune(); chime(620); }
   if (a === 'rim') { const q = RIMS[+i], own = SAVE.rimOwn || (SAVE.rimOwn = {}), l = own[garI] || (own[garI] = []); if (q.cost && !l.includes(+i)) { if (money < q.cost) return; money -= q.cost; l.push(+i); chime(560); } (SAVE.rim || (SAVE.rim = {}))[garI] = +i; setCar(garI); }
+  if (a === 'tint') { const q = TINTS[+i], own = SAVE.tintOwn || (SAVE.tintOwn = {}), l = own[garI] || (own[garI] = []); if (q.cost && !l.includes(+i)) { if (money < q.cost) return; money -= q.cost; l.push(+i); chime(560); } (SAVE.tint || (SAVE.tint = {}))[garI] = +i; setCar(garI); }
   if (a === 'sign') { SAVE.sign = +i; setCar(garI); }
   if (a === 'gfx') setGfx(+i);
   if (a === 'tune') { SAVE.tune[garI] = +i; applyTune(); }
   if (a === 'debt') { if (money < 0) { money = 0; chime(700); toast('debt cleared', '#7df0a0'); } }
-  if (a === 'wipe') { if (!confirm('Reset your cars, upgrades and money?')) return; SAVE.money = money = 1500; SAVE.car = 1; SAVE.owned = [1]; SAVE.col = {}; SAVE.up = {}; SAVE.tune = {}; SAVE.rim = {}; SAVE.rimOwn = {}; SAVE.car = 1; setCar(1); }
+  if (a === 'wipe') { if (!confirm('Reset your cars, upgrades and money?')) return; SAVE.money = money = 1500; SAVE.car = 1; SAVE.owned = [1]; SAVE.col = {}; SAVE.up = {}; SAVE.tune = {}; SAVE.rim = {}; SAVE.rimOwn = {}; SAVE.tint = {}; SAVE.tintOwn = {}; SAVE.car = 1; setCar(1); }
   saveGame(); drawGarage();
 });
 if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
