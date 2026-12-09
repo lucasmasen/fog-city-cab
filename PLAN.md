@@ -9,6 +9,7 @@ mode: big
 repo: lucasmasen/fog-city-cab (this repo)
 goal: make fog-city-cab as complete as possible as a driving and lifestyle game, with great ux and ui. keep enhancing it every day: always pick the next unchecked roadmap item below (or a clear ux/ui fix you notice), build it fully, then check it off. add new items to the end of the roadmap when you think of better ones.
 roadmap:
+- [ ] garage upgrade (lucas asked 12/8, do right after the radio): a garage already exists (press P: cars, paint, upgrades, tunes) but every car is free. turn it into real cab progression: cars cost fare money (start with only the city cab), cab-specific upgrades with clear before/after stats (engine, brakes, handling, tires, a bigger fuel tank, a nicer interior that raises tips), visible upgrades on the car (rims, roof sign styles, liveries, tinted windows), a test drive button, and a 'cab level' shown in the hud. keep existing saves working: players who already have cars keep them.
 - [ ] driving feel: tune steering, braking and camera so it feels good on keyboard and gamepad
 - [ ] fare loop: pickup, destination marker, timer, tip for speed and smooth driving, fare summary screen -- done: summary card, smooth-driving tip
 - [ ] hud: speedometer, cash, shift clock, next destination, clean readable layout -- done: speedometer, cash, shift clock + earnings, destination arrow; left: layout check on small screens
@@ -18,7 +19,6 @@ roadmap:
 - [ ] day and night cycle and fog rolling in, with lighting changes
 - [ ] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
 - [ ] earnings and spending: fuel, repairs, rent due every few in-game days
-- [ ] garage: buy new cabs and upgrades (engine, handling, paint colors)
 - [ ] home base: a small apartment screen to rest, end the shift, upgrade furniture
 - [ ] in-game phone ui: fare offers, messages from regular passengers, bank balance, map
 - [ ] passenger personalities and short dialogue, ratings that unlock better fares
@@ -31,6 +31,7 @@ roadmap:
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
 ## today's request
+first the radio below, then the garage upgrade at the top of the roadmap.
 add an in-car radio with 3 stations. each station has its own original music generated with web audio (for example: lo-fi beats, upbeat synth pop, mellow jazz), a station name and a short dj-style intro text. switch stations with a key (r) and a small radio widget in the hud that shows the station name; include an off position. radio volume follows the master volume and has its own slider in the pause menu; remember the last station in the save. music must be original, no real songs or real station names.
 <!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
 
