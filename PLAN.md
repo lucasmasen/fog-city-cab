@@ -10,10 +10,10 @@ repo: lucasmasen/fog-city-cab (this repo)
 goal: make fog-city-cab as complete as possible as a driving and lifestyle game, with great ux and ui. keep enhancing it every day: always pick the next unchecked roadmap item below (or a clear ux/ui fix you notice), build it fully, then check it off. add new items to the end of the roadmap when you think of better ones.
 roadmap:
 - [ ] driving feel: tune steering, braking and camera so it feels good on keyboard and gamepad
-- [ ] fare loop: pickup, destination marker, timer, tip for speed and smooth driving, fare summary screen
+- [ ] fare loop: pickup, destination marker, timer, tip for speed and smooth driving, fare summary screen -- done: summary card; left: separate smooth-driving tip
 - [ ] hud: speedometer, cash, shift clock, next destination, clean readable layout
 - [ ] minimap with route to the next pickup or drop-off
-- [ ] title screen, pause menu and settings (volume, graphics quality, controls)
+- [ ] title screen, pause menu and settings (volume, graphics quality, controls) -- done: pause, volume, graphics; left: controls/key help screen, mouse-clickable menu
 - [ ] save game in the browser (cash, upgrades, stats, high scores)
 - [ ] day and night cycle and fog rolling in, with lighting changes
 - [ ] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
@@ -25,9 +25,9 @@ roadmap:
 - [ ] side jobs and daily challenges (rush hour runs, airport trips, tourist tours)
 - [ ] traffic cars and pedestrians that react, with simple traffic lights
 - [ ] touch controls and a phone-friendly layout
-- [ ] stats screen: total miles, fares, best tips, money earned
+- [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
 - [ ] performance pass: keep 60fps on a normal laptop
-- [ ] readme: what it is, how to play, controls, feature list, credits
+- [x] readme: what it is, how to play, controls, feature list, credits
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
 ## today's request
@@ -36,3 +36,4 @@ none
 
 ## log
 <!-- the build agent adds one line per run: date, repo, what changed -->
+2026-12-08 18h Pacific: lifetime stats saved, pause screen (esc) with volume and graphics, auto-pause on hidden tab, fare summary card, title-screen career line, README how-to-play and features. 7 commits.

@@ -8,6 +8,33 @@ Serve this folder with any static web server and open `index.html`, for example:
 
     python3 -m http.server 8000
 
+## How to play
+
+Drive to the person waving, stop next to them, then take them where they want to go. The faster you deliver, the more the fare pays, and back-to-back on-time rides build a streak.
+
+| Key | Action |
+| --- | --- |
+| W / S | gas / brake (S again when stopped to reverse) |
+| A / D | steer |
+| Space | handbrake: drift, or hold with W for a burnout |
+| C / V | change camera |
+| M | big map (- / + zoom) |
+| E | horn |
+| F, G, H | time of day, weather, high beams |
+| B, P | change car, garage (paint, upgrades, tunes) |
+| T | mode: taxi, sprint, free roam |
+| Esc | pause: career stats, volume, graphics quality |
+| N | mute |
+
+## Features
+
+- The real streets, buildings and hills of San Francisco, with traffic, streetcars, cyclists, pedestrians and working traffic lights.
+- Taxi fares with speed-based pay, streaks and a fare summary card after every drop-off.
+- Garage with several cars, paint, upgrades and handling tunes.
+- Career stats (rides, earnings, best fare, miles, time at the wheel) saved in your browser, shown on the pause screen.
+- Pause screen with volume and graphics quality; the game also pauses when you switch tabs.
+- Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
+
 ## Edit
 
 The source is `tools/game.src.html`. Run `python3 build.py` inside `tools/` to copy it to `index.html`.
