@@ -31,7 +31,7 @@ roadmap:
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
 ## today's request
-none
+add an in-car radio with 3 stations. each station has its own original music generated with web audio (for example: lo-fi beats, upbeat synth pop, mellow jazz), a station name and a short dj-style intro text. switch stations with a key (r) and a small radio widget in the hud that shows the station name; include an off position. radio volume follows the master volume and has its own slider in the pause menu; remember the last station in the save. music must be original, no real songs or real station names.
 <!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
 
 ## log
