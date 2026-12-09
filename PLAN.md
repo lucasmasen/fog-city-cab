@@ -13,7 +13,7 @@ roadmap:
 - [ ] fare loop: pickup, destination marker, timer, tip for speed and smooth driving, fare summary screen -- done: summary card, smooth-driving tip
 - [ ] hud: speedometer, cash, shift clock, next destination, clean readable layout
 - [ ] minimap with route to the next pickup or drop-off
-- [ ] title screen, pause menu and settings (volume, graphics quality, controls) -- done: pause, volume, graphics, controls help page; left: mouse-clickable menu
+- [ ] title screen, pause menu and settings (volume, graphics quality, controls) -- done: pause, volume, graphics, controls help page, mouse-clickable pause menu
 - [ ] save game in the browser (cash, upgrades, stats, high scores)
 - [ ] day and night cycle and fog rolling in, with lighting changes
 - [ ] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music

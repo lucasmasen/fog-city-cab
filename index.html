@@ -1897,7 +1897,7 @@ function hud(dt) {
     text('C change camera     M big map     Q look back     E horn     F day / sunset / night     G weather     H high beams     N mute     R reset     esc pause     B change car     T mode (taxi / sprint / free roam)     J jump', W / 2, H / 2 + 58, 14, INK, 'center', 700);
     text('stop next to the person waving. drive smooth: they rate you, and hitting anyone costs you.', W / 2, H / 2 + 90, 14, DIM, 'center', 600);
     if (ST.fares) text('welcome back: ' + ST.fares + ' rides, $' + Math.round(ST.earned) + ' earned, ' + (ST.meters / 1609.34).toFixed(1) + ' mi driven', W / 2, H / 2 + 138, 15, '#ffcc4d', 'center', 700);
-    if (Math.floor(performance.now() / 600) % 2) text('press space', W / 2, H / 2 + 175, 26, INK, 'center', 800);
+    if (Math.floor(performance.now() / 600) % 2) text('press space or click', W / 2, H / 2 + 175, 26, INK, 'center', 800);
     text('map data (c) OpenStreetMap contributors', W / 2, H - 24, 12, DIM, 'center', 500);
     return;
   }
