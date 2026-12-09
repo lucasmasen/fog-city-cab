@@ -19,7 +19,7 @@ roadmap:
 - [x] save game in the browser (cash, upgrades, stats, high scores)
 - [x] day and night cycle and fog rolling in, with lighting changes
 - [x] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
-- [ ] earnings and spending (done: fuel + pumps; done: repairs after crashes (body %, power loss, smoke, pump repair), tow on Y; left: rent due every few in-game days)
+- [ ] earnings and spending (done: fuel + pumps; done: repairs after crashes (body %, power loss, smoke, pump repair), tow on Y; done: rent due every 12 min of driving, countdown on the hud)
 - [ ] home base: a small apartment screen to rest, end the shift, upgrade furniture
 - [ ] in-game phone ui: fare offers, messages from regular passengers, bank balance, map
 - [ ] passenger personalities and short dialogue, ratings that unlock better fares
