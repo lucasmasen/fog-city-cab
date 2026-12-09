@@ -18,7 +18,7 @@ roadmap:
 - [ ] title screen, pause menu and settings (volume, graphics quality, controls) -- done: pause, volume, graphics, controls help page, mouse-clickable pause menu
 - [ ] save game in the browser (cash, upgrades, stats, high scores)
 - [ ] day and night cycle and fog rolling in, with lighting changes
-- [ ] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
+- [x] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
 - [ ] earnings and spending: fuel, repairs, rent due every few in-game days
 - [ ] home base: a small apartment screen to rest, end the shift, upgrade furniture
 - [ ] in-game phone ui: fare offers, messages from regular passengers, bank balance, map
@@ -32,7 +32,8 @@ roadmap:
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
 ## today's request
-first the radio below, then the garage upgrade at the top of the roadmap.
+radio is done. now the garage upgrade at the top of the roadmap.
+(done: radio -- 3 stations, R key, hud widget, pause volume slider, saved station.)
 add an in-car radio with 3 stations. each station has its own original music generated with web audio (for example: lo-fi beats, upbeat synth pop, mellow jazz), a station name and a short dj-style intro text. switch stations with a key (r) and a small radio widget in the hud that shows the station name; include an off position. radio volume follows the master volume and has its own slider in the pause menu; remember the last station in the save. music must be original, no real songs or real station names.
 <!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
 
@@ -40,3 +41,4 @@ add an in-car radio with 3 stations. each station has its own original music gen
 <!-- the build agent adds one line per run: date, repo, what changed -->
 2026-12-08 18h Pacific: lifetime stats saved, pause screen (esc) with volume and graphics, auto-pause on hidden tab, fare summary card, title-screen career line, README how-to-play and features. 7 commits.
 2026-12-08 19h Pacific: smooth-ride tip on fares, controls help page, clickable pause menu, shift clock on the hud, readme. 6 commits (quota stopped short: finishing real items only).
+2026-12-08 20h Pacific: in-car radio with 3 generated stations (lo-fi, synth pop, jazz), R key, hud widget, pause-menu radio volume, saved station, ducking under horn; respawn moved to U. 9 commits.
