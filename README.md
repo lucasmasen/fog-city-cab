@@ -17,3 +17,5 @@ The source is `tools/game.src.html`. Run `python3 build.py` inside `tools/` to c
 - Roads and buildings: (c) OpenStreetMap contributors, ODbL.
 - Elevation and aerial imagery: USGS, public domain.
 - `models/Xbot.glb`: from the three.js examples.
+
+Built with Claude Code.

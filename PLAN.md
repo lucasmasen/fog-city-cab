@@ -1,0 +1,38 @@
+# plan
+
+fog city cab is built a little every day with claude code. a daily build agent reads this file to pick its work, and a 9am check-in updates it.
+
+## focus
+mode: big
+
+## big project
+repo: lucasmasen/fog-city-cab (this repo)
+goal: make fog-city-cab as complete as possible as a driving and lifestyle game, with great ux and ui. keep enhancing it every day: always pick the next unchecked roadmap item below (or a clear ux/ui fix you notice), build it fully, then check it off. add new items to the end of the roadmap when you think of better ones.
+roadmap:
+- [ ] driving feel: tune steering, braking and camera so it feels good on keyboard and gamepad
+- [ ] fare loop: pickup, destination marker, timer, tip for speed and smooth driving, fare summary screen
+- [ ] hud: speedometer, cash, shift clock, next destination, clean readable layout
+- [ ] minimap with route to the next pickup or drop-off
+- [ ] title screen, pause menu and settings (volume, graphics quality, controls)
+- [ ] save game in the browser (cash, upgrades, stats, high scores)
+- [ ] day and night cycle and fog rolling in, with lighting changes
+- [ ] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
+- [ ] earnings and spending: fuel, repairs, rent due every few in-game days
+- [ ] garage: buy new cabs and upgrades (engine, handling, paint colors)
+- [ ] home base: a small apartment screen to rest, end the shift, upgrade furniture
+- [ ] in-game phone ui: fare offers, messages from regular passengers, bank balance, map
+- [ ] passenger personalities and short dialogue, ratings that unlock better fares
+- [ ] side jobs and daily challenges (rush hour runs, airport trips, tourist tours)
+- [ ] traffic cars and pedestrians that react, with simple traffic lights
+- [ ] touch controls and a phone-friendly layout
+- [ ] stats screen: total miles, fares, best tips, money earned
+- [ ] performance pass: keep 60fps on a normal laptop
+- [ ] readme: what it is, how to play, controls, feature list, credits
+notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
+
+## today's request
+none
+<!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
+
+## log
+<!-- the build agent adds one line per run: date, repo, what changed -->
