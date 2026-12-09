@@ -1666,7 +1666,7 @@ addEventListener('keyup', e => { keys[ALIAS[e.code] || e.code] = false; });
 // gamepad: triggers and buttons feed the same keys as the keyboard, the left stick steers in analog
 const PADMAP = { 0: 'Space', 2: 'KeyE', 3: 'KeyC', 4: 'KeyQ', 5: 'KeyH', 8: 'KeyM', 9: 'Escape', 10: 'KeyU', 11: 'KeyP', 12: 'KeyR', 13: 'KeyF', 14: 'KeyG', 15: 'KeyB' };
 const padPrev = {}; let padSteer = 0, padOn = false;
-function padBtn(code, down) { if (!!padPrev[code] === down) return; padPrev[code] = down; if (down) { if (!keys[code]) press(code); keys[code] = true; } else keys[code] = false; }
+function padBtn(code, down) { if (code === 'PadVolUp' || code === 'PadVolDown') { if (!!padPrev[code] === down) return; padPrev[code] = down; if (down) press(code === 'PadVolUp' ? 'KeyD' : 'KeyA'); return; } if (!!padPrev[code] === down) return; padPrev[code] = down; if (down) { if (!keys[code]) press(code); keys[code] = true; } else keys[code] = false; }
 function pollPad() {
   let gp = null; try { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) { gp = g; break; } } catch (err) {}
   if (!gp) { if (padOn) { padOn = false; padSteer = 0; for (const c in padPrev) padBtn(c, false); } return; }
@@ -1674,7 +1674,9 @@ function pollPad() {
   const b = i => gp.buttons[i] ? (gp.buttons[i].value || (gp.buttons[i].pressed ? 1 : 0)) : 0;
   let ax = gp.axes[0] || 0; ax = Math.abs(ax) < 0.12 ? 0 : Math.sign(ax) * (Math.abs(ax) - 0.12) / 0.88; padSteer = Math.sign(ax) * Math.pow(Math.abs(ax), 1.4);
   padBtn('KeyW', b(7) > 0.15); padBtn('KeyS', b(6) > 0.15 || b(1) > 0.5);
-  for (const i in PADMAP) padBtn(PADMAP[i], b(i) > 0.5);
+  const inPause = mode === 'pause';            // in the pause menu: X graphics, Y controls page, stick left/right volume
+  for (const i in PADMAP) { const c = inPause && i == 3 ? 'KeyH' : inPause && i == 2 ? 'KeyK' : PADMAP[i]; padBtn(c, b(i) > 0.5); }
+  padBtn('PadVolUp', inPause && ax > 0.6); padBtn('PadVolDown', inPause && ax < -0.6);
 }
 let vol = 1; try { const v = parseFloat(localStorage.getItem('fogcab-vol')); if (v >= 0 && v <= 1) vol = v; } catch (err) {}
 let muted = false, muteGain = null; try { muted = localStorage.getItem('fogcab-mute') === '1'; } catch (err) {}
@@ -2117,7 +2119,7 @@ function hud(dt) {
   if (mode === 'pause') {
     g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 290); panel(px, py, pw, 592);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
-    if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(r[0], px + 32, py + 124 + i * 19.2, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 19.2, 15, INK, 'left', 600); }); btn(px + 32, py + 538, (pw - 76) / 2, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + pw / 2 + 6, py + 538, (pw - 76) / 2 + 38, 40, 'resume (esc)', resumeDrive, true); return; }
+    if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(r[0], px + 32, py + 124 + i * 18.2, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 18.2, 15, INK, 'left', 600); }); text('gamepad: right trigger gas, left trigger brake, left stick steer, A handbrake, X horn, Y camera, bumpers look back / beams, start pause', px + 32, py + 520, 11, DIM, 'left', 600); btn(px + 32, py + 538, (pw - 76) / 2, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + pw / 2 + 6, py + 538, (pw - 76) / 2 + 38, 40, 'resume (esc)', resumeDrive, true); return; }
     const mi = ST.meters / 1609.34, hr = Math.floor(ST.secs / 3600), mn = Math.floor(ST.secs / 60) % 60;
     const rows = [['rides finished', String(ST.fares)], ['total earned', '$' + Math.round(ST.earned)], ['tips for smooth rides', '$' + ST.tips], ['best fare', ST.best ? '$' + ST.best : '-'], ['best speed bonus', ST.bestMult ? ST.bestMult.toFixed(1) + 'x' : '-'], ['distance driven', mi.toFixed(1) + ' mi'], ['time at the wheel', hr + 'h ' + String(mn).padStart(2, '0') + 'm'], ['pedestrians hit', String(ST.ped)], ['rent paid', '$' + Math.round(SAVE.rentPaid)]];
     text('your career', px + 32, py + 104, 13, DIM, 'left', 700); rows.forEach((r, i) => { text(r[0], px + 32, py + 140 + i * 33, 18, INK, 'left', 600); text(r[1], px + pw - 32, py + 140 + i * 33, 18, '#ffcc4d', 'right', 800); });
