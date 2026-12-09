@@ -1886,9 +1886,10 @@ function hud(dt) {
     text('the real map. every street in san francisco.', W / 2, H / 2 - 40, 22, INK, 'center', 600);
     panel(W / 2 - 350, H / 2, 700, 118);
     text('W gas     S brake (again when stopped = reverse)     A D steer     space handbrake: drift, or hold with W for a burnout', W / 2, H / 2 + 30, 13, INK, 'center', 700);
-    text('C change camera     M big map     Q look back     E horn     F day / sunset / night     G weather     H high beams     N mute     R reset     B change car     T mode (taxi / sprint / free roam)     J jump', W / 2, H / 2 + 58, 14, INK, 'center', 700);
+    text('C change camera     M big map     Q look back     E horn     F day / sunset / night     G weather     H high beams     N mute     R reset     esc pause     B change car     T mode (taxi / sprint / free roam)     J jump', W / 2, H / 2 + 58, 14, INK, 'center', 700);
     text('stop next to the person waving. drive smooth: they rate you, and hitting anyone costs you.', W / 2, H / 2 + 90, 14, DIM, 'center', 600);
-    if (Math.floor(performance.now() / 600) % 2) text('press space', W / 2, H / 2 + 170, 26, INK, 'center', 800);
+    if (ST.fares) text('welcome back: ' + ST.fares + ' rides, $' + Math.round(ST.earned) + ' earned, ' + (ST.meters / 1609.34).toFixed(1) + ' mi driven', W / 2, H / 2 + 138, 15, '#ffcc4d', 'center', 700);
+    if (Math.floor(performance.now() / 600) % 2) text('press space', W / 2, H / 2 + 175, 26, INK, 'center', 800);
     text('map data (c) OpenStreetMap contributors', W / 2, H - 24, 12, DIM, 'center', 500);
     return;
   }
