@@ -1578,7 +1578,7 @@ function stepJob(dt) {
 
 // ---------------------------------------------------------------- input and sound
 const keys = {};
-const USED = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyC', 'KeyF'];
+const USED = ['Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyC', 'KeyF'];
 const ALIAS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
 addEventListener('keydown', e => { const c = ALIAS[e.code] || e.code; if (USED.includes(c) || ALIAS[e.code]) e.preventDefault(); if (!e.repeat) press(c); keys[c] = true; });
 addEventListener('keyup', e => { keys[ALIAS[e.code] || e.code] = false; });
@@ -1671,6 +1671,8 @@ const horn = () => { tone(415, 0.45, 'square', 0.035); tone(520, 0.45, 'square',
 function press(code) {
   audio();
   if (mode === 'garage') { if (code === 'KeyP' || code === 'Escape') closeGarage(); return; }
+  if (mode === 'pause') { if (code === 'Escape' || code === 'Space' || code === 'Enter') { mode = 'play'; chime(440); } return; }
+  if (code === 'Escape' && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); chime(330); return; }
   if (mode === 'menu') { if (code === 'Space' || code === 'Enter') { mode = 'play'; chime(440); } return; }
   if (code === 'KeyS' && Math.hypot(P.vx, P.vz) < 1) P.rev = true;
   if (code === 'KeyC') { cam = (cam + 1) % CAMS.length; toast('camera: ' + CAMS[cam], '#9fd0ff'); }
@@ -1904,7 +1906,16 @@ function hud(dt) {
   if (bigMap) { bigT -= dt; if (bigT <= 0) { bigT = 0.3; drawBig(); } const sz = Math.min(640, H - 150, W - 60); g.drawImage(big, W / 2 - sz / 2, H / 2 - sz / 2 + 30, sz, sz); text('blue = your route     orange = streetcar line     - / + zoom     M to close', W / 2, H / 2 + sz / 2 + 48, 13, DIM, 'center'); } else bigT = 0;
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } g.drawImage(mini, W - 242, H - 242);
-  if (W > 700) text('C camera   M map   Q look back   E horn   F time   G weather   H beams   N mute   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   R reset', 204, H - 34, 12, DIM);
+  if (mode === 'pause') {
+    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(20, H / 2 - 250); panel(px, py, pw, 500);
+    text('paused', W / 2, py + 52, 40, INK, 'center', 800);
+    const mi = ST.meters / 1609.34, hr = Math.floor(ST.secs / 3600), mn = Math.floor(ST.secs / 60) % 60;
+    const rows = [['rides finished', String(ST.fares)], ['total earned', '$' + Math.round(ST.earned)], ['best fare', ST.best ? '$' + ST.best : '-'], ['best speed bonus', ST.bestMult ? ST.bestMult.toFixed(1) + 'x' : '-'], ['distance driven', mi.toFixed(1) + ' mi'], ['time at the wheel', hr + 'h ' + String(mn).padStart(2, '0') + 'm'], ['pedestrians hit', String(ST.ped)]];
+    text('your career', px + 32, py + 104, 13, DIM, 'left', 700); rows.forEach((r, i) => { text(r[0], px + 32, py + 140 + i * 36, 18, INK, 'left', 600); text(r[1], px + pw - 32, py + 140 + i * 36, 18, '#ffcc4d', 'right', 800); });
+    text('esc or space to keep driving', W / 2, py + 450, 18, INK, 'center', 800);
+    return;
+  }
+  if (W > 700) text('C camera   M map   Q look back   E horn   F time   G weather   H beams   N mute   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   R reset   esc pause', 204, H - 34, 12, DIM);
 }
 
 // ---------------------------------------------------------------- loop
@@ -1977,7 +1988,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
@@ -2027,7 +2038,7 @@ gEl.addEventListener('click', e => {
   saveGame(); drawGarage();
 });
 if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
-money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = 0; setCar(SAVE.car); setInterval(() => { gBtn.style.display = mode === 'menu' ? 'none' : 'block'; if (mode === 'play') saveGame(); }, 1000);
+money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = 0; setCar(SAVE.car); setInterval(() => { gBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') saveGame(); }, 1000);
 window.__drive = {
   state: () => ({ mode, x: Math.round(P.x), z: Math.round(P.z), y: +P.y.toFixed(1), speed: +Math.hypot(P.vx, P.vz).toFixed(1), air: +P.air.toFixed(2), money, trips, street: P.edge >= 0 ? names[edges[P.edge].n] : '', job: job && { stage: job.stage, name: job.pt.name, x: job.pt.x, z: job.pt.z, th: Math.atan2(job.pt.ax || 0, job.pt.az || 1) }, traffic: traffic.length, time: TIMES[timeIdx].name }),
   deckHits: () => { const out = []; edges.forEach(e => { if (!e.deck || e.deck === 2) return; const Q = e.P; for (let k = 0; k < e.m; k++) { const x = Q[k * 3], z = Q[k * 3 + 1], y = Q[k * 3 + 2], g = groundH(x, z); if (y < g + 2.5) continue; const arr = bcell.get((Math.floor(x / BC) + 2048) * 4096 + Math.floor(z / BC) + 2048); if (!arr) continue;
