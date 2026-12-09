@@ -11,7 +11,7 @@ goal: make fog-city-cab as complete as possible as a driving and lifestyle game,
 roadmap:
 - [ ] driving feel: tune steering, braking and camera so it feels good on keyboard and gamepad
 - [ ] fare loop: pickup, destination marker, timer, tip for speed and smooth driving, fare summary screen -- done: summary card, smooth-driving tip
-- [ ] hud: speedometer, cash, shift clock, next destination, clean readable layout
+- [ ] hud: speedometer, cash, shift clock, next destination, clean readable layout -- done: speedometer, cash, shift clock + earnings, destination arrow; left: layout check on small screens
 - [ ] minimap with route to the next pickup or drop-off
 - [ ] title screen, pause menu and settings (volume, graphics quality, controls) -- done: pause, volume, graphics, controls help page, mouse-clickable pause menu
 - [ ] save game in the browser (cash, upgrades, stats, high scores)
@@ -37,3 +37,4 @@ none
 ## log
 <!-- the build agent adds one line per run: date, repo, what changed -->
 2026-12-08 18h Pacific: lifetime stats saved, pause screen (esc) with volume and graphics, auto-pause on hidden tab, fare summary card, title-screen career line, README how-to-play and features. 7 commits.
+2026-12-08 19h Pacific: smooth-ride tip on fares, controls help page, clickable pause menu, shift clock on the hud, readme. 6 commits (quota stopped short: finishing real items only).
