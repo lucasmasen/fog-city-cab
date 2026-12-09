@@ -1981,6 +1981,8 @@ function hud(dt) {
   { const riding = job && job.stage === 'drop';            // no ratings: a fare pays more the faster it is delivered
     if (riding) { const m = fareMult(job.par / Math.max(rideT, 1)); text(fmtT(rideT) + ' of ' + fmtT(job.par) + '  ·  pays ' + m.toFixed(1) + 'x' + (streak > 0 ? '  ·  streak x' + (streak + 1) : ''), 40, 118, 15, m >= 1.5 ? '#7df0a0' : m >= 1 ? '#ffd24a' : '#ff6b61', 'left', 700); }
     else text(trips ? trips + (trips === 1 ? ' ride' : ' rides') + '  ·  best ' + bestMult.toFixed(1) + 'x' : 'beat the eta: fare cubes with speed, streaks stack', 40, 118, 13, DIM); }
+  { const R = RAD[radIdx]; panel(22, H - 152, 230, 40); text('R', 38, H - 126, 13, '#ffcc4d', 'left', 800); text(radIdx ? R.name : 'radio off', 58, H - 126, 15, radIdx ? INK : DIM, 'left', 700);
+    if (radIdx) { text(R.freq, 190, H - 126, 12, DIM, 'right', 700); for (let i = 0; i < 4; i++) { const hgt = muted ? 3 : 4 + (0.5 + 0.5 * Math.sin(clock * (5 + i * 2.1) + i * 1.7)) * 14; g.fillStyle = '#ffcc4d'; g.fillRect(200 + i * 8, H - 123 - hgt / 2 - 3 + 9, 5, hgt); } } }
   panel(22, H - 104, 166, 82); text(String(Math.round(Math.hypot(P.vx, P.vz) * 2.237)), 104, H - 62, 40, INK, 'right', 800); text('mph', 128, H - 54, 14, DIM); if (P.rev) text('R', 150, H - 78, 15, '#ffcc4d');
   if (job) {
     const jw = Math.min(520, W - 44), jx = W / 2 - jw / 2, jy = W < 1160 ? 158 : 22; panel(jx, jy, jw, 78);
