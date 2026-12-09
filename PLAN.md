@@ -10,10 +10,10 @@ repo: lucasmasen/fog-city-cab (this repo)
 goal: make fog-city-cab as complete as possible as a driving and lifestyle game, with great ux and ui. keep enhancing it every day: always pick the next unchecked roadmap item below (or a clear ux/ui fix you notice), build it fully, then check it off. add new items to the end of the roadmap when you think of better ones.
 roadmap:
 - [ ] driving feel: tune steering, braking and camera so it feels good on keyboard and gamepad
-- [ ] fare loop: pickup, destination marker, timer, tip for speed and smooth driving, fare summary screen -- done: summary card; left: separate smooth-driving tip
+- [ ] fare loop: pickup, destination marker, timer, tip for speed and smooth driving, fare summary screen -- done: summary card, smooth-driving tip
 - [ ] hud: speedometer, cash, shift clock, next destination, clean readable layout
 - [ ] minimap with route to the next pickup or drop-off
-- [ ] title screen, pause menu and settings (volume, graphics quality, controls) -- done: pause, volume, graphics; left: controls/key help screen, mouse-clickable menu
+- [ ] title screen, pause menu and settings (volume, graphics quality, controls) -- done: pause, volume, graphics, controls help page; left: mouse-clickable menu
 - [ ] save game in the browser (cash, upgrades, stats, high scores)
 - [ ] day and night cycle and fog rolling in, with lighting changes
 - [ ] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music

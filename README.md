@@ -23,7 +23,7 @@ Drive to the person waving, stop next to them, then take them where they want to
 | F, G, H | time of day, weather, high beams |
 | B, P | change car, garage (paint, upgrades, tunes) |
 | T | mode: taxi, sprint, free roam |
-| Esc | pause: career stats, volume, graphics quality |
+| Esc | pause: career stats, volume, graphics quality (H on the pause screen lists every key) |
 | N | mute |
 
 ## Features
@@ -32,6 +32,7 @@ Drive to the person waving, stop next to them, then take them where they want to
 - Taxi fares with speed-based pay, streaks and a fare summary card after every drop-off.
 - Garage with several cars, paint, upgrades and handling tunes.
 - Career stats (rides, earnings, best fare, miles, time at the wheel) saved in your browser, shown on the pause screen.
+- Calm rides earn a tip: no crashes and no hard braking while you have a passenger pays up to 30% extra.
 - Pause screen with volume and graphics quality; the game also pauses when you switch tabs.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
