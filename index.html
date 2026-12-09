@@ -1896,7 +1896,7 @@ function stepCar(dt) {
   if (keys.KeyS) { if (P.rev && vf < 0.5) { if (!fly) vf -= 6 * Math.max(0, 1 + vf / 10) * dt; } else pedal = 1; }
   else if (P.rev && vf > -0.3 && !keys.KeyW) P.rev = false;
   P.brake += clamp(pedal - P.brake, -7 * dt, 6.5 * dt);
-  if (!fly && P.brake > 0) { const dec = P.brake * (road ? 15.5 : 8) * (P.brk || 1) * (weather === 4 ? 0.8 : weather === 3 ? 0.87 : 1) * dt; vf -= clamp(vf, -dec, dec); }
+  if (!fly && P.brake > 0) { const dec = P.brake * (road ? 15.5 : 8) * (P.brk || 1) * (0.5 + 0.5 * clamp(Math.abs(vf) / 5, 0, 1)) * (1 + 0.12 * clamp(Math.abs(vf) / 30, 0, 1)) * (weather === 4 ? 0.8 : weather === 3 ? 0.87 : 1) * dt; vf -= clamp(vf, -dec, dec); }
   const slope = (surfaceAt(P.x + fx * 2.2, P.z + fz * 2.2, P.y + 0.5) - surfaceAt(P.x - fx * 2.2, P.z - fz * 2.2, P.y + 0.5)) / 4.4;
   if (!fly) vf -= 9.8 * 0.8 * slope / Math.hypot(1, slope) * dt;
   if (!fly && (P.brake > 0.5 || hb) && Math.abs(vf) < 0.35) vf = 0;
