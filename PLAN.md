@@ -25,7 +25,7 @@ roadmap:
 - [x] passenger personalities and short dialogue, ratings that unlock better fares -- done: six personalities with greeting, crash/brake reactions, farewell, tip multiplier; left: ratings that unlock better fares
 - [ ] side jobs and daily challenges (rush hour runs, airport trips, tourist tours)
 - [ ] traffic cars and pedestrians that react, with simple traffic lights
-- [ ] touch controls and a phone-friendly layout
+- [ ] touch controls and a phone-friendly layout (done: on-screen buttons on first touch, dials and minimap move clear of thumbs, readme; left: pause menu and garage check on a real phone, pinch/tilt options)
 - [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
 - [ ] performance pass: keep 60fps on a normal laptop
 - [x] readme: what it is, how to play, controls, feature list, credits
@@ -50,3 +50,4 @@ none
 2026-12-09 12h Pacific: driving feel: soft final stop and more bite when braking, camera narrows on hard brakes, keyboard steering assist at highway speed. 3 commits (syntax-checked only).
 2026-12-09 13h Pacific: passenger personalities (six types) with greetings, ride reactions, farewells and personality tips, readme. 4 commits (syntax-checked only).
 2026-12-09 14h Pacific: fixed tip stat never counting, driver rating (1-5 stars per ride, running average, fare tiers, hud + fare card), readme. 3 commits (syntax-checked only).
+2026-12-09 15h Pacific: touch controls (on-screen buttons shown on first touch), phone hud layout, readme. 3 commits (syntax-checked only).
