@@ -989,13 +989,12 @@ function makeCar(color, kind, taxi) {
   grp.rotation.order = 'YXZ'; return grp;
 }
 let car = makeCar(0xff6a13, 'coupe', 'meplain'); scene.add(car);
-const GARAGE = [{ n: 'sports coupe (fast, low)', kind: 'coupe', col: 0xff6a13, tag: 'meplain', pow: 1.6, grip: 1.3, cost: 0 }, { n: 'city cab', kind: 'sedan', col: 0xf5c518, tag: 'me', pow: 1, grip: 1, cost: 0 }, { n: 'hot hatch (quick, grippy)', kind: 'hatch', col: 0xd9372b, tag: 'meplain', pow: 1.2, grip: 1.25, cost: 600 }, { n: 'muscle sedan (fast, loose)', kind: 'sedan', col: 0x1f3a6e, tag: 'meplain', pow: 1.5, grip: 0.75, cost: 1200 },
+const GARAGE = [{ n: 'sports coupe (fast, low)', kind: 'coupe', col: 0xff6a13, tag: 'meplain', pow: 1.6, grip: 1.3, cost: 2500 }, { n: 'city cab', kind: 'sedan', col: 0xf5c518, tag: 'me', pow: 1, grip: 1, cost: 0 }, { n: 'hot hatch (quick, grippy)', kind: 'hatch', col: 0xd9372b, tag: 'meplain', pow: 1.2, grip: 1.25, cost: 600 }, { n: 'muscle sedan (fast, loose)', kind: 'sedan', col: 0x1f3a6e, tag: 'meplain', pow: 1.5, grip: 0.75, cost: 1200 },
   { n: 'suv (heavy)', kind: 'suv', col: 0x2f6b4a, tag: 'meplain', pow: 0.9, grip: 0.9, cost: 800 }, { n: 'pickup', kind: 'pickup', col: 0xe8e6df, tag: 'meplain', pow: 1.05, grip: 0.85, cost: 700 }];
 let garI = 0;
-const SAVE = { money: 1500, car: 0, owned: [0, 1], col: {}, up: {}, tune: {}, stats: { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0, tips: 0 } };
-try { const o = JSON.parse(localStorage.getItem('fogcab-save') || 'null'); if (o && Array.isArray(o.owned)) Object.assign(SAVE, o); } catch (err) {}
+const SAVE = { v: 2, money: 1500, car: 1, owned: [1], col: {}, up: {}, tune: {}, stats: { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0, tips: 0 } };
+try { const o = JSON.parse(localStorage.getItem('fogcab-save') || 'null'); if (o && Array.isArray(o.owned)) { if (!o.v) o.owned = GARAGE.map((_, i) => i); Object.assign(SAVE, o); SAVE.v = 2; } } catch (err) {}            // saves from before cars cost money keep every car
 if (SAVE.radio === undefined) SAVE.radio = 0; if (typeof SAVE.rvol !== 'number') SAVE.rvol = 0.8;
-SAVE.owned = GARAGE.map((_, i) => i);            /* every car is free */
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
 const ST = SAVE.stats; if (!ST.tips) ST.tips = 0;
 const UPS = [{ k: 'pow', n: 'power', d: '+10% pull per stage', cost: [300, 600, 1000] }, { k: 'brk', n: 'brakes', d: '+12% stopping per stage', cost: [200, 400, 700] }, { k: 'chs', n: 'chassis', d: '+8% grip per stage', cost: [250, 500, 800] }];
@@ -2137,11 +2136,11 @@ gEl.addEventListener('click', e => {
   if (a === 'gfx') setGfx(+i);
   if (a === 'tune') { SAVE.tune[garI] = +i; applyTune(); }
   if (a === 'debt') { if (money < 0) { money = 0; chime(700); toast('debt cleared', '#7df0a0'); } }
-  if (a === 'wipe') { if (!confirm('Reset your cars, upgrades and money?')) return; SAVE.money = money = 1500; SAVE.car = 0; SAVE.owned = GARAGE.map((_, i) => i); SAVE.col = {}; SAVE.up = {}; SAVE.tune = {}; setCar(0); }
+  if (a === 'wipe') { if (!confirm('Reset your cars, upgrades and money?')) return; SAVE.money = money = 1500; SAVE.car = 1; SAVE.owned = [1]; SAVE.col = {}; SAVE.up = {}; SAVE.tune = {}; SAVE.car = 1; setCar(1); }
   saveGame(); drawGarage();
 });
 if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
-money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = 0; setCar(SAVE.car); setInterval(() => { gBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') saveGame(); }, 1000);
+money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = SAVE.owned[0]; setCar(SAVE.car); setInterval(() => { gBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') saveGame(); }, 1000);
 window.__drive = {
   state: () => ({ mode, x: Math.round(P.x), z: Math.round(P.z), y: +P.y.toFixed(1), speed: +Math.hypot(P.vx, P.vz).toFixed(1), air: +P.air.toFixed(2), money, trips, street: P.edge >= 0 ? names[edges[P.edge].n] : '', job: job && { stage: job.stage, name: job.pt.name, x: job.pt.x, z: job.pt.z, th: Math.atan2(job.pt.ax || 0, job.pt.az || 1) }, traffic: traffic.length, time: TIMES[timeIdx].name }),
   deckHits: () => { const out = []; edges.forEach(e => { if (!e.deck || e.deck === 2) return; const Q = e.P; for (let k = 0; k < e.m; k++) { const x = Q[k * 3], z = Q[k * 3 + 1], y = Q[k * 3 + 2], g = groundH(x, z); if (y < g + 2.5) continue; const arr = bcell.get((Math.floor(x / BC) + 2048) * 4096 + Math.floor(z / BC) + 2048); if (!arr) continue;
