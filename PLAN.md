@@ -22,7 +22,7 @@ roadmap:
 - [ ] earnings and spending (done: fuel + pumps; done: repairs after crashes (body %, power loss, smoke, pump repair), tow on Y; done: rent due every 12 min of driving, countdown on the hud)
 - [ ] home base: a small apartment screen to rest, end the shift, upgrade furniture
 - [ ] in-game phone ui: fare offers, messages from regular passengers, bank balance, map
-- [ ] passenger personalities and short dialogue, ratings that unlock better fares -- done: six personalities with greeting, crash/brake reactions, farewell, tip multiplier; left: ratings that unlock better fares
+- [x] passenger personalities and short dialogue, ratings that unlock better fares -- done: six personalities with greeting, crash/brake reactions, farewell, tip multiplier; left: ratings that unlock better fares
 - [ ] side jobs and daily challenges (rush hour runs, airport trips, tourist tours)
 - [ ] traffic cars and pedestrians that react, with simple traffic lights
 - [ ] touch controls and a phone-friendly layout
@@ -49,3 +49,4 @@ none
 2026-12-09 11h Pacific: gamepad support (analog steer, triggers, buttons, pause menu), camera looks into turns, readme. 4 commits (syntax-checked only).
 2026-12-09 12h Pacific: driving feel: soft final stop and more bite when braking, camera narrows on hard brakes, keyboard steering assist at highway speed. 3 commits (syntax-checked only).
 2026-12-09 13h Pacific: passenger personalities (six types) with greetings, ride reactions, farewells and personality tips, readme. 4 commits (syntax-checked only).
+2026-12-09 14h Pacific: fixed tip stat never counting, driver rating (1-5 stars per ride, running average, fare tiers, hud + fare card), readme. 3 commits (syntax-checked only).
