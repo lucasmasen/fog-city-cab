@@ -1011,7 +1011,7 @@ if (SAVE.radio === undefined) SAVE.radio = 0; if (typeof SAVE.rvol !== 'number')
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
 const ST = SAVE.stats; if (!ST.tips) ST.tips = 0;
 const UPS = [{ k: 'pow', n: 'power', d: '+10% pull per stage', cost: [300, 600, 1000] }, { k: 'brk', n: 'brakes', d: '+12% stopping per stage', cost: [200, 400, 700] }, { k: 'chs', n: 'chassis', d: '+8% grip per stage', cost: [250, 500, 800] }, { k: 'int', n: 'interior', d: 'nicer seats: riders tip 15% more per stage', cost: [350, 700, 1100] }];
-const TN0 = { gear: 0, bias: 0, lock: 0, camF: 0, camR: 0, stf: 0, hgt: 0, dmp: 0, prs: 0, trb: 0 };
+const TN0 = { gear: 0, bias: 0, lock: 0, camF: 0, camR: 0, stf: 0, hgt: 0, dmp: 0, prs: 0, trb: 0, down: 0 };
 const TGROUPS = [
   { k: 'drive', n: 'gearing', cost: 350, d: 'final drive ratio: short gears pull harder off the line, long gears reach a higher top speed', ps: [{ k: 'gear', n: 'final drive', lo: -3, hi: 3, a: 'short', b: 'long' }] },
   { k: 'brakes', n: 'brake balance', cost: 200, d: 'front-biased stops straight; rear-biased stops sooner but the tail steps out when you brake hard in a turn', ps: [{ k: 'bias', n: 'brake bias', lo: -3, hi: 3, a: 'front', b: 'rear' }] },
@@ -1019,18 +1019,26 @@ const TGROUPS = [
   { k: 'susp', n: 'coilovers', cost: 600, d: 'spring stiffness, ride height and damper feel: stiff and low leans less and turns sharper but is harsh over bumps; soft and tall floats', ps: [{ k: 'stf', n: 'spring stiffness', lo: -3, hi: 3, a: 'soft', b: 'stiff' }, { k: 'hgt', n: 'ride height', lo: 0, hi: 4, a: 'stock', b: 'slammed' }, { k: 'dmp', n: 'damper feel', lo: -3, hi: 3, a: 'bouncy', b: 'firm' }] },
   { k: 'tires', n: 'tire pressure', cost: 120, d: 'low pressure grips more but drags and wears the top speed down; high pressure rolls free but skids earlier', ps: [{ k: 'prs', n: 'tire pressure', lo: -3, hi: 3, a: 'low', b: 'high' }] },
   { k: 'turbo', n: 'turbocharger', cost: 900, d: 'boost level: a whistling spool and a blow-off flutter, and real pull on top once the revs are up. a boost gauge shows on the speedo', ps: [{ k: 'trb', n: 'boost level', lo: 0, hi: 4, a: 'off', b: 'max' }] },
+  { k: 'aero', n: 'rear wing', cost: 500, d: 'downforce: a bolted-on wing pushes the car into the road, more grip the faster you go, but it drags the top speed down', ps: [{ k: 'down', n: 'downforce', lo: 0, hi: 4, a: 'none', b: 'big wing' }] },
   { k: 'steer', n: 'steering rack', cost: 250, d: 'steering lock: more lock turns tighter, less lock is calmer at speed', ps: [{ k: 'lock', n: 'steering lock', lo: -3, hi: 3, a: 'calm', b: 'tight' }] },
 ];
 const EXCOST = [0, 250, 300, 200, 400];
 function exOwned(i) { const l = SAVE.exOwn && SAVE.exOwn[i]; return l ? [0, ...l] : [0]; }
 function exFor(i) { const e = SAVE.ex && SAVE.ex[i] | 0; return exOwned(i).includes(e) ? e : 0; }
 function carTn(i) { const o = SAVE.tn && SAVE.tn[i]; return Object.assign({}, TN0, o); }
-function tuneFx(i, ov) { const t = ov ? Object.assign(carTn(i), ov) : carTn(i); return { acc: (1 - 0.06 * t.gear) * (1 - 0.012 * (t.camF + t.camR)), drag: (1 - 0.06 * t.gear) * (1 - 0.015 * t.prs), grip: 1 + 0.025 * t.camF - 0.03 * t.camR + 0.015 * t.stf + 0.012 * t.hgt - 0.025 * t.prs, trb: t.trb, roll: 1 - 0.14 * t.stf - 0.04 * t.hgt, harsh: 1 + 0.12 * t.stf - 0.04 * t.dmp, hgtOff: -0.014 * t.hgt, damp: 1 + 0.14 * t.dmp, stiff: 1 + 0.12 * t.stf, camF: t.camF, camR: t.camR, brk: 1 + 0.02 * t.bias, lock: 1 + 0.08 * t.lock, bias: t.bias }; }
+function tuneFx(i, ov) { const t = ov ? Object.assign(carTn(i), ov) : carTn(i); return { acc: (1 - 0.06 * t.gear) * (1 - 0.012 * (t.camF + t.camR)), drag: (1 - 0.06 * t.gear) * (1 - 0.015 * t.prs) * (1 + 0.03 * t.down), down: t.down, grip: 1 + 0.025 * t.camF - 0.03 * t.camR + 0.015 * t.stf + 0.012 * t.hgt - 0.025 * t.prs, trb: t.trb, roll: 1 - 0.14 * t.stf - 0.04 * t.hgt, harsh: 1 + 0.12 * t.stf - 0.04 * t.dmp, hgtOff: -0.014 * t.hgt, damp: 1 + 0.14 * t.dmp, stiff: 1 + 0.12 * t.stf, camF: t.camF, camR: t.camR, brk: 1 + 0.02 * t.bias, lock: 1 + 0.08 * t.lock, bias: t.bias }; }
 const TUNES = [{ n: 'balanced', d: 'as built', pow: 1, grip: 1, brk: 1 }, { n: 'drift', d: 'loose tail, a bit more power', pow: 1.06, grip: 0.72, brk: 1 }, { n: 'track', d: 'more grip and brakes, a bit less power', pow: 0.95, grip: 1.12, brk: 1.08 }];
 function carUp(i) { const u = SAVE.up[i]; if (u && u.int === undefined) u.int = 0; return u || (SAVE.up[i] = { pow: 0, brk: 0, chs: 0, int: 0 }); }
-function carStats(i, up, ov) { const gI = GARAGE[i], u = up || carUp(i), t = TUNES[SAVE.tune[i] || 0], f = tuneFx(i, ov), pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; return { pow, grip: gI.grip * (1 + 0.08 * u.chs) * t.grip * f.grip, brk: (1 + 0.12 * u.brk) * t.brk * f.brk, acc: pow * f.acc * (1 + 0.1 * f.trb), top: Math.sqrt(pow * f.acc * (1 + 0.1 * f.trb) / f.drag) }; }
+function carStats(i, up, ov) { const gI = GARAGE[i], u = up || carUp(i), t = TUNES[SAVE.tune[i] || 0], f = tuneFx(i, ov), pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; return { pow, grip: gI.grip * (1 + 0.08 * u.chs) * t.grip * f.grip * (1 + 0.03 * f.down), brk: (1 + 0.12 * u.brk) * t.brk * f.brk, acc: pow * f.acc * (1 + 0.1 * f.trb), top: Math.sqrt(pow * f.acc * (1 + 0.1 * f.trb) / f.drag) }; }
 function cabLevel() { const u = carUp(garI); return 1 + u.pow + u.brk + u.chs + u.int + SAVE.owned.length - 1; }
-function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; const f = tuneFx(garI); P.grip *= f.grip; P.brk *= f.brk; P.tf = f; if (typeof exIdx !== 'undefined') exIdx = exFor(garI); }
+function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; const f = tuneFx(garI); P.grip *= f.grip; P.brk *= f.brk; P.tf = f; fitWing(); if (typeof exIdx !== 'undefined') exIdx = exFor(garI); }
+function fitWing() {            // the wing is a little rear spoiler that grows with the downforce slider
+  const c = car, lv = P.tf ? P.tf.down : 0; if (!c || !c.userData || c.userData.wingLv === lv) return; if (c.userData.wing) { c.remove(c.userData.wing); c.userData.wing = null; } c.userData.wingLv = lv; if (!lv) return;
+  const L = c.userData.L, W = c.userData.W, bb = new THREE.Box3().setFromObject(c), top = bb.max.y - bb.min.y, wg = new THREE.Group(), hy = top * 0.78 + 0.02 * lv, zr = -L / 2 + 0.2;
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(W * 0.92, 0.04, 0.24 + 0.07 * lv), wheelMat); plate.position.set(0, hy, zr); plate.rotation.x = -0.12 - 0.05 * lv; plate.castShadow = true; wg.add(plate);
+  for (const x of [-1, 1]) { const up = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1 + 0.04 * lv, 0.1), wheelMat); up.position.set(x * W * 0.32, hy - 0.06 - 0.02 * lv, zr + 0.02); wg.add(up); }
+  c.add(wg); c.userData.wing = wg; c.userData.ext.push(wg);
+}
 function setCar(i) { garI = i; const gI = GARAGE[i], old = car, col = SAVE.col[i] !== undefined ? SAVE.col[i] : gI.col; car = makeCar(col, gI.kind, gI.tag, { rim: SAVE.rim && SAVE.rim[i], tint: SAVE.tint && SAVE.tint[i], liv: SAVE.liv && SAVE.liv[i] }); car.position.copy(old.position); car.rotation.copy(old.rotation); scene.remove(old); scene.add(car); applyTune(); setTime(timeIdx); }
 let testT = 0, testBack = -1;            // test drive: 60 seconds in a car you do not own, then back to the one you do
 function endTest(msg) { if (testBack < 0) return; const b = testBack; testBack = -1; testT = 0; setCar(b); if (msg) toast(msg, '#9fd0ff'); }
@@ -1840,7 +1848,7 @@ function stepCar(dt) {
   const rearLock = P.tf && P.tf.bias >= 2 && P.brake > 0.6 && Math.abs(P.steer) > 0.3 && vf > 10 && (P.slip || 0) < 0.4;            // rear-biased brakes: the tail steps out when you stand on them in a turn
   P.slip = clamp((P.slip || 0) + (hb && Math.abs(vf) > 5 ? 4.5 : rearLock ? 1.3 * P.tf.bias / 2 : powerSlide ? 1.5 : keys.KeyW && Math.abs(vl) > 3 && Math.abs(vf) > 7 ? -0.2 : -1.8) * dt, 0, 1);
   if (!fly && P.slip > 0.3 && Math.abs(vl) > 3 && Math.abs(vf) > 7) P.driftT = (P.driftT || 0) + dt; else { if (P.driftT > 1.2) { const pay = Math.round(P.driftT * 14);            /* no cap: the longer you hold the slide, the more it pays */ money += pay; toast('drift  ' + P.driftT.toFixed(1) + ' s  +$' + pay, '#9fd0ff'); } P.driftT = 0; }            // handbrake breaks the back end loose; staying on the gas holds the slide
-  vl *= Math.exp(-(fly ? 0.2 : lerp(7.5, 0.9, P.slip) * (P.grip || 1) * (weather === 4 ? 0.76 : weather === 3 ? 0.84 : 1)) * dt);
+  vl *= Math.exp(-(fly ? 0.2 : lerp(7.5, 0.9, P.slip) * (P.grip || 1) * (1 + (P.tf ? P.tf.down : 0) * 0.03 * clamp(Math.abs(vf) / 35, 0, 1)) * (weather === 4 ? 0.76 : weather === 3 ? 0.84 : 1)) * dt);
   const want = (keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0);
   { const dS = want - P.steer, rate = (want === 0 ? 4.2 : 2.6 + 2.2 * Math.abs(dS)) / (1 + Math.abs(vf) / 70); P.steer += clamp(dS * (1 - Math.exp(-dt * 9)), -rate * dt, rate * dt); }
   P.th += P.steer * (P.tf ? P.tf.lock : 1) * lerp(3.6, 4.6, P.slip) / (1 + Math.abs(vf) / 34) * (fly ? 0.35 : 1) * clamp(vf / 5, -1, 1) * dt;
