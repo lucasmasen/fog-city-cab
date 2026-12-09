@@ -2131,6 +2131,7 @@ function hud(dt) {
   { const riding = job && job.stage === 'drop';            // no ratings: a fare pays more the faster it is delivered
     if (riding) { const m = fareMult(job.par / Math.max(rideT, 1)); text(fmtT(rideT) + ' of ' + fmtT(job.par) + '  ·  pays ' + m.toFixed(1) + 'x' + (streak > 0 ? '  ·  streak x' + (streak + 1) : ''), 40, 118, 15, m >= 1.5 ? '#7df0a0' : m >= 1 ? '#ffd24a' : '#ff6b61', 'left', 700); }
     else text(trips ? trips + (trips === 1 ? ' ride' : ' rides') + '  ·  best ' + bestMult.toFixed(1) + 'x' : 'beat the eta: fare cubes with speed, streaks stack', 40, 118, 13, DIM); }
+  g.save(); if (touchOn) g.translate(Math.max(0, W / 2 - 137), 0);            // on a touch screen the dials move to the middle, out from under the thumbs
   { const R = RAD[radIdx]; panel(22, H - 152, 230, 40); text('R', 38, H - 126, 13, '#ffcc4d', 'left', 800); text(radIdx ? R.name : 'radio off', 58, H - 126, 15, radIdx ? INK : DIM, 'left', 700);
     if (radIdx) { text(R.freq, 190, H - 126, 12, DIM, 'right', 700); for (let i = 0; i < 4; i++) { const hgt = muted ? 3 : 4 + (0.5 + 0.5 * Math.sin(clock * (5 + i * 2.1) + i * 1.7)) * 14; g.fillStyle = '#ffcc4d'; g.fillRect(200 + i * 8, H - 123 - hgt / 2 - 3 + 9, 5, hgt); } } }
   panel(22, H - 104, 166, 82); text(String(Math.round(Math.hypot(P.vx, P.vz) * 2.237)), 104, H - 62, 40, INK, 'right', 800); text('mph', 128, H - 54, 14, DIM); if (P.rev) text('R', 150, H - 78, 15, '#ffcc4d');
@@ -2139,6 +2140,7 @@ function hud(dt) {
   { const hf = hull / 100; g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(36, H - 18, 138, 5); g.fillStyle = hf < 0.25 ? '#ff6b61' : hf < 0.6 ? '#ffd24a' : '#9fd0ff'; g.fillRect(36, H - 18, 138 * hf, 5); text('body ' + Math.round(hull) + '%', 36, H - 21, 10, hf < 0.6 ? '#ffd872' : DIM, 'left', 700); }
   { const n = nearestStation(); if (n && fuel / tankCap() < 0.35 && n.d > 32) text('fuel: ' + n.st.name + '  ' + (n.d > 1000 ? (n.d / 1609).toFixed(1) + ' mi' : Math.round(n.d) + ' m'), 22, H - 170, 14, fuel / tankCap() < 0.15 ? '#ff6b61' : '#ffd872', 'left', 700); }
   if (P.tf && P.tf.trb) { const bx0 = 36, bw = 138; g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(bx0, H - 36, bw, 7); g.fillStyle = boost > 0.85 ? '#ff6b61' : '#7df0a0'; g.fillRect(bx0, H - 36, bw * clamp(boost, 0, 1), 7); text('boost', bx0, H - 40, 10, DIM, 'left', 700); }
+  g.restore();
   if (job) {
     const jw = Math.min(520, W - 44), jx = W / 2 - jw / 2, jy = W < 1160 ? 158 : 22; panel(jx, jy, jw, 78);
     const dx = job.pt.x - P.x, dz = job.pt.z - P.z, d = Math.hypot(dx, dz), an = Math.atan2(dx * -Math.cos(P.th) + dz * Math.sin(P.th), dx * Math.sin(P.th) + dz * Math.cos(P.th));
@@ -2156,7 +2158,7 @@ function hud(dt) {
       text('\u2605'.repeat(summ.stars) + '\u2606'.repeat(5 - summ.stars), cx + 18, cy + 158, 15, '#ffd24a', 'left', 700); text('rating ' + SAVE.rate.v.toFixed(1) + (summ.bonus ? '  ·  +' + Math.round(summ.bonus * 100) + '% fares' : ''), cx + cw - 18, cy + 158, 13, DIM, 'right', 700); g.globalAlpha = 1; } }
   if (bigMap) { bigT -= dt; if (bigT <= 0) { bigT = 0.3; drawBig(); } const sz = Math.min(640, H - 150, W - 60); g.drawImage(big, W / 2 - sz / 2, H / 2 - sz / 2 + 30, sz, sz); text('blue = your route     orange = streetcar line     - / + zoom     M to close', W / 2, H / 2 + sz / 2 + 48, 13, DIM, 'center'); } else bigT = 0;
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
-  miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } g.drawImage(mini, W - 242, H - 242);
+  miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } if (touchOn) g.drawImage(mini, W - 176, 74, 154, 154); else g.drawImage(mini, W - 242, H - 242);
   if (mode === 'pause') {
     g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 290); panel(px, py, pw, 592);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
