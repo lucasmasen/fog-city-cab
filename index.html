@@ -994,6 +994,7 @@ const GARAGE = [{ n: 'sports coupe (fast, low)', kind: 'coupe', col: 0xff6a13, t
 let garI = 0;
 const SAVE = { money: 1500, car: 0, owned: [0, 1], col: {}, up: {}, tune: {}, stats: { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0, tips: 0 } };
 try { const o = JSON.parse(localStorage.getItem('fogcab-save') || 'null'); if (o && Array.isArray(o.owned)) Object.assign(SAVE, o); } catch (err) {}
+if (SAVE.radio === undefined) SAVE.radio = 0;
 SAVE.owned = GARAGE.map((_, i) => i);            /* every car is free */
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
 const ST = SAVE.stats; if (!ST.tips) ST.tips = 0;
@@ -1674,6 +1675,54 @@ function crunch(f, dur, vol) { if (!snd) return; try { const t = ac.currentTime,
 const thud = () => { tone(52, 0.34, 'sine', 0.32); burst(700, 0.7, 0.24, 0.35); crunch(2300, 0.09, 0.22); crunch(4800, 0.06, 0.12); setTimeout(() => { crunch(1300, 0.14, 0.12); crunch(6200, 0.22, 0.05); }, 45); };
 const door = () => { tone(90, 0.12, 'sine', 0.2); burst(420, 1, 0.09, 0.3); };
 const horn = () => { tone(415, 0.45, 'square', 0.035); tone(520, 0.45, 'square', 0.035); tone(830, 0.45, 'sawtooth', 0.012); };
+// ---------------------------------------------------------------- radio (R): original music made live with web audio, no samples
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const RAD = [
+  { name: 'off', freq: '', dj: '' },
+  { name: 'foggy beats', freq: '88.1', bpm: 76, dj: 'this is foggy beats. slow it down, the bridge is not going anywhere.', step: (n, t, b) => lofiStep(n, t, b) }];
+let radIdx = Math.min(RAD.length - 1, Math.max(0, SAVE.radio | 0)), radBus = null, radMaster = null, radT = 0, radN = 0, radLevel = 0;
+function radNote(type, m, t, dur, v, bus, lpf, att) {            // one pitched note with a soft attack and release, optionally through a lowpass
+  try { const o = ac.createOscillator(), e = ac.createGain(); o.type = type; o.frequency.value = mtof(m); att = att || 0.01;
+    e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(v, t + att); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    if (lpf) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lpf; o.connect(f).connect(e); } else o.connect(e);
+    e.connect(bus); o.start(t); o.stop(t + dur + 0.05); } catch (_) {}
+}
+function radDrum(kind, t, v, bus) {            // kick, snare and hats from a sine sweep and filtered noise
+  try { if (kind === 'kick') { const o = ac.createOscillator(), e = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); e.gain.setValueAtTime(v, t); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.28); o.connect(e).connect(bus); o.start(t); o.stop(t + 0.3); return; }
+    const ns = ac.createBufferSource(), f = ac.createBiquadFilter(), e = ac.createGain(); ns.buffer = snd.nb; ns.playbackRate.value = 0.8 + Math.random() * 0.4;
+    f.type = kind === 'hat' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'hat' ? 7500 : kind === 'clap' ? 1500 : 2100; f.Q.value = kind === 'hat' ? 0.7 : 0.9;
+    const d = kind === 'hat' ? 0.05 : kind === 'brush' ? 0.16 : 0.15; e.gain.setValueAtTime(v, t); e.gain.exponentialRampToValueAtTime(0.0001, t + d); ns.connect(f).connect(e).connect(bus); ns.start(t, Math.random()); ns.stop(t + d + 0.02);
+    if (kind === 'snare') radNote('triangle', 55, t, 0.1, v * 0.5, bus); } catch (_) {}
+}
+const LOFI = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [55, 59, 62, 65]], LOFI_SC = [0, 3, 5, 7, 10];
+function lofiStep(n, t, bus) {            // slow, dusty and a little behind the beat: soft electric-piano chords, a round bass, lazy drums, a sparse tune
+  const st = n % 16, bar = Math.floor(n / 16) % 4, ch = LOFI[bar], sw = st % 2 ? 0.035 : 0;
+  if (st === 0) ch.forEach((m, i) => radNote('triangle', m + 12, t + i * 0.012, 2.4, 0.07, bus, 1500, 0.02));
+  if (st === 8 && Math.random() < 0.6) ch.forEach((m, i) => radNote('triangle', m + 12, t + i * 0.012, 1.1, 0.045, bus, 1300, 0.02));
+  if (st === 0 || st === 10) radNote('sine', ch[0] - 12, t, 0.9, 0.2, bus, 400);
+  if (st === 6 && Math.random() < 0.5) radNote('sine', ch[0] - 12 + 7, t, 0.5, 0.14, bus, 400);
+  if (st === 0 || st === 7 || (st === 10 && Math.random() < 0.6)) radDrum('kick', t, 0.34, bus);
+  if (st === 4 || st === 12) radDrum('snare', t + 0.015, 0.14, bus);
+  if (st % 2 === 0) radDrum('hat', t + sw, 0.03 + Math.random() * 0.025, bus);
+  if (st % 2 === 1 && Math.random() < 0.3) radDrum('hat', t + sw, 0.015, bus);
+  if (st % 4 === 2 && Math.random() < 0.38) radNote('sine', ch[0] + 12 + LOFI_SC[Math.floor(Math.random() * 5)] + (Math.random() < 0.5 ? 12 : 0), t, 0.7, 0.07, bus, 2200, 0.015);
+  if (Math.random() < 0.12) radDrum('hat', t + Math.random() * 0.1, 0.01, bus);            // vinyl crackle
+}
+function radSet(i, announce) {            // switch station: fade the old one out, start a bar-aligned new one, tune-in static
+  radIdx = (i + RAD.length) % RAD.length; SAVE.radio = radIdx; saveGame();
+  if (radBus) { const old = radBus; try { old.gain.setTargetAtTime(0, ac.currentTime, 0.08); setTimeout(() => { try { old.disconnect(); } catch (_) {} }, 700); } catch (_) {} radBus = null; }
+  radN = 0; radT = 0;
+  const R = RAD[radIdx]; if (announce) { burst(5200, 0.5, 0.18, 0.08); toast(radIdx ? 'radio: ' + R.name + '  ' + R.freq : 'radio off', '#9fd0ff'); if (R.dj) toastQ.push({ s: 'dj: "' + R.dj + '"', color: '#ffd872', t: 6 }); }
+}
+function stepRadio(dt) {
+  if (!snd) return;
+  if (!radMaster) { radMaster = ac.createGain(); radMaster.gain.value = 0; radMaster.connect(snd.out); }
+  radLevel += ((mode === 'menu' ? 0 : mode === 'pause' ? 0.5 : 1) - radLevel) * Math.min(1, dt * 4); radMaster.gain.value = 0.5 * radLevel;
+  if (!radIdx) return; const R = RAD[radIdx], now = ac.currentTime;
+  if (!radBus) { radBus = ac.createGain(); radBus.gain.value = 1; radBus.connect(radMaster); radT = now + 0.15; radN = 0; }
+  if (radT < now - 0.4) radT = now + 0.05;            // the tab slept: skip ahead instead of playing a burst
+  while (radT < now + 0.3) { R.step(radN, radT, radBus); radT += 60 / R.bpm / 4; radN++; }
+}
 function resumeDrive() { mode = 'play'; pauseHelp = false; chime(440); }
 addEventListener('click', e => { if (mode === 'menu') { audio(); mode = 'play'; chime(440); return; } if (mode !== 'pause') return; audio(); const mx = e.clientX / hudK, my = e.clientY / hudK; for (const h of hits) if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) { h.fn(mx, my); return; } });            // the pause screen and title can be clicked too
 function press(code) {
@@ -1702,6 +1751,7 @@ function press(code) {
   if (code === 'KeyT') { activity = (activity + 1) % ACTS.length; clearJob(); toast('mode: ' + ACTS[activity], '#9fd0ff'); }
   if (code === 'KeyJ' && P.air === 0 && !P.hold && !P.tun) { P.air = 0.01; P.yv = 13.2; P.jmp = true; P.over = 0; P.lastOver = null; }
   if (code === 'KeyE') horn();
+  if (code === 'KeyR') radSet(radIdx + 1, true);
   if (code === 'KeyU') respawn('back on the road');
 }
 function respawn(msg) { const s = P.safe; P.x = s.x; P.z = s.z; P.th = s.th; P.y = s.y; P.vx = P.vz = P.yv = P.gv = 0; P.air = 0; if (msg) toast(msg); }
@@ -2011,7 +2061,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { stepRadio(dt); if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
