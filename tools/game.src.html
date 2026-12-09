@@ -994,7 +994,7 @@ const GARAGE = [{ n: 'sports coupe (fast, low)', kind: 'coupe', col: 0xff6a13, t
 let garI = 0;
 const SAVE = { money: 1500, car: 0, owned: [0, 1], col: {}, up: {}, tune: {}, stats: { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0, tips: 0 } };
 try { const o = JSON.parse(localStorage.getItem('fogcab-save') || 'null'); if (o && Array.isArray(o.owned)) Object.assign(SAVE, o); } catch (err) {}
-if (SAVE.radio === undefined) SAVE.radio = 0;
+if (SAVE.radio === undefined) SAVE.radio = 0; if (typeof SAVE.rvol !== 'number') SAVE.rvol = 0.8;
 SAVE.owned = GARAGE.map((_, i) => i);            /* every car is free */
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
 const ST = SAVE.stats; if (!ST.tips) ST.tips = 0;
@@ -1732,6 +1732,7 @@ function jazzStep(n, t, bus) {            // mellow swing: a walking upright bas
   if ((st === 6 && Math.random() < 0.7) || (st === 11 && Math.random() < 0.4)) C.c.forEach((m, i) => radNote('sine', m + 12, tt + i * 0.015, 0.5, 0.045, bus, 1800, 0.008));            // comping: off-beat chords that come and go
   if (st % 2 === 0 && Math.random() < 0.46) { let i = C.sc.findIndex(m => m >= jzLast); if (i < 0) i = 3; i = Math.max(0, Math.min(6, i + (Math.random() < 0.5 ? -1 : 1) * (Math.random() < 0.25 ? 2 : 1))); jzLast = C.sc[i]; radNote('triangle', jzLast + 12, tt, 0.34 + Math.random() * 0.3, 0.06, bus, 2600, 0.012); }
 }
+function setRvol(v) { SAVE.rvol = clamp(Math.round(v * 10) / 10, 0, 1); saveGame(); chime(440 + SAVE.rvol * 440); }
 function radSet(i, announce) {            // switch station: fade the old one out, start a bar-aligned new one, tune-in static
   radIdx = (i + RAD.length) % RAD.length; SAVE.radio = radIdx; saveGame();
   if (radBus) { const old = radBus; try { old.gain.setTargetAtTime(0, ac.currentTime, 0.08); setTimeout(() => { try { old.disconnect(); } catch (_) {} }, 700); } catch (_) {} radBus = null; }
@@ -1741,7 +1742,7 @@ function radSet(i, announce) {            // switch station: fade the old one ou
 function stepRadio(dt) {
   if (!snd) return;
   if (!radMaster) { radMaster = ac.createGain(); radMaster.gain.value = 0; radMaster.connect(snd.out); }
-  radLevel += ((mode === 'menu' ? 0 : mode === 'pause' ? 0.5 : 1) - radLevel) * Math.min(1, dt * 4); radMaster.gain.value = 0.5 * radLevel;
+  radLevel += ((mode === 'menu' ? 0 : mode === 'pause' ? 0.5 : 1) - radLevel) * Math.min(1, dt * 4); radMaster.gain.value = 0.6 * SAVE.rvol * radLevel;
   if (!radIdx) return; const R = RAD[radIdx], now = ac.currentTime;
   if (!radBus) { radBus = ac.createGain(); radBus.gain.value = 1; radBus.connect(radMaster); radT = now + 0.15; radN = 0; }
   if (radT < now - 0.4) radT = now + 0.05;            // the tab slept: skip ahead instead of playing a burst
@@ -1753,6 +1754,8 @@ function press(code) {
   audio();
   if (mode === 'garage') { if (code === 'KeyP' || code === 'Escape') closeGarage(); return; }
   if (mode === 'pause' && (code === 'KeyA' || code === 'KeyD')) { vol = clamp(Math.round((vol + (code === 'KeyD' ? 0.1 : -0.1)) * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); return; }
+  if (mode === 'pause' && (code === 'KeyW' || code === 'KeyS')) { setRvol(SAVE.rvol + (code === 'KeyW' ? 0.1 : -0.1)); return; }
+  if (mode === 'pause' && code === 'KeyR') { radSet(radIdx + 1, true); return; }
   if (mode === 'pause' && code === 'KeyH') { pauseHelp = !pauseHelp; chime(480); return; }
   if (mode === 'pause' && code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); return; }
   if (mode === 'pause') { if (code === 'Escape' || code === 'Space' || code === 'Enter') resumeDrive(); return; }
@@ -2002,15 +2005,16 @@ function hud(dt) {
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } g.drawImage(mini, W - 242, H - 242);
   if (mode === 'pause') {
-    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 260); panel(px, py, pw, 556);
+    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 290); panel(px, py, pw, 592);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
-    if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(r[0], px + 32, py + 124 + i * 20.5, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 20.5, 15, INK, 'left', 600); }); btn(px + 32, py + 500, (pw - 76) / 2, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + pw / 2 + 6, py + 500, (pw - 76) / 2 + 38, 40, 'resume (esc)', resumeDrive, true); return; }
+    if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(r[0], px + 32, py + 124 + i * 20.5, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 20.5, 15, INK, 'left', 600); }); btn(px + 32, py + 538, (pw - 76) / 2, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + pw / 2 + 6, py + 538, (pw - 76) / 2 + 38, 40, 'resume (esc)', resumeDrive, true); return; }
     const mi = ST.meters / 1609.34, hr = Math.floor(ST.secs / 3600), mn = Math.floor(ST.secs / 60) % 60;
     const rows = [['rides finished', String(ST.fares)], ['total earned', '$' + Math.round(ST.earned)], ['tips for smooth rides', '$' + ST.tips], ['best fare', ST.best ? '$' + ST.best : '-'], ['best speed bonus', ST.bestMult ? ST.bestMult.toFixed(1) + 'x' : '-'], ['distance driven', mi.toFixed(1) + ' mi'], ['time at the wheel', hr + 'h ' + String(mn).padStart(2, '0') + 'm'], ['pedestrians hit', String(ST.ped)]];
     text('your career', px + 32, py + 104, 13, DIM, 'left', 700); rows.forEach((r, i) => { text(r[0], px + 32, py + 140 + i * 36, 18, INK, 'left', 600); text(r[1], px + pw - 32, py + 140 + i * 36, 18, '#ffcc4d', 'right', 800); });
-    text('volume' + (muted ? ' (muted, N)' : ''), px + 32, py + 444, 18, INK, 'left', 600); const bx = px + pw - 32 - 200; g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(bx, py + 436, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(bx, py + 436, Math.max(16, 200 * vol), 16, 8); g.fill(); text(Math.round(vol * 100) + '%', bx - 12, py + 444, 14, DIM, 'right', 700);
-    text('graphics (K)', px + 32, py + 476, 18, INK, 'left', 600); text(GFX[SAVE.gfx].n, px + pw - 32, py + 476, 18, '#ffcc4d', 'right', 800);
-    { const bw = (pw - 76) / 3; btn(px + 32, py + 500, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 500, bw, 40, 'graphics (K)', () => { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 500, bw, 40, 'resume (esc)', resumeDrive, true); }
+    text('volume (A D)' + (muted ? ' muted' : ''), px + 32, py + 444, 18, INK, 'left', 600); const bx = px + pw - 32 - 200; g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(bx, py + 436, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(bx, py + 436, Math.max(16, 200 * vol), 16, 8); g.fill(); text(Math.round(vol * 100) + '%', bx - 12, py + 444, 14, DIM, 'right', 700);
+    { const rb = px + pw - 32 - 200, R = RAD[radIdx]; text('radio (W S): ' + (radIdx ? R.name : 'off'), px + 32, py + 480, 18, INK, 'left', 600); g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(rb, py + 472, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(rb, py + 472, Math.max(16, 200 * SAVE.rvol), 16, 8); g.fill(); text(Math.round(SAVE.rvol * 100) + '%', rb - 12, py + 480, 14, DIM, 'right', 700); hits.push({ x: rb - 8, y: py + 464, w: 216, h: 32, fn: mx => setRvol((mx - rb) / 200) }); }
+    text('graphics (K)', px + 32, py + 512, 18, INK, 'left', 600); text(GFX[SAVE.gfx].n, px + pw - 32, py + 512, 18, '#ffcc4d', 'right', 800);
+    { const bw = (pw - 76) / 3; btn(px + 32, py + 538, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 538, bw, 40, 'graphics (K)', () => { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 538, bw, 40, 'resume (esc)', resumeDrive, true); }
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
   }
