@@ -960,6 +960,7 @@ const PAINT = {}, restMat = gloss({ vertexColors: true }, 0.35, 0.22), wheelMat 
 // a soft dark patch under every car: it ties the car to the road, and still shows where the real shadows don't reach
 const shadeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.85, 'rgba(255,255,255,0.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const BLOBGEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), BLOBMAT = new THREE.MeshBasicMaterial({ map: shadeTex, color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -12, polygonOffsetUnits: -120 });
+const SIGNS = [{ n: 'classic', w: 0.72, h: 0.2, d: 0.3, c: 0xfff3b0 }, { n: 'light bar', w: 1.15, h: 0.1, d: 0.22, c: 0xfff3b0 }, { n: 'tall lantern', w: 0.42, h: 0.34, d: 0.42, c: 0xffe27a }, { n: 'mint', w: 0.72, h: 0.2, d: 0.3, c: 0xa8f5d0 }];
 function makeCar(color, kind, taxi) {
   const G = carGeo(kind), sp = G.spec, grp = new THREE.Group();
   const paint = new THREE.Mesh(G.paint, PAINT[color] || (PAINT[color] = gloss({ color }, 0.5, 0.3)));
@@ -969,7 +970,7 @@ function makeCar(color, kind, taxi) {
   grp.userData = { tl, wheels, r: sp.r, L: sp.L, W: sp.W, ext: [paint, rest] };
   { const b = new THREE.Mesh(BLOBGEO, BLOBMAT); b.scale.set(sp.W * 1.45, 1, sp.L * 1.22); b.position.y = 0.05; b.renderOrder = 1; grp.add(b); grp.userData.blob = b; }
   if (taxi && taxi !== 'meplain') {
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.2, 0.3), new THREE.MeshBasicMaterial({ color: 0xfff3b0 })); sign.position.set(0, G.top + sp.cab[2] + 0.17, -0.3); grp.add(sign); grp.userData.ext.push(sign);
+    const sg = SIGNS[(typeof SAVE !== 'undefined' && SAVE.sign) | 0] || SIGNS[0], sign = new THREE.Mesh(new THREE.BoxGeometry(sg.w, sg.h, sg.d), new THREE.MeshBasicMaterial({ color: sg.c })); sign.position.set(0, G.top + sp.cab[2] + sg.h / 2 + 0.07, -0.3); grp.add(sign); grp.userData.ext.push(sign);
     const ck = []; for (let k = 0; k < 14; k++) ck.push([bx(sp.W + 0.02, 0.07, 0.11, 0, G.h0 + sp.bh * 0.62 + (k % 2) * 0.07, -1.5 + k * 0.22), 0x17181b]);
     const st = new THREE.Mesh(mergeGeo(ck), wheelMat); grp.add(st); grp.userData.ext.push(st);
   }
@@ -2128,6 +2129,7 @@ function drawGarage() {
   { const cs = carStats(garI), mx = { pow: 2.4, grip: 1.8, brk: 1.8 }; for (const [k, n] of [['pow', 'power'], ['grip', 'grip'], ['brk', 'braking']]) h += `<div class="st"><span>${n}</span><div class="bar"><i style="width:${Math.min(100, cs[k] / mx[k] * 100)}%"></i></div><em>${Math.round(cs[k] * 100)}%</em></div>`; }
   h += `</div>`;
   for (const up of UPS) { const lv = u[up.k], max = lv >= 3, cost = up.cost[lv]; const nx = { ...u, [up.k]: lv + 1 }, a = carStats(garI), b = carStats(garI, nx), ch = up.k === 'int' ? (lv < 3 ? 'tips +' + 15 * lv + '% → +' + 15 * (lv + 1) + '%' : '') : (lv < 3 ? up.k === 'chs' ? 'grip ' + Math.round(a.grip * 100) + '% → ' + Math.round(b.grip * 100) + '%' : up.k + ' ' + Math.round(a[up.k] * 100) + '% → ' + Math.round(b[up.k] * 100) + '%' : ''); h += `<div class="row"><div>${up.n}<small>${up.d}${ch ? ' · ' + ch : ''}</small></div><div class="pips">${[0, 1, 2].map(n => `<i class="${n < lv ? 'f' : ''}"></i>`).join('')}</div><button class="buy" data-a="up" data-i="${up.k}" ${max || money < cost ? 'disabled' : ''}>${max ? 'maxed' : '$' + cost}</button></div>`; }
+  if (GARAGE[garI].tag === 'me') { h += `<h3>roof sign · free</h3><div class="grid">`; SIGNS.forEach((q, i) => { h += `<button class="card${i === ((SAVE.sign | 0)) ? ' on' : ''}" data-a="sign" data-i="${i}">${q.n}</button>`; }); h += `</div>`; }
   h += `<h3>tune · free</h3><div class="grid">`; TUNES.forEach((t, i) => { h += `<button class="card${i === tn ? ' on' : ''}" data-a="tune" data-i="${i}">${t.n}<small>${t.d}</small></button>`; });
   h += `</div><h3>graphics (K)</h3><div class="grid">`; GFX.forEach((q, i) => { h += `<button class="card${i === (SAVE.gfx === undefined ? 1 : SAVE.gfx) ? ' on' : ''}" data-a="gfx" data-i="${i}">${q.n}<small>${q.d}</small></button>`; });
   h += `</div><button class="wipe" data-a="debt">clear debt${money < 0 ? " ($" + money + ")" : ""}</button><button class="wipe" data-a="wipe">reset my garage and money</button></div>`; gEl.innerHTML = h;
@@ -2142,6 +2144,7 @@ gEl.addEventListener('click', e => {
   if (a === 'car') { const n = +i, c = GARAGE[n]; if (!SAVE.owned.includes(n)) { if (money < c.cost) return; money -= c.cost; SAVE.owned.push(n); chime(520); } SAVE.car = n; setCar(n); }
   if (a === 'col') { SAVE.col[garI] = +i; setCar(garI); }
   if (a === 'up') { const up = UPS.find(q => q.k === i), u = carUp(garI), cost = up.cost[u[i]]; if (u[i] >= 3 || money < cost) return; money -= cost; u[i]++; applyTune(); chime(620); }
+  if (a === 'sign') { SAVE.sign = +i; setCar(garI); }
   if (a === 'gfx') setGfx(+i);
   if (a === 'tune') { SAVE.tune[garI] = +i; applyTune(); }
   if (a === 'debt') { if (money < 0) { money = 0; chime(700); toast('debt cleared', '#7df0a0'); } }
