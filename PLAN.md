@@ -46,3 +46,4 @@ none
 2026-12-09 08h Pacific: fuel system (tank, gauge, empty cut-out, 12 pump stations with map pins, auto refuel), fuel tank upgrade, plan checkoffs. 6 commits (syntax-checked only).
 2026-12-09 09h Pacific: body damage from crashes (hud bar, power loss, bonnet smoke, saved), repairs at the pumps, tow on Y when out of fuel, controls page and readme. 3 commits (syntax-checked only).
 2026-12-09 10h Pacific: rent day (every 12 min of driving, scales with cab level, hud countdown, one-minute warning, pause-screen total, readme). 3 commits (syntax-checked only).
+2026-12-09 11h Pacific: gamepad support (analog steer, triggers, buttons, pause menu), camera looks into turns, readme. 4 commits (syntax-checked only).
