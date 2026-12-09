@@ -1059,6 +1059,18 @@ const PLACES = [
   ['potrero hill', 37.7605, -122.4009], ['the mission', 37.7524, -122.4183], ['north beach', 37.8005, -122.4102], ['nob hill', 37.7925, -122.4130],
 ].map(([name, la, lo]) => { const [x, z] = XZ(la, lo), k = nearestNode(x, z); return { name, k, x: nodes[k][0], z: nodes[k][1] }; });
 const SPAWN = PLACES[Math.floor(Math.random() * PLACES.length)];
+const STATIONS = [['soma pumps', 37.7770, -122.4050], ['richmond pumps', 37.7800, -122.4650], ['sunset pumps', 37.7560, -122.4900], ['mission pumps', 37.7600, -122.4150], ['wharf pumps', 37.8050, -122.4130],
+  ['excelsior pumps', 37.7250, -122.4300], ['bayview pumps', 37.7300, -122.3900], ['tenderloin pumps', 37.7840, -122.4150], ['heights pumps', 37.7920, -122.4350], ['presidio pumps', 37.7990, -122.4560], ['noe pumps', 37.7500, -122.4330], ['marina pumps', 37.8030, -122.4300]
+].map(([name, la, lo]) => { const [x, z] = XZ(la, lo), k = nearestNode(x, z); return { name, x: nodes[k][0], z: nodes[k][1] }; });
+function nearestStation() { let b = null, bd = 1e9; for (const t of STATIONS) { const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < bd) { bd = d; b = t; } } return b && { st: b, d: bd }; }
+const FUEL_PRICE = 2;            // dollars a litre
+let fillL = 0, fillCost = 0;
+function stepPump(dt) {            // park by the pumps and the tank fills by itself, a few litres a second
+  const n = nearestStation(), cap = tankCap(), at = n && n.d < 32 && Math.hypot(P.vx, P.vz) < 2 && P.air < 0.05;
+  if (at && fuel < cap - 0.05 && money >= FUEL_PRICE) { const l = Math.min(cap - fuel, 4 * dt, money / FUEL_PRICE); fuel += l; money -= l * FUEL_PRICE; fillL += l; fillCost += l * FUEL_PRICE; if (Math.floor(fillL * 4) !== Math.floor((fillL - l) * 4)) tone(300 + 140 * fuel / cap, 0.05, 'square', 0.02); }
+  else if (fillL > 0.2) { toast('filled ' + Math.round(fillL) + ' L  -$' + Math.round(fillCost), '#9fd0ff'); chime(560); saveGame(); fillL = fillCost = 0; }
+}
+
 const P = { x: SPAWN.x, z: SPAWN.z, th: 0, vx: 0, vz: 0, steer: 0, y: 0, yv: 0, gv: 0, air: 0, brake: 0, rev: false, safe: null, safeT: 0, crashCd: 0, edge: -1, inNode: -1, pow: 1.6, grip: 1.3 };
 { const [ei, end] = inc[SPAWN.k][0], e = edges[ei], a = end ? e.m - 1 : 0, b = end ? e.m - 2 : 1; P.th = Math.atan2(e.P[b * 3] - e.P[a * 3], e.P[b * 3 + 1] - e.P[a * 3 + 1]); P.y = surfaceAt(P.x, P.z, 9999); P.safe = { x: P.x, z: P.z, th: P.th, y: P.y }; }
 
@@ -1966,6 +1978,7 @@ function drawMini() {
   for (let i = c0; i <= c1; i++) for (let j = d0; j <= d1; j++) { const arr = cells.get((i + 2048) * 4096 + j + 2048); if (arr) for (const s of arr) seen.add(SE[s]); }
   for (const big of [0, 1]) { mg.beginPath(); for (const ei of seen) { const e = edges[ei]; if ((e.c < 4 || e.c === 8 ? 1 : 0) !== big) continue; const p = e.p; let a = M(p[0], p[1]); mg.moveTo(a[0], a[1]); for (let k = 2; k < p.length; k += 2) { a = M(p[k], p[k + 1]); mg.lineTo(a[0], a[1]); } } mg.strokeStyle = big ? 'rgba(255,235,170,.9)' : 'rgba(246,243,230,.5)'; mg.lineWidth = big ? 2.4 : 1.2; mg.stroke(); }
   strokeRoute(mg, M, 4.5);
+  mg.font = `800 11px ${FONT}`; mg.textAlign = 'center'; mg.textBaseline = 'middle'; for (const t of STATIONS) { if (Math.abs(t.x - P.x) > 400 || Math.abs(t.z - P.z) > 400) continue; const [x, y] = M(t.x, t.z); mg.fillStyle = '#ff8a3a'; mg.beginPath(); mg.roundRect(x - 6, y - 6, 12, 12, 3); mg.fill(); mg.fillStyle = '#0f141c'; mg.fillText('F', x, y + 0.5); }
   mg.font = `600 10px ${FONT}`; mg.textAlign = 'center'; for (const pl of PLACES) { if (Math.abs(pl.x - P.x) > 400 || Math.abs(pl.z - P.z) > 400) continue; const [x, y] = M(pl.x, pl.z); mg.fillStyle = '#7fe0ff'; mg.fillRect(x - 2, y - 2, 4, 4); mg.fillText(pl.name, x, y - 6); }
   if (job) { let [x, y] = M(job.pt.x, job.pt.z); const dx = x - R, dy = y - R, d = Math.hypot(dx, dy); if (d > R - 10) { x = R + dx / d * (R - 10); y = R + dy / d * (R - 10); } mg.fillStyle = (job.stage === 'pickup' || job.stage === 'boarding') ? '#35e06a' : '#ffcc4d'; mg.beginPath(); mg.arc(x, y, 6, 0, 6.283); mg.fill(); }
   mg.fillStyle = '#ffcc4d'; mg.beginPath(); mg.moveTo(R, R - 9); mg.lineTo(R - 6, R + 6); mg.lineTo(R + 6, R + 6); mg.closePath(); mg.fill(); mg.restore();
@@ -1999,6 +2012,7 @@ function drawBig() {            // north-up map of the streets a few kilometres 
       let a = M(p[0], p[1]); bgc.moveTo(a[0], a[1]); for (let k = 2; k < p.length; k += 2) { a = M(p[k], p[k + 1]); bgc.lineTo(a[0], a[1]); } }
     bgc.lineCap = bgc.lineJoin = 'round'; if (pass === 1) { bgc.strokeStyle = 'rgba(15,20,28,.85)'; bgc.lineWidth = Math.max(3.4, 16 * sc); bgc.stroke(); } bgc.strokeStyle = pass === 2 ? '#ff8a3a' : pass ? 'rgba(255,225,150,.98)' : 'rgba(246,243,230,.6)'; bgc.lineWidth = pass === 2 ? 2.6 : pass ? Math.max(2, 11 * sc) : Math.max(0.9, 7 * sc); bgc.stroke(); }
   strokeRoute(bgc, M, 4);
+  bgc.font = `800 11px ${FONT}`; bgc.textAlign = 'center'; bgc.textBaseline = 'middle'; for (const t of STATIONS) { const [x, y] = M(t.x, t.z); if (x < 16 || y < 16 || x > S - 16 || y > S - 16) continue; bgc.fillStyle = '#ff8a3a'; bgc.beginPath(); bgc.roundRect(x - 7, y - 7, 14, 14, 3); bgc.fill(); bgc.fillStyle = '#0f141c'; bgc.fillText('F', x, y + 0.5); }
   { const lab = new Map(), occ = new Set(); for (const e of edges) { if (!(e.c < (range > 3000 ? 4 : 6) || e.c === 8) || e.len < 60) continue; const nm = names[e.n]; if (!nm) continue; const p = e.p, m = (p.length >> 2) << 1, d = Math.max(Math.abs(p[m] - P.x), Math.abs(p[m + 1] - P.z)); if (d > range * 0.93) continue; const sc0 = e.len * (e.c < 4 || e.c === 8 ? 3 : 1), o = lab.get(nm); if (!o || sc0 > o.s) lab.set(nm, { s: sc0, e, m }); }
     bgc.font = `600 10px ${FONT}`; bgc.textAlign = 'center'; bgc.textBaseline = 'middle'; bgc.lineJoin = 'round';
     for (const [nm, o] of [...lab].sort((a, b) => b[1].s - a[1].s).slice(0, 60)) { const p = o.e.p, [x, y] = M(p[o.m], p[o.m + 1]), key = Math.floor(x / 80) * 100 + Math.floor(y / 26); if (occ.has(key)) continue; occ.add(key); let an = Math.atan2(p[p.length - 1] - p[1], p[p.length - 2] - p[0]); if (an > 1.5708) an -= Math.PI; if (an < -1.5708) an += Math.PI;
@@ -2037,6 +2051,7 @@ function hud(dt) {
   panel(22, H - 104, 166, 82); text(String(Math.round(Math.hypot(P.vx, P.vz) * 2.237)), 104, H - 62, 40, INK, 'right', 800); text('mph', 128, H - 54, 14, DIM); if (P.rev) text('R', 150, H - 78, 15, '#ffcc4d');
   { const cap = tankCap(), f = clamp(fuel / cap, 0, 1), low = f < 0.15, blink = low && Math.floor(performance.now() / 350) % 2; panel(196, H - 104, 48, 82); g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(212, H - 94, 16, 50);
     g.fillStyle = f < 0.1 ? '#ff6b61' : f < 0.25 ? '#ffd24a' : '#7df0a0'; if (!blink) g.fillRect(212, H - 44 - 50 * f, 16, 50 * f); text(Math.round(fuel) + ' L', 220, H - 32, 11, low ? '#ff6b61' : DIM, 'center', 700); }
+  { const n = nearestStation(); if (n && fuel / tankCap() < 0.35 && n.d > 32) text('fuel: ' + n.st.name + '  ' + (n.d > 1000 ? (n.d / 1609).toFixed(1) + ' mi' : Math.round(n.d) + ' m'), 22, H - 170, 14, fuel / tankCap() < 0.15 ? '#ff6b61' : '#ffd872', 'left', 700); }
   if (P.tf && P.tf.trb) { const bx0 = 36, bw = 138; g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(bx0, H - 36, bw, 7); g.fillStyle = boost > 0.85 ? '#ff6b61' : '#7df0a0'; g.fillRect(bx0, H - 36, bw * clamp(boost, 0, 1), 7); text('boost', bx0, H - 40, 10, DIM, 'left', 700); }
   if (job) {
     const jw = Math.min(520, W - 44), jx = W / 2 - jw / 2, jy = W < 1160 ? 158 : 22; panel(jx, jy, jw, 78);
@@ -2142,7 +2157,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
