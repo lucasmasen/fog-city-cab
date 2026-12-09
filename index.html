@@ -1011,15 +1011,17 @@ if (SAVE.radio === undefined) SAVE.radio = 0; if (typeof SAVE.rvol !== 'number')
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
 const ST = SAVE.stats; if (!ST.tips) ST.tips = 0;
 const UPS = [{ k: 'pow', n: 'power', d: '+10% pull per stage', cost: [300, 600, 1000] }, { k: 'brk', n: 'brakes', d: '+12% stopping per stage', cost: [200, 400, 700] }, { k: 'chs', n: 'chassis', d: '+8% grip per stage', cost: [250, 500, 800] }, { k: 'int', n: 'interior', d: 'nicer seats: riders tip 15% more per stage', cost: [350, 700, 1100] }];
-const TN0 = { gear: 0, bias: 0, lock: 0, camF: 0, camR: 0 };
+const TN0 = { gear: 0, bias: 0, lock: 0, camF: 0, camR: 0, stf: 0, hgt: 0, dmp: 0, prs: 0 };
 const TGROUPS = [
   { k: 'drive', n: 'gearing', cost: 350, d: 'final drive ratio: short gears pull harder off the line, long gears reach a higher top speed', ps: [{ k: 'gear', n: 'final drive', lo: -3, hi: 3, a: 'short', b: 'long' }] },
   { k: 'brakes', n: 'brake balance', cost: 200, d: 'front-biased stops straight; rear-biased stops sooner but the tail steps out when you brake hard in a turn', ps: [{ k: 'bias', n: 'brake bias', lo: -3, hi: 3, a: 'front', b: 'rear' }] },
   { k: 'camber', n: 'camber kit', cost: 300, d: 'tilt the wheels in: front camber bites in corners, rear camber lets the tail go loose and looks the part; both cost a little straight-line pull', ps: [{ k: 'camF', n: 'front camber', lo: 0, hi: 4, a: '0°', b: '-4°' }, { k: 'camR', n: 'rear camber', lo: 0, hi: 4, a: '0°', b: '-4°' }] },
+  { k: 'susp', n: 'coilovers', cost: 600, d: 'spring stiffness, ride height and damper feel: stiff and low leans less and turns sharper but is harsh over bumps; soft and tall floats', ps: [{ k: 'stf', n: 'spring stiffness', lo: -3, hi: 3, a: 'soft', b: 'stiff' }, { k: 'hgt', n: 'ride height', lo: 0, hi: 4, a: 'stock', b: 'slammed' }, { k: 'dmp', n: 'damper feel', lo: -3, hi: 3, a: 'bouncy', b: 'firm' }] },
+  { k: 'tires', n: 'tire pressure', cost: 120, d: 'low pressure grips more but drags and wears the top speed down; high pressure rolls free but skids earlier', ps: [{ k: 'prs', n: 'tire pressure', lo: -3, hi: 3, a: 'low', b: 'high' }] },
   { k: 'steer', n: 'steering rack', cost: 250, d: 'steering lock: more lock turns tighter, less lock is calmer at speed', ps: [{ k: 'lock', n: 'steering lock', lo: -3, hi: 3, a: 'calm', b: 'tight' }] },
 ];
 function carTn(i) { const o = SAVE.tn && SAVE.tn[i]; return Object.assign({}, TN0, o); }
-function tuneFx(i, ov) { const t = ov ? Object.assign(carTn(i), ov) : carTn(i); return { acc: (1 - 0.06 * t.gear) * (1 - 0.012 * (t.camF + t.camR)), drag: 1 - 0.06 * t.gear, grip: 1 + 0.025 * t.camF - 0.03 * t.camR, camF: t.camF, camR: t.camR, brk: 1 + 0.02 * t.bias, lock: 1 + 0.08 * t.lock, bias: t.bias }; }
+function tuneFx(i, ov) { const t = ov ? Object.assign(carTn(i), ov) : carTn(i); return { acc: (1 - 0.06 * t.gear) * (1 - 0.012 * (t.camF + t.camR)), drag: (1 - 0.06 * t.gear) * (1 - 0.015 * t.prs), grip: 1 + 0.025 * t.camF - 0.03 * t.camR + 0.015 * t.stf + 0.012 * t.hgt - 0.025 * t.prs, roll: 1 - 0.14 * t.stf - 0.04 * t.hgt, harsh: 1 + 0.12 * t.stf - 0.04 * t.dmp, hgtOff: -0.014 * t.hgt, damp: 1 + 0.14 * t.dmp, stiff: 1 + 0.12 * t.stf, camF: t.camF, camR: t.camR, brk: 1 + 0.02 * t.bias, lock: 1 + 0.08 * t.lock, bias: t.bias }; }
 const TUNES = [{ n: 'balanced', d: 'as built', pow: 1, grip: 1, brk: 1 }, { n: 'drift', d: 'loose tail, a bit more power', pow: 1.06, grip: 0.72, brk: 1 }, { n: 'track', d: 'more grip and brakes, a bit less power', pow: 0.95, grip: 1.12, brk: 1.08 }];
 function carUp(i) { const u = SAVE.up[i]; if (u && u.int === undefined) u.int = 0; return u || (SAVE.up[i] = { pow: 0, brk: 0, chs: 0, int: 0 }); }
 function carStats(i, up, ov) { const gI = GARAGE[i], u = up || carUp(i), t = TUNES[SAVE.tune[i] || 0], f = tuneFx(i, ov), pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; return { pow, grip: gI.grip * (1 + 0.08 * u.chs) * t.grip * f.grip, brk: (1 + 0.12 * u.brk) * t.brk * f.brk, acc: pow * f.acc, top: Math.sqrt(pow * f.acc / f.drag) }; }
@@ -1876,15 +1878,15 @@ function stepCar(dt) {
   P.safeT -= dt; if (P.safeT <= 0 && onDeckOrRoad && P.air === 0 && Math.abs(vf) > 3) { P.safeT = 2; P.safe = { x: P.x, z: P.z, th: P.th, y: P.y }; }
   // red lights
   { let inN = -1; if (!P.tun) for (const sg of signals) { const nd = nodes[sg.k]; if (Math.abs(nd[0] - P.x) < sg.r && Math.abs(nd[1] - P.z) < sg.r) { inN = sg.k; if (P.inNode !== sg.k) { let best = null, bd = -2; for (const a of sg.ap) { const d = a.ei === P.edge ? 2 : -(a.dx * f2x + a.dz * f2z); if (d > bd) { bd = d; best = a; } } if (best && lightState(sg, best.g) === 'r' && Math.abs(vf) > 4 && P.air === 0) { fine(20, 'ran a red light'); bump(0.8); } } break; } } P.inNode = inN; }
-  car.position.set(P.x, P.y + 0.26 + (P.sh || 0), P.z); car.rotation.y = P.th;
+  car.position.set(P.x, P.y + 0.26 + (P.tf ? P.tf.hgtOff : 0) + (P.sh || 0), P.z); car.rotation.y = P.th;
   car.rotation.x -= P.spx || 0; car.rotation.z -= P.spz || 0;
   car.rotation.x += ((fly ? clamp(-P.yv * 0.012, -0.3, 0.3) : -Math.atan(slope) + P.brake * 0.05 * clamp(vf / 8, -1, 1)) - car.rotation.x) * Math.min(1, dt * 9);
-  car.rotation.z += (-P.steer * clamp(vf / 30, -1, 1) * 0.07 - car.rotation.z) * Math.min(1, dt * 8);
-  { const aL = clamp((vf - (P.pvf ?? vf)) / Math.max(dt, 1e-3), -16, 12); P.pvf = vf; const tp = fly ? 0 : clamp(-aL * 0.0052, -0.05, 0.075), tr = fly ? 0 : clamp(-P.steer * vf * Math.abs(vf) / 900, -1, 1) * 0.06 + (P.slip || 0) * -P.steer * 0.03;
+  car.rotation.z += (-P.steer * clamp(vf / 30, -1, 1) * 0.07 * (P.tf ? P.tf.roll : 1) - car.rotation.z) * Math.min(1, dt * 8);
+  { const aL = clamp((vf - (P.pvf ?? vf)) / Math.max(dt, 1e-3), -16, 12); P.pvf = vf; const tp = fly ? 0 : clamp(-aL * 0.0052, -0.05, 0.075), tr = fly ? 0 : clamp(-P.steer * vf * Math.abs(vf) / 900, -1, 1) * 0.06 * (P.tf ? P.tf.roll : 1) + (P.slip || 0) * -P.steer * 0.03;
     P.spxv = (P.spxv || 0) + (70 * (tp - (P.spx || 0)) - 9 * (P.spxv || 0)) * dt; P.spx = clamp((P.spx || 0) + P.spxv * dt, -0.12, 0.12);
     P.spzv = (P.spzv || 0) + (60 * (tr - (P.spz || 0)) - 8 * (P.spzv || 0)) * dt; P.spz = clamp((P.spz || 0) + P.spzv * dt, -0.12, 0.12);
     const rough = fly ? 0 : (P.onRoad ? 0.25 : 1.6) * Math.min(1, Math.abs(vf) / 25) * (Math.sin(clock * 31 + P.x * 0.7) + Math.sin(clock * 17.3 + P.z * 0.9));
-    P.shv = (P.shv || 0) + (-95 * (P.sh || 0) - 10 * (P.shv || 0) + rough * 6) * dt; P.sh = clamp((P.sh || 0) + P.shv * dt, -0.17, 0.12);
+    P.shv = (P.shv || 0) + (-95 * (P.tf ? P.tf.stiff : 1) * (P.sh || 0) - 10 * (P.tf ? P.tf.damp : 1) * (P.shv || 0) + rough * 6 * (P.tf ? P.tf.harsh : 1)) * dt; P.sh = clamp((P.sh || 0) + P.shv * dt, -0.17, 0.12);
     car.rotation.x += P.spx; car.rotation.z += P.spz; }
   car.userData.tl.color.set(P.brake > 0.1 || hb ? 0xff4033 : P.rev ? 0xf2f2f2 : 0x8a1f1b);
   car.userData.cock.visible = cam === 3; for (const m of car.userData.ext) m.visible = cam !== 3; car.userData.wheel.rotation.z = P.steer * 1.4;
