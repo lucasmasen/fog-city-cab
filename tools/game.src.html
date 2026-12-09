@@ -1483,7 +1483,7 @@ function stepPeds(dt) {
 
 // ---------------------------------------------------------------- fares: someone waits at the kerb, walks to the cab, rides, gets out and rates you
 const NAMES = ['maya', 'dre', 'priya', 'tomas', 'june', 'kenji', 'lola', 'marcus', 'ines', 'omar', 'rosa', 'theo', 'aiko', 'luis', 'nadia', 'ben'];            // even = women, odd = men
-let money = 0, trips = 0, job = null, mode = 'menu', cam = 0, shake = 0, rideT = 0, band = 5;
+let summ = null; let money = 0, trips = 0, job = null, mode = 'menu', cam = 0, shake = 0, rideT = 0, band = 5;
 const toastQ = [], pax = peds[PAX], leaver = peds[LEAVER];
 const mark = (() => {
   const cv = (S, draw) => { const c = document.createElement('canvas'); c.width = c.height = S; draw(c.getContext('2d'), S); const t = new THREE.CanvasTexture(c); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
@@ -1570,7 +1570,7 @@ function stepJob(dt) {
     if (job.ph === 0) { if (doorA > 0.95) { job.ph = 1; const [x, z] = carPt(0.5, -0.72); dressPed(LEAVER, job.seed); leaver.x = x; leaver.z = z; leaver.yaw = P.th + Math.PI / 2; leaver.amp = 0; leaver.t = 0; leaver.sink = 0.5; leaver.on = true; leaver.path = [carPt(1.8, -1.0)]; } }
     else if (job.ph === 1) { leaver.sink = Math.max(0, leaver.sink - dt * 0.6); if (leaver.path.length === 0) { job.ph = 2; doorT = 0;
         const ratio = job.par / Math.max(rideT, 1), mult = fareMult(ratio); streak = ratio > 1 ? streak + 1 : 0; const fare = Math.round((6 + job.dist * 0.012) * mult * Math.max(1, streak)); if (mult > bestMult) bestMult = mult;
-        money += fare; trips++; ST.fares++; ST.earned += fare; ST.best = Math.max(ST.best, fare); ST.bestMult = Math.max(ST.bestMult, mult); chime(700); toast('dropped off ' + job.who + ' in ' + fmtT(rideT) + '  +$' + fare + '  (' + mult.toFixed(1) + 'x for speed' + (streak > 1 ? ', streak x' + streak : '') + ')', mult >= 1 ? '#7df0a0' : '#ffd872');
+        money += fare; trips++; ST.fares++; ST.earned += fare; ST.best = Math.max(ST.best, fare); ST.bestMult = Math.max(ST.bestMult, mult); summ = { t: 7, who: job.who, fare, mult, time: rideT, par: job.par, dist: job.dist, streak: Math.max(1, streak) }; chime(700); toast('dropped off ' + job.who + ' in ' + fmtT(rideT) + '  +$' + fare + '  (' + mult.toFixed(1) + 'x for speed' + (streak > 1 ? ', streak x' + streak : '') + ')', mult >= 1 ? '#7df0a0' : '#ffd872');
         leaver.path = [[k.kx, k.kz], [k.kx + (k.ax || 1) * 16, k.kz + (k.az || 0) * 16]]; leaver.t = 0; } }
     else if (doorA < 0.04) { door(); job = null; P.hold = false; mark.grp.visible = false; }
   }
@@ -1906,6 +1906,11 @@ function hud(dt) {
     text(d > 1000 ? (d / 1609).toFixed(1) + ' mi' : Math.round(d) + ' m', jx + jw / 2 + 20, jy + 56, 14, DIM, 'center');
   }
   let ty = (W < 1160 ? 158 : 22) + 100; for (const t of toastQ) { g.globalAlpha = Math.min(1, t.t); text(t.s, W / 2, ty, 18, t.color, 'center', 700); ty += 30; t.t -= dt; } g.globalAlpha = 1; while (toastQ.length && toastQ[0].t <= 0) toastQ.shift();
+  if (summ) { summ.t -= dt; if (summ.t <= 0) summ = null; else { const a = Math.min(1, summ.t * 2), cw = 250, cx = 22, cy = 160; g.globalAlpha = a; panel(cx, cy, cw, 128);
+      text('fare complete', cx + 18, cy + 24, 13, DIM, 'left', 700); text('$' + summ.fare, cx + cw - 18, cy + 28, 28, '#7df0a0', 'right', 800);
+      text(summ.who + '  ·  ' + (summ.dist / 1609.34).toFixed(1) + ' mi', cx + 18, cy + 60, 15, INK, 'left', 600);
+      text(fmtT(summ.time) + ' of ' + fmtT(summ.par) + ' allowed', cx + 18, cy + 84, 14, DIM, 'left', 600);
+      text(summ.mult.toFixed(1) + 'x speed' + (summ.streak > 1 ? '  ·  streak x' + summ.streak : ''), cx + 18, cy + 108, 14, summ.mult >= 1 ? '#7df0a0' : '#ffd872', 'left', 700); g.globalAlpha = 1; } }
   if (bigMap) { bigT -= dt; if (bigT <= 0) { bigT = 0.3; drawBig(); } const sz = Math.min(640, H - 150, W - 60); g.drawImage(big, W / 2 - sz / 2, H / 2 - sz / 2 + 30, sz, sz); text('blue = your route     orange = streetcar line     - / + zoom     M to close', W / 2, H / 2 + sz / 2 + 48, 13, DIM, 'center'); } else bigT = 0;
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } g.drawImage(mini, W - 242, H - 242);
