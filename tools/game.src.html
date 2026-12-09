@@ -1674,6 +1674,7 @@ function press(code) {
   audio();
   if (mode === 'garage') { if (code === 'KeyP' || code === 'Escape') closeGarage(); return; }
   if (mode === 'pause' && (code === 'KeyA' || code === 'KeyD')) { vol = clamp(Math.round((vol + (code === 'KeyD' ? 0.1 : -0.1)) * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); return; }
+  if (mode === 'pause' && code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); return; }
   if (mode === 'pause') { if (code === 'Escape' || code === 'Space' || code === 'Enter') { mode = 'play'; chime(440); } return; }
   if (code === 'Escape' && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); chime(330); return; }
   if (mode === 'menu') { if (code === 'Space' || code === 'Enter') { mode = 'play'; chime(440); } return; }
@@ -1916,13 +1917,14 @@ function hud(dt) {
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } g.drawImage(mini, W - 242, H - 242);
   if (mode === 'pause') {
-    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(20, H / 2 - 250); panel(px, py, pw, 510);
+    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 260); panel(px, py, pw, 520);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
     const mi = ST.meters / 1609.34, hr = Math.floor(ST.secs / 3600), mn = Math.floor(ST.secs / 60) % 60;
     const rows = [['rides finished', String(ST.fares)], ['total earned', '$' + Math.round(ST.earned)], ['best fare', ST.best ? '$' + ST.best : '-'], ['best speed bonus', ST.bestMult ? ST.bestMult.toFixed(1) + 'x' : '-'], ['distance driven', mi.toFixed(1) + ' mi'], ['time at the wheel', hr + 'h ' + String(mn).padStart(2, '0') + 'm'], ['pedestrians hit', String(ST.ped)]];
     text('your career', px + 32, py + 104, 13, DIM, 'left', 700); rows.forEach((r, i) => { text(r[0], px + 32, py + 140 + i * 36, 18, INK, 'left', 600); text(r[1], px + pw - 32, py + 140 + i * 36, 18, '#ffcc4d', 'right', 800); });
     text('volume' + (muted ? ' (muted, N)' : ''), px + 32, py + 408, 18, INK, 'left', 600); const bx = px + pw - 32 - 200; g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(bx, py + 400, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(bx, py + 400, Math.max(16, 200 * vol), 16, 8); g.fill(); text(Math.round(vol * 100) + '%', bx - 12, py + 408, 14, DIM, 'right', 700);
-    text('A / D change volume     esc or space to keep driving', W / 2, py + 462, 16, INK, 'center', 800);
+    text('graphics (K)', px + 32, py + 440, 18, INK, 'left', 600); text(GFX[SAVE.gfx].n, px + pw - 32, py + 440, 18, '#ffcc4d', 'right', 800);
+    text('A / D volume     K graphics     esc or space to drive', W / 2, py + 478, 15, INK, 'center', 800);
     return;
   }
   if (W > 700) text('C camera   M map   Q look back   E horn   F time   G weather   H beams   N mute   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   R reset   esc pause', 204, H - 34, 12, DIM);
