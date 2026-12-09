@@ -21,6 +21,9 @@
   #garage .sw { width: 34px; height: 34px; border-radius: 50%; margin: 0 7px 6px 0; outline: 2px solid rgba(246,243,230,.25); } #garage .sw.on { outline: 3px solid #ffcc4d; }
   #garage .row { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-top: 1px solid rgba(246,243,230,.1); } #garage .row > div:first-child { flex: 1; }
   #garage .pips { display: flex; gap: 5px; } #garage .pips i { width: 26px; height: 8px; border-radius: 4px; background: rgba(246,243,230,.18); } #garage .pips i.f { background: #ffcc4d; }
+  #garage .stats { display: grid; gap: 6px; margin: 4px 0 2px; } #garage .st { display: flex; align-items: center; gap: 10px; } #garage .st > span { width: 62px; color: rgba(246,243,230,.7); font-weight: 600; }
+  #garage .bar { position: relative; flex: 1; height: 9px; border-radius: 5px; background: rgba(246,243,230,.14); overflow: hidden; } #garage .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #ffcc4d; } #garage .bar b { position: absolute; top: 0; bottom: 0; background: #7df0a0; }
+  #garage .st em { width: 112px; font-style: normal; text-align: right; font-size: 12px; color: rgba(246,243,230,.7); }
   #garage .buy { padding: 8px 14px; min-width: 96px; background: #ffcc4d; color: #14181f; font-weight: 800; } #garage .buy[disabled] { background: rgba(246,243,230,.14); color: rgba(246,243,230,.5); cursor: default; }
   #garage .close { padding: 9px 16px; background: rgba(246,243,230,.12); } #garage .wipe { background: none; color: rgba(246,243,230,.45); font-weight: 500; margin-top: 16px; padding: 0; text-decoration: underline; }
 </style>
@@ -1000,6 +1003,7 @@ const ST = SAVE.stats; if (!ST.tips) ST.tips = 0;
 const UPS = [{ k: 'pow', n: 'power', d: '+10% pull per stage', cost: [300, 600, 1000] }, { k: 'brk', n: 'brakes', d: '+12% stopping per stage', cost: [200, 400, 700] }, { k: 'chs', n: 'chassis', d: '+8% grip per stage', cost: [250, 500, 800] }];
 const TUNES = [{ n: 'balanced', d: 'as built', pow: 1, grip: 1, brk: 1 }, { n: 'drift', d: 'loose tail, a bit more power', pow: 1.06, grip: 0.72, brk: 1 }, { n: 'track', d: 'more grip and brakes, a bit less power', pow: 0.95, grip: 1.12, brk: 1.08 }];
 function carUp(i) { return SAVE.up[i] || (SAVE.up[i] = { pow: 0, brk: 0, chs: 0 }); }
+function carStats(i, up) { const gI = GARAGE[i], u = up || carUp(i), t = TUNES[SAVE.tune[i] || 0]; return { pow: gI.pow * (1 + 0.1 * u.pow) * t.pow, grip: gI.grip * (1 + 0.08 * u.chs) * t.grip, brk: (1 + 0.12 * u.brk) * t.brk }; }
 function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; }
 function setCar(i) { garI = i; const gI = GARAGE[i], old = car, col = SAVE.col[i] !== undefined ? SAVE.col[i] : gI.col; car = makeCar(col, gI.kind, gI.tag); car.position.copy(old.position); car.rotation.copy(old.rotation); scene.remove(old); scene.add(car); applyTune(); setTime(timeIdx); }
 const PLACES = [
@@ -2117,7 +2121,9 @@ function drawGarage() {
   let h = `<div class="box"><div class="top"><h2>garage</h2><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (P)</button></div><h3>cars</h3><div class="grid">`;
   GARAGE.forEach((c, i) => { const own = SAVE.owned.includes(i); h += `<button class="card${i === garI ? ' on' : ''}" data-a="car" data-i="${i}">${c.n}<small>${i === garI ? 'driving now' : own ? 'owned · click to drive' : money >= c.cost ? 'buy for $' + c.cost : '$' + c.cost + ' · need $' + (c.cost - money) + ' more'}</small></button>`; });
   h += `</div><h3>paint · free</h3><div>`; for (const c of SWATCH) h += `<button class="sw${c === cur ? ' on' : ''}" style="background:${hex(c)}" data-a="col" data-i="${c}" title="${hex(c)}"></button>`;
-  h += `</div><h3>upgrades for the ${GARAGE[garI].n.replace(/ \(.*/, '')}</h3>`;
+  h += `</div><h3>upgrades for the ${GARAGE[garI].n.replace(/ \(.*/, '')}</h3><div class="stats">`;
+  { const cs = carStats(garI), mx = { pow: 2.4, grip: 1.8, brk: 1.8 }; for (const [k, n] of [['pow', 'power'], ['grip', 'grip'], ['brk', 'braking']]) h += `<div class="st"><span>${n}</span><div class="bar"><i style="width:${Math.min(100, cs[k] / mx[k] * 100)}%"></i></div><em>${Math.round(cs[k] * 100)}%</em></div>`; }
+  h += `</div>`;
   for (const up of UPS) { const lv = u[up.k], max = lv >= 3, cost = up.cost[lv]; h += `<div class="row"><div>${up.n}<small>${up.d}</small></div><div class="pips">${[0, 1, 2].map(n => `<i class="${n < lv ? 'f' : ''}"></i>`).join('')}</div><button class="buy" data-a="up" data-i="${up.k}" ${max || money < cost ? 'disabled' : ''}>${max ? 'maxed' : '$' + cost}</button></div>`; }
   h += `<h3>tune · free</h3><div class="grid">`; TUNES.forEach((t, i) => { h += `<button class="card${i === tn ? ' on' : ''}" data-a="tune" data-i="${i}">${t.n}<small>${t.d}</small></button>`; });
   h += `</div><h3>graphics (K)</h3><div class="grid">`; GFX.forEach((q, i) => { h += `<button class="card${i === (SAVE.gfx === undefined ? 1 : SAVE.gfx) ? ' on' : ''}" data-a="gfx" data-i="${i}">${q.n}<small>${q.d}</small></button>`; });
