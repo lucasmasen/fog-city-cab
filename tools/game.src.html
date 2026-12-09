@@ -1021,13 +1021,16 @@ const TGROUPS = [
   { k: 'turbo', n: 'turbocharger', cost: 900, d: 'boost level: a whistling spool and a blow-off flutter, and real pull on top once the revs are up. a boost gauge shows on the speedo', ps: [{ k: 'trb', n: 'boost level', lo: 0, hi: 4, a: 'off', b: 'max' }] },
   { k: 'steer', n: 'steering rack', cost: 250, d: 'steering lock: more lock turns tighter, less lock is calmer at speed', ps: [{ k: 'lock', n: 'steering lock', lo: -3, hi: 3, a: 'calm', b: 'tight' }] },
 ];
+const EXCOST = [0, 250, 300, 200, 400];
+function exOwned(i) { const l = SAVE.exOwn && SAVE.exOwn[i]; return l ? [0, ...l] : [0]; }
+function exFor(i) { const e = SAVE.ex && SAVE.ex[i] | 0; return exOwned(i).includes(e) ? e : 0; }
 function carTn(i) { const o = SAVE.tn && SAVE.tn[i]; return Object.assign({}, TN0, o); }
 function tuneFx(i, ov) { const t = ov ? Object.assign(carTn(i), ov) : carTn(i); return { acc: (1 - 0.06 * t.gear) * (1 - 0.012 * (t.camF + t.camR)), drag: (1 - 0.06 * t.gear) * (1 - 0.015 * t.prs), grip: 1 + 0.025 * t.camF - 0.03 * t.camR + 0.015 * t.stf + 0.012 * t.hgt - 0.025 * t.prs, trb: t.trb, roll: 1 - 0.14 * t.stf - 0.04 * t.hgt, harsh: 1 + 0.12 * t.stf - 0.04 * t.dmp, hgtOff: -0.014 * t.hgt, damp: 1 + 0.14 * t.dmp, stiff: 1 + 0.12 * t.stf, camF: t.camF, camR: t.camR, brk: 1 + 0.02 * t.bias, lock: 1 + 0.08 * t.lock, bias: t.bias }; }
 const TUNES = [{ n: 'balanced', d: 'as built', pow: 1, grip: 1, brk: 1 }, { n: 'drift', d: 'loose tail, a bit more power', pow: 1.06, grip: 0.72, brk: 1 }, { n: 'track', d: 'more grip and brakes, a bit less power', pow: 0.95, grip: 1.12, brk: 1.08 }];
 function carUp(i) { const u = SAVE.up[i]; if (u && u.int === undefined) u.int = 0; return u || (SAVE.up[i] = { pow: 0, brk: 0, chs: 0, int: 0 }); }
 function carStats(i, up, ov) { const gI = GARAGE[i], u = up || carUp(i), t = TUNES[SAVE.tune[i] || 0], f = tuneFx(i, ov), pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; return { pow, grip: gI.grip * (1 + 0.08 * u.chs) * t.grip * f.grip, brk: (1 + 0.12 * u.brk) * t.brk * f.brk, acc: pow * f.acc * (1 + 0.1 * f.trb), top: Math.sqrt(pow * f.acc * (1 + 0.1 * f.trb) / f.drag) }; }
 function cabLevel() { const u = carUp(garI); return 1 + u.pow + u.brk + u.chs + u.int + SAVE.owned.length - 1; }
-function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; const f = tuneFx(garI); P.grip *= f.grip; P.brk *= f.brk; P.tf = f; }
+function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; const f = tuneFx(garI); P.grip *= f.grip; P.brk *= f.brk; P.tf = f; if (typeof exIdx !== 'undefined') exIdx = exFor(garI); }
 function setCar(i) { garI = i; const gI = GARAGE[i], old = car, col = SAVE.col[i] !== undefined ? SAVE.col[i] : gI.col; car = makeCar(col, gI.kind, gI.tag, { rim: SAVE.rim && SAVE.rim[i], tint: SAVE.tint && SAVE.tint[i], liv: SAVE.liv && SAVE.liv[i] }); car.position.copy(old.position); car.rotation.copy(old.rotation); scene.remove(old); scene.add(car); applyTune(); setTime(timeIdx); }
 let testT = 0, testBack = -1;            // test drive: 60 seconds in a car you do not own, then back to the one you do
 function endTest(msg) { if (testBack < 0) return; const b = testBack; testBack = -1; testT = 0; setCar(b); if (msg) toast(msg, '#9fd0ff'); }
@@ -1796,7 +1799,7 @@ function press(code) {
   if (bigMap && (code === 'Minus' || code === 'Equal')) { bigZ = clamp(bigZ + (code === 'Minus' ? 1 : -1), 0, BIGR.length - 1); bigT = 0; }
   if (code === 'KeyF') setTime((timeIdx + 1) % 3);
   if (code === 'KeyH') { highBeam = !highBeam; setTime(timeIdx); toast(highBeam ? 'high beams' : 'low beams', '#9fd0ff'); }
-  if (code === 'KeyX') { exIdx = (exIdx + 1) % EXH.length; try { localStorage.setItem('fogcab-ex', exIdx); } catch (err) {} toast('exhaust: ' + EXH[exIdx].name, '#9fd0ff'); }
+  if (code === 'KeyX') { const own = exOwned(garI); if (own.length < 2) { toast('exhaust: ' + EXH[exIdx].name + '  (buy more in the garage)', '#9fd0ff'); } else { exIdx = own[(own.indexOf(exIdx) + 1) % own.length]; (SAVE.ex || (SAVE.ex = {}))[garI] = exIdx; toast('exhaust: ' + EXH[exIdx].name, '#9fd0ff'); } }
   if (code === 'KeyZ') { ambIdx = (ambIdx + 1) % AMB.length; try { localStorage.setItem('fogcab-amb', ambIdx); } catch (err) {} toast('traffic noise: ' + AMB[ambIdx].name, '#9fd0ff'); }
   if (code === 'KeyG') { weather = (weather + 1) % WEATHER.length; setTime(timeIdx); toast('weather: ' + WEATHER[weather], '#9fd0ff'); }
   if (code === 'KeyN') { muted = !muted; if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-mute', muted ? '1' : '0'); } catch (err) {} toast(muted ? 'sound off' : 'sound on', '#9fd0ff'); }
@@ -2161,6 +2164,7 @@ function drawGarage() {
   if (GARAGE[garI].tag === 'me') { h += `<h3>roof sign · free</h3><div class="grid">`; SIGNS.forEach((q, i) => { h += `<button class="card${i === ((SAVE.sign | 0)) ? ' on' : ''}" data-a="sign" data-i="${i}">${q.n}</button>`; }); h += `</div>`; }
   h += `<h3>tuning shop</h3><div class="stats" id="tstats">${tstats()}</div>`;
   for (const g of TGROUPS) { const own = (SAVE.tnOwn && SAVE.tnOwn[garI] || {})[g.k]; h += `<div class="row"><div>${g.n}<small>${g.d}</small></div>${own ? '' : `<button class="buy" data-a="tpart" data-i="${g.k}" ${money < g.cost ? 'disabled' : ''}>$${g.cost}</button>`}</div>`; if (own) for (const q of g.ps) { const v = carTn(garI)[q.k]; h += `<div class="sl"><span>${q.n}</span><small>${q.a}</small><input type="range" min="${q.lo}" max="${q.hi}" step="1" value="${v}" data-k="${q.k}"><small>${q.b}</small><em id="tv-${q.k}">${v > 0 ? '+' : ''}${v}</em></div>`; } }
+  h += `<h3>exhaust sound</h3><div class="grid">`; { const own = exOwned(garI), cur = exFor(garI); EXH.forEach((q, i) => { const has = own.includes(i); h += `<button class="card${i === cur ? ' on' : ''}" data-a="exh" data-i="${i}">${q.name}<small>${i === cur ? 'fitted' : has ? 'owned · click to fit' : money >= EXCOST[i] ? 'buy for $' + EXCOST[i] : '$' + EXCOST[i] + ' · need $' + (EXCOST[i] - money) + ' more'}</small></button>`; }); } h += `</div>`;
   h += `<button class="wipe" data-a="treset">reset sliders to stock</button><h3>tune presets · free</h3><div class="grid">`; TUNES.forEach((t, i) => { h += `<button class="card${i === tn ? ' on' : ''}" data-a="tune" data-i="${i}">${t.n}<small>${t.d}</small></button>`; });
   h += `</div><h3>graphics (K)</h3><div class="grid">`; GFX.forEach((q, i) => { h += `<button class="card${i === (SAVE.gfx === undefined ? 1 : SAVE.gfx) ? ' on' : ''}" data-a="gfx" data-i="${i}">${q.n}<small>${q.d}</small></button>`; });
   h += `</div><button class="wipe" data-a="debt">clear debt${money < 0 ? " ($" + money + ")" : ""}</button><button class="wipe" data-a="wipe">reset my garage and money</button></div>`; gEl.innerHTML = h;
@@ -2184,9 +2188,10 @@ gEl.addEventListener('click', e => {
   if (a === 'gfx') setGfx(+i);
   if (a === 'tune') { SAVE.tune[garI] = +i; applyTune(); }
   if (a === 'tpart') { const g = TGROUPS.find(q => q.k === i); if (!g || money < g.cost) return; const o = SAVE.tnOwn || (SAVE.tnOwn = {}), l = o[garI] || (o[garI] = {}); if (l[i]) return; money -= g.cost; l[i] = 1; chime(600); }
+  if (a === 'exh') { const n = +i, own = exOwned(garI); if (!own.includes(n)) { if (money < EXCOST[n]) return; money -= EXCOST[n]; (SAVE.exOwn || (SAVE.exOwn = {}))[garI] = [...(SAVE.exOwn[garI] || []), n]; chime(560); } (SAVE.ex || (SAVE.ex = {}))[garI] = n; applyTune(); }
   if (a === 'treset') { (SAVE.tn || (SAVE.tn = {}))[garI] = {}; applyTune(); }
   if (a === 'debt') { if (money < 0) { money = 0; chime(700); toast('debt cleared', '#7df0a0'); } }
-  if (a === 'wipe') { if (!confirm('Reset your cars, upgrades and money?')) return; SAVE.money = money = 1500; SAVE.car = 1; SAVE.owned = [1]; SAVE.col = {}; SAVE.up = {}; SAVE.tune = {}; SAVE.tn = {}; SAVE.tnOwn = {}; SAVE.rim = {}; SAVE.rimOwn = {}; SAVE.tint = {}; SAVE.tintOwn = {}; SAVE.liv = {}; SAVE.livOwn = {}; SAVE.car = 1; setCar(1); }
+  if (a === 'wipe') { if (!confirm('Reset your cars, upgrades and money?')) return; SAVE.money = money = 1500; SAVE.car = 1; SAVE.owned = [1]; SAVE.col = {}; SAVE.up = {}; SAVE.tune = {}; SAVE.tn = {}; SAVE.tnOwn = {}; SAVE.ex = {}; SAVE.exOwn = {}; SAVE.rim = {}; SAVE.rimOwn = {}; SAVE.tint = {}; SAVE.tintOwn = {}; SAVE.liv = {}; SAVE.livOwn = {}; SAVE.car = 1; setCar(1); }
   saveGame(); drawGarage();
 });
 if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
