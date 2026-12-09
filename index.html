@@ -1582,6 +1582,7 @@ const USED = ['Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ',
 const ALIAS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
 addEventListener('keydown', e => { const c = ALIAS[e.code] || e.code; if (USED.includes(c) || ALIAS[e.code]) e.preventDefault(); if (!e.repeat) press(c); keys[c] = true; });
 addEventListener('keyup', e => { keys[ALIAS[e.code] || e.code] = false; });
+let vol = 1; try { const v = parseFloat(localStorage.getItem('fogcab-vol')); if (v >= 0 && v <= 1) vol = v; } catch (err) {}
 let muted = false, muteGain = null; try { muted = localStorage.getItem('fogcab-mute') === '1'; } catch (err) {}
 let ac = null, snd = null, rpm = 900, gear = 1, shiftT = 0;
 const GEARS = [0, 13, 24, 37, 51, 70];
@@ -1589,7 +1590,7 @@ function audio() {
   if (ac) return;
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    const out = ac.createDynamicsCompressor(), mg = ac.createGain(); muteGain = mg; mg.gain.value = muted ? 0 : 0.95; out.connect(mg); mg.connect(ac.destination);
+    const out = ac.createDynamicsCompressor(), mg = ac.createGain(); muteGain = mg; mg.gain.value = muted ? 0 : 0.95 * vol; out.connect(mg); mg.connect(ac.destination);
     const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let n = 0; n < nd.length; n++) nd[n] = Math.random() * 2 - 1;
     const noise = rate => { const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; ns.playbackRate.value = rate; ns.start(); return ns; };
     const gain = v => { const g0 = ac.createGain(); g0.gain.value = v; return g0; }, filt = (type, f, Q) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; if (Q) b.Q.value = Q; return b; };
@@ -1671,6 +1672,7 @@ const horn = () => { tone(415, 0.45, 'square', 0.035); tone(520, 0.45, 'square',
 function press(code) {
   audio();
   if (mode === 'garage') { if (code === 'KeyP' || code === 'Escape') closeGarage(); return; }
+  if (mode === 'pause' && (code === 'KeyA' || code === 'KeyD')) { vol = clamp(Math.round((vol + (code === 'KeyD' ? 0.1 : -0.1)) * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); return; }
   if (mode === 'pause') { if (code === 'Escape' || code === 'Space' || code === 'Enter') { mode = 'play'; chime(440); } return; }
   if (code === 'Escape' && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); chime(330); return; }
   if (mode === 'menu') { if (code === 'Space' || code === 'Enter') { mode = 'play'; chime(440); } return; }
@@ -1684,7 +1686,7 @@ function press(code) {
   if (code === 'KeyX') { exIdx = (exIdx + 1) % EXH.length; try { localStorage.setItem('fogcab-ex', exIdx); } catch (err) {} toast('exhaust: ' + EXH[exIdx].name, '#9fd0ff'); }
   if (code === 'KeyZ') { ambIdx = (ambIdx + 1) % AMB.length; try { localStorage.setItem('fogcab-amb', ambIdx); } catch (err) {} toast('traffic noise: ' + AMB[ambIdx].name, '#9fd0ff'); }
   if (code === 'KeyG') { weather = (weather + 1) % WEATHER.length; setTime(timeIdx); toast('weather: ' + WEATHER[weather], '#9fd0ff'); }
-  if (code === 'KeyN') { muted = !muted; if (muteGain) muteGain.gain.value = muted ? 0 : 0.95; try { localStorage.setItem('fogcab-mute', muted ? '1' : '0'); } catch (err) {} toast(muted ? 'sound off' : 'sound on', '#9fd0ff'); }
+  if (code === 'KeyN') { muted = !muted; if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-mute', muted ? '1' : '0'); } catch (err) {} toast(muted ? 'sound off' : 'sound on', '#9fd0ff'); }
   if (code === 'KeyB') { let n = garI; do n = (n + 1) % GARAGE.length; while (!SAVE.owned.includes(n)); setCar(n); SAVE.car = n; saveGame(); toast('car: ' + GARAGE[garI].n, '#9fd0ff'); }
   if (code === 'KeyP') openGarage();
   if (code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); toast('graphics: ' + GFX[SAVE.gfx].n, '#9fd0ff'); }
@@ -1907,12 +1909,13 @@ function hud(dt) {
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } g.drawImage(mini, W - 242, H - 242);
   if (mode === 'pause') {
-    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(20, H / 2 - 250); panel(px, py, pw, 500);
+    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(20, H / 2 - 250); panel(px, py, pw, 510);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
     const mi = ST.meters / 1609.34, hr = Math.floor(ST.secs / 3600), mn = Math.floor(ST.secs / 60) % 60;
     const rows = [['rides finished', String(ST.fares)], ['total earned', '$' + Math.round(ST.earned)], ['best fare', ST.best ? '$' + ST.best : '-'], ['best speed bonus', ST.bestMult ? ST.bestMult.toFixed(1) + 'x' : '-'], ['distance driven', mi.toFixed(1) + ' mi'], ['time at the wheel', hr + 'h ' + String(mn).padStart(2, '0') + 'm'], ['pedestrians hit', String(ST.ped)]];
     text('your career', px + 32, py + 104, 13, DIM, 'left', 700); rows.forEach((r, i) => { text(r[0], px + 32, py + 140 + i * 36, 18, INK, 'left', 600); text(r[1], px + pw - 32, py + 140 + i * 36, 18, '#ffcc4d', 'right', 800); });
-    text('esc or space to keep driving', W / 2, py + 450, 18, INK, 'center', 800);
+    text('volume' + (muted ? ' (muted, N)' : ''), px + 32, py + 408, 18, INK, 'left', 600); const bx = px + pw - 32 - 200; g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(bx, py + 400, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(bx, py + 400, Math.max(16, 200 * vol), 16, 8); g.fill(); text(Math.round(vol * 100) + '%', bx - 12, py + 408, 14, DIM, 'right', 700);
+    text('A / D change volume     esc or space to keep driving', W / 2, py + 462, 16, INK, 'center', 800);
     return;
   }
   if (W > 700) text('C camera   M map   Q look back   E horn   F time   G weather   H beams   N mute   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   R reset   esc pause', 204, H - 34, 12, DIM);
