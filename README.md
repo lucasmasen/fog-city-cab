@@ -34,6 +34,7 @@ Drive to the person waving, stop next to them, then take them where they want to
 - Taxi fares with speed-based pay, streaks and a fare summary card after every drop-off.
 - Garage with several cars that cost fare money, paint, upgrades with before/after stats, a nicer interior for bigger tips, rims, window tint, side-stripe liveries, roof sign styles, handling tunes, a cab level, and a 60-second test drive for cars you have not bought.
 - Fuel: the tank drains with throttle and speed, a gauge sits beside the speedo, 12 pump spots (orange F on the minimap) refill the tank when you park beside them for $2 a litre, an empty tank cuts the engine, and the garage sells a bigger fuel tank.
+- Damage and tow: crashes wear down your body condition (bar on the hud), a battered cab loses power, the pump crews repair it while you wait ($3 a percent), and Y calls a $60 tow when the tank is empty.
 - Tuning shop in the garage: buy parts per car (gearing, brake balance, camber kit, coilovers, tire pressure, turbocharger with boost gauge, rear wing, steering rack, exhaust sounds) and tune them with sliders that change how the car drives and looks, with live stat bars and one-click presets.
 - Career stats (rides, earnings, best fare, miles, time at the wheel) saved in your browser, shown on the pause screen.
 - In-car radio (R): three original stations made live with Web Audio (lo-fi beats, synth pop, swing jazz), each with a DJ intro. Its own volume slider is on the pause screen and your last station is remembered.

@@ -1064,10 +1064,13 @@ const STATIONS = [['soma pumps', 37.7770, -122.4050], ['richmond pumps', 37.7800
 ].map(([name, la, lo]) => { const [x, z] = XZ(la, lo), k = nearestNode(x, z); return { name, x: nodes[k][0], z: nodes[k][1] }; });
 function nearestStation() { let b = null, bd = 1e9; for (const t of STATIONS) { const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < bd) { bd = d; b = t; } } return b && { st: b, d: bd }; }
 const FUEL_PRICE = 2;            // dollars a litre
-let fillL = 0, fillCost = 0;
+let fillL = 0, fillCost = 0, repPct = 0, repCost = 0;
+const REPAIR_PRICE = 3;            // dollars a percent of body, done by the pump crew while you wait
 function stepPump(dt) {            // park by the pumps and the tank fills by itself, a few litres a second
   const n = nearestStation(), cap = tankCap(), at = n && n.d < 32 && Math.hypot(P.vx, P.vz) < 2 && P.air < 0.05;
   if (at && fuel < cap - 0.05 && money >= FUEL_PRICE) { const l = Math.min(cap - fuel, 4 * dt, money / FUEL_PRICE); fuel += l; money -= l * FUEL_PRICE; fillL += l; fillCost += l * FUEL_PRICE; if (Math.floor(fillL * 4) !== Math.floor((fillL - l) * 4)) tone(300 + 140 * fuel / cap, 0.05, 'square', 0.02); }
+  if (at && hull < 99.9 && money >= REPAIR_PRICE) { const r = Math.min(100 - hull, 8 * dt, money / REPAIR_PRICE); hull += r; money -= r * REPAIR_PRICE; repPct += r; repCost += r * REPAIR_PRICE; if (Math.floor(repPct * 2) !== Math.floor((repPct - r) * 2)) tone(180 + 2 * hull, 0.05, 'square', 0.02); if (hull > 60) hullWarn = Math.min(hullWarn, 0); }
+  else if (repPct > 0.5) { toast('repaired ' + Math.round(repPct) + '%  -$' + Math.round(repCost), '#9fd0ff'); chime(600); saveGame(); repPct = repCost = 0; }
   else if (fillL > 0.2) { toast('filled ' + Math.round(fillL) + ' L  -$' + Math.round(fillCost), '#9fd0ff'); chime(560); saveGame(); fillL = fillCost = 0; }
 }
 
@@ -1544,7 +1547,7 @@ function stepPeds(dt) {
 const NAMES = ['maya', 'dre', 'priya', 'tomas', 'june', 'kenji', 'lola', 'marcus', 'ines', 'omar', 'rosa', 'theo', 'aiko', 'luis', 'nadia', 'ben'];            // even = women, odd = men
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
-let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['B', 'next car you own'], ['P', 'garage'], ['T', 'mode: taxi, sprint, free roam'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['esc', 'pause']];
+let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['B', 'next car you own'], ['P', 'garage'], ['T', 'mode: taxi, sprint, free roam'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause']];
 let summ = null; let money = 0, trips = 0, job = null, mode = 'menu', cam = 0, shake = 0, rideT = 0, band = 5;
 const toastQ = [], pax = peds[PAX], leaver = peds[LEAVER];
 const mark = (() => {
@@ -1843,6 +1846,17 @@ function press(code) {
   if (code === 'KeyE') horn();
   if (code === 'KeyR') radSet(radIdx + 1, true);
   if (code === 'KeyU') respawn('back on the road');
+  if (code === 'KeyY') callTow();
+}
+const TOW_FEE = 60; let stuckT = 0;
+function stepTow(dt) {            // empty tank and stopped: after a few seconds the game offers a tow to the nearest pumps
+  if (fuel <= 0 && Math.hypot(P.vx, P.vz) < 1) stuckT += dt; else stuckT = 0;
+  if (stuckT > 3 && stuckT - dt <= 3) toast('press Y for a tow to the pumps  ($' + TOW_FEE + ')', '#ffd872');
+}
+function callTow() {
+  if (fuel > 0 || stuckT <= 3) { toast('no tow needed while you have fuel', '#9fd0ff'); return; }
+  const n = nearestStation(); if (!n) return; money -= TOW_FEE; fuel = Math.min(tankCap(), 8); stuckT = 0;
+  P.x = n.st.x; P.z = n.st.z; P.y = surfaceAt(P.x, P.z, 9999); P.vx = P.vz = P.yv = P.gv = 0; P.air = 0; P.safe = { x: P.x, z: P.z, th: P.th, y: P.y }; toast('towed to ' + n.st.name + '  -$' + TOW_FEE + '  (8 L to get going)', '#9fd0ff'); chime(500); saveGame();
 }
 function respawn(msg) { const s = P.safe; P.x = s.x; P.z = s.z; P.th = s.th; P.y = s.y; P.vx = P.vz = P.yv = P.gv = 0; P.air = 0; if (msg) toast(msg); }
 
@@ -2079,7 +2093,7 @@ function hud(dt) {
   if (mode === 'pause') {
     g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 290); panel(px, py, pw, 592);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
-    if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(r[0], px + 32, py + 124 + i * 20.5, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 20.5, 15, INK, 'left', 600); }); btn(px + 32, py + 538, (pw - 76) / 2, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + pw / 2 + 6, py + 538, (pw - 76) / 2 + 38, 40, 'resume (esc)', resumeDrive, true); return; }
+    if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(r[0], px + 32, py + 124 + i * 19.2, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 19.2, 15, INK, 'left', 600); }); btn(px + 32, py + 538, (pw - 76) / 2, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + pw / 2 + 6, py + 538, (pw - 76) / 2 + 38, 40, 'resume (esc)', resumeDrive, true); return; }
     const mi = ST.meters / 1609.34, hr = Math.floor(ST.secs / 3600), mn = Math.floor(ST.secs / 60) % 60;
     const rows = [['rides finished', String(ST.fares)], ['total earned', '$' + Math.round(ST.earned)], ['tips for smooth rides', '$' + ST.tips], ['best fare', ST.best ? '$' + ST.best : '-'], ['best speed bonus', ST.bestMult ? ST.bestMult.toFixed(1) + 'x' : '-'], ['distance driven', mi.toFixed(1) + ' mi'], ['time at the wheel', hr + 'h ' + String(mn).padStart(2, '0') + 'm'], ['pedestrians hit', String(ST.ped)]];
     text('your career', px + 32, py + 104, 13, DIM, 'left', 700); rows.forEach((r, i) => { text(r[0], px + 32, py + 140 + i * 36, 18, INK, 'left', 600); text(r[1], px + pw - 32, py + 140 + i * 36, 18, '#ffcc4d', 'right', 800); });
@@ -2163,7 +2177,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepTow(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
