@@ -28,6 +28,8 @@ Drive to the person waving, stop next to them, then take them where they want to
 | R | radio: next station, then off |
 | U | put the cab back on the road |
 
+Gamepad (plug in or press a button, the game says "gamepad connected"): right trigger gas, left trigger or B brake and reverse, left stick steers (analog, with a dead zone), A handbrake, X horn, Y camera, left bumper look back, right bumper high beams, start pause, select big map, d-pad up radio, down time of day, left weather, right next car. In the pause menu X cycles graphics, Y shows the controls and the stick left or right sets the volume.
+
 ## Features
 
 - The real streets, buildings and hills of San Francisco, with traffic, streetcars, cyclists, pedestrians and working traffic lights.
