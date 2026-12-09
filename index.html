@@ -1577,7 +1577,12 @@ function stepMark(dt) {
 function toast(s, color) { toastQ.push({ s, color: color || '#f2f0e0', t: 3.4 }); if (toastQ.length > 3) toastQ.shift(); }
 function fine(n, why) { if (!/pedestrian|cyclist/.test(why)) return;            // crashes and red lights only cost time now
   money -= n; toast(why + '  -$' + n, '#ff6b61'); }
-function bump(n) { if (job && job.stage === 'drop') mood = Math.max(1, mood - n * 0.6); }            // anything that would scare the person in the back seat
+let hull = typeof SAVE.hull === 'number' ? clamp(SAVE.hull, 0, 100) : 100, hullWarn = 0;            // body condition, 100 = like new
+function wreck(n) {            // every crash scrapes some condition off the cab
+  if (testBack >= 0 || n < 0.3) return; hull = Math.max(0, hull - Math.min(22, n * 6));
+  if (hull < 25 && hullWarn < 2) { hullWarn = 2; toast('cab is wrecked: it limps. repair at the pumps', '#ff6b61'); } else if (hull < 60 && hullWarn < 1) { hullWarn = 1; toast('body damage: power is dropping', '#ffd872'); }
+}
+function bump(n) { wreck(n); if (job && job.stage === 'drop') mood = Math.max(1, mood - n * 0.6); }            // anything that would scare the person in the back seat
 const MOODW = m => m >= 4.5 ? 'happy' : m >= 3.5 ? 'fine' : m >= 2.5 ? 'nervous' : m >= 1.5 ? 'angry' : 'furious';
 const GRIPE = { 4: 'easy there', 3: 'can you slow down?', 2: 'let me out soon', 1: 'never again' };
 function kerbSpot(p) {            // where the fare stands (on the sidewalk) and where the cab should stop (in the lane beside them)
@@ -1849,7 +1854,7 @@ function stepCar(dt) {
   const hb = !!keys.Space, fly = P.air > 0.05;
   let pedal = 0;
   P.thr = clamp((P.thr || 0) + (keys.KeyW ? dt / 0.75 : -dt / 0.25), 0, 1);            // the pedal eases down over three quarters of a second, so pulling away doesn't snap heads back
-  if (keys.KeyW) { if (P.rev && vf < -0.5) pedal = 1; else { P.rev = false; const te = P.thr * P.thr * (3 - 2 * P.thr); if (!fly && fuel > 0) vf += Math.min(5.6 + Math.min(3.9, Math.max(vf, 0) * 0.13), 520 / Math.max(vf, 1)) * (P.pow || 1) * (P.tf ? P.tf.acc * (1 + 0.1 * P.tf.trb * boost) : 1) * (0.22 + 0.78 * te) * dt; } }
+  if (keys.KeyW) { if (P.rev && vf < -0.5) pedal = 1; else { P.rev = false; const te = P.thr * P.thr * (3 - 2 * P.thr); if (!fly && fuel > 0) vf += Math.min(5.6 + Math.min(3.9, Math.max(vf, 0) * 0.13), 520 / Math.max(vf, 1)) * (P.pow || 1) * (0.55 + 0.45 * Math.min(1, hull / 60)) * (P.tf ? P.tf.acc * (1 + 0.1 * P.tf.trb * boost) : 1) * (0.22 + 0.78 * te) * dt; } }
   if (keys.KeyS) { if (P.rev && vf < 0.5) { if (!fly) vf -= 6 * Math.max(0, 1 + vf / 10) * dt; } else pedal = 1; }
   else if (P.rev && vf > -0.3 && !keys.KeyW) P.rev = false;
   P.brake += clamp(pedal - P.brake, -7 * dt, 6.5 * dt);
@@ -2051,6 +2056,7 @@ function hud(dt) {
   panel(22, H - 104, 166, 82); text(String(Math.round(Math.hypot(P.vx, P.vz) * 2.237)), 104, H - 62, 40, INK, 'right', 800); text('mph', 128, H - 54, 14, DIM); if (P.rev) text('R', 150, H - 78, 15, '#ffcc4d');
   { const cap = tankCap(), f = clamp(fuel / cap, 0, 1), low = f < 0.15, blink = low && Math.floor(performance.now() / 350) % 2; panel(196, H - 104, 48, 82); g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(212, H - 94, 16, 50);
     g.fillStyle = f < 0.1 ? '#ff6b61' : f < 0.25 ? '#ffd24a' : '#7df0a0'; if (!blink) g.fillRect(212, H - 44 - 50 * f, 16, 50 * f); text(Math.round(fuel) + ' L', 220, H - 32, 11, low ? '#ff6b61' : DIM, 'center', 700); }
+  { const hf = hull / 100; g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(36, H - 18, 138, 5); g.fillStyle = hf < 0.25 ? '#ff6b61' : hf < 0.6 ? '#ffd24a' : '#9fd0ff'; g.fillRect(36, H - 18, 138 * hf, 5); text('body ' + Math.round(hull) + '%', 36, H - 21, 10, hf < 0.6 ? '#ffd872' : DIM, 'left', 700); }
   { const n = nearestStation(); if (n && fuel / tankCap() < 0.35 && n.d > 32) text('fuel: ' + n.st.name + '  ' + (n.d > 1000 ? (n.d / 1609).toFixed(1) + ' mi' : Math.round(n.d) + ' m'), 22, H - 170, 14, fuel / tankCap() < 0.15 ? '#ff6b61' : '#ffd872', 'left', 700); }
   if (P.tf && P.tf.trb) { const bx0 = 36, bw = 138; g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(bx0, H - 36, bw, 7); g.fillStyle = boost > 0.85 ? '#ff6b61' : '#7df0a0'; g.fillRect(bx0, H - 36, bw * clamp(boost, 0, 1), 7); text('boost', bx0, H - 40, 10, DIM, 'left', 700); }
   if (job) {
@@ -2178,7 +2184,7 @@ requestAnimationFrame(frame);
 const gEl = document.getElementById('garage'), gBtn = document.getElementById('gbtn'), SWATCH = [0xff6a13, 0xe0241b, 0xf5c518, 0x2fbf5a, 0x16b8a6, 0x2a6df4, 0x7a3fe0, 0xff5fa2, 0xf2f2ee, 0x8b9199, 0x17181b];
 const GFX = [{ n: 'low', d: 'softest picture, no glow, coolest laptop', pr: 0.85, sh: 1024, bl: false }, { n: 'medium', d: 'the picture you have had so far', pr: 1.25, sh: 2048, bl: true }, { n: 'high', d: 'full-sharpness picture and crisper shadows; runs hotter', pr: 2, sh: 4096, bl: true }];
 function setGfx(i) { SAVE.gfx = i; const q = GFX[i]; bloomOn = q.bl; renderer.setPixelRatio(Math.min(q.pr, window.devicePixelRatio || 1)); resize(); if (sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
-function saveGame() { SAVE.money = money; SAVE.fuel = fuel; try { localStorage.setItem('fogcab-save', JSON.stringify(SAVE)); } catch (err) {} }
+function saveGame() { SAVE.money = money; SAVE.fuel = fuel; SAVE.hull = hull; try { localStorage.setItem('fogcab-save', JSON.stringify(SAVE)); } catch (err) {} }
 function tstats() { const cs = carStats(garI), mx = { pow: 2.4, acc: 2.6, top: 1.7, grip: 1.8, brk: 1.8 }; let h = ''; for (const [k, n] of [['pow', 'power'], ['acc', 'launch'], ['top', 'top speed'], ['grip', 'grip'], ['brk', 'braking']]) h += `<div class="st"><span>${n}</span><div class="bar"><i style="width:${Math.min(100, cs[k] / mx[k] * 100)}%"></i></div><em>${Math.round(cs[k] * 100)}%</em></div>`; return h; }
 function drawGarage() {
   const hex = c => '#' + c.toString(16).padStart(6, '0'), u = carUp(garI), cur = SAVE.col[garI] !== undefined ? SAVE.col[garI] : GARAGE[garI].col, tn = SAVE.tune[garI] || 0;
