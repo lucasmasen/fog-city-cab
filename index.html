@@ -1010,6 +1010,12 @@ try { const o = JSON.parse(localStorage.getItem('fogcab-save') || 'null'); if (o
 if (SAVE.radio === undefined) SAVE.radio = 0; if (typeof SAVE.rvol !== 'number') SAVE.rvol = 0.8;
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
 const ST = SAVE.stats; if (!ST.tips) ST.tips = 0;
+// driver rating: every rider leaves 1 to 5 stars for smoothness and speed; a good running average unlocks better-paying fares
+if (!SAVE.rate || !(SAVE.rate.v >= 1)) SAVE.rate = { v: 4.0, n: 0 };
+const RTIERS = [{ min: 4.85, n: 'elite', bonus: 0.3 }, { min: 4.6, n: 'top rated', bonus: 0.2 }, { min: 4.3, n: 'preferred', bonus: 0.1 }, { min: 0, n: 'new driver', bonus: 0 }];
+const rateTier = () => RTIERS.find(t => SAVE.rate.v >= t.min);
+const rideStars = (calm, mult) => clamp(Math.round(1 + 4 * (0.65 * calm + 0.35 * clamp(mult - 0.5, 0, 1))), 1, 5);
+function applyRating(stars) { SAVE.rate.v = clamp(SAVE.rate.v * 0.85 + stars * 0.15, 1, 5); SAVE.rate.n++; }
 const UPS = [{ k: 'pow', n: 'power', d: '+10% pull per stage', cost: [300, 600, 1000] }, { k: 'brk', n: 'brakes', d: '+12% stopping per stage', cost: [200, 400, 700] }, { k: 'chs', n: 'chassis', d: '+8% grip per stage', cost: [250, 500, 800] }, { k: 'int', n: 'interior', d: 'nicer seats: riders tip 15% more per stage', cost: [350, 700, 1100] }, { k: 'tnk', n: 'fuel tank', d: '+12 L per stage: fewer stops at the pumps', cost: [250, 450, 700] }];
 const TN0 = { gear: 0, bias: 0, lock: 0, camF: 0, camR: 0, stf: 0, hgt: 0, dmp: 0, prs: 0, trb: 0, down: 0 };
 const TGROUPS = [
@@ -1663,10 +1669,11 @@ function stepJob(dt) {
     const k = job.pt;
     if (job.ph === 0) { if (doorA > 0.95) { job.ph = 1; const [x, z] = carPt(0.5, -0.72); dressPed(LEAVER, job.seed); leaver.x = x; leaver.z = z; leaver.yaw = P.th + Math.PI / 2; leaver.amp = 0; leaver.t = 0; leaver.sink = 0.5; leaver.on = true; leaver.path = [carPt(1.8, -1.0)]; } }
     else if (job.ph === 1) { leaver.sink = Math.max(0, leaver.sink - dt * 0.6); if (leaver.path.length === 0) { job.ph = 2; doorT = 0;
-        const ratio = job.par / Math.max(rideT, 1), mult = fareMult(ratio); streak = ratio > 1 ? streak + 1 : 0; const fare = Math.round((6 + job.dist * 0.012) * mult * Math.max(1, streak)); if (mult > bestMult) bestMult = mult;
+        const ratio = job.par / Math.max(rideT, 1), mult = fareMult(ratio); streak = ratio > 1 ? streak + 1 : 0; const tier0 = rateTier(), fare = Math.round((6 + job.dist * 0.012) * mult * Math.max(1, streak) * (1 + tier0.bonus)); if (mult > bestMult) bestMult = mult;
         const calm = clamp((mood - 1) / 4 - harsh * 0.25, 0, 1), tip = Math.round(fare * 0.3 * calm * calm * (1 + 0.15 * carUp(garI).int) * (PERS[job.pers] ? PERS[job.pers].tip : 1));            // grumpy riders tip less, hurried and cheery ones more
         if (tip > 0) ST.tips += tip;
-        money += fare + tip; trips++; ST.fares++; ST.earned += fare + tip; shiftEarn += fare + tip; ST.best = Math.max(ST.best, fare + tip); ST.bestMult = Math.max(ST.bestMult, mult); summ = { t: 7, who: job.who, fare, tip, calm, mult, time: rideT, par: job.par, dist: job.dist, streak: Math.max(1, streak) }; chime(700); say(pick(calm > 0.6 ? BYE.good : calm > 0.25 ? BYE.meh : BYE.bad), calm > 0.25 ? '#bff5c8' : '#ffb59e'); toast('dropped off ' + job.who + ' in ' + fmtT(rideT) + '  +$' + (fare + tip) + '  (' + mult.toFixed(1) + 'x for speed' + (streak > 1 ? ', streak x' + streak : '') + ')', mult >= 1 ? '#7df0a0' : '#ffd872');
+        money += fare + tip; trips++; ST.fares++; ST.earned += fare + tip; shiftEarn += fare + tip; ST.best = Math.max(ST.best, fare + tip); ST.bestMult = Math.max(ST.bestMult, mult); const stars = rideStars(calm, mult); applyRating(stars); const tier1 = rateTier(); if (tier1.min > tier0.min) setTimeout(() => toast('rating ' + SAVE.rate.v.toFixed(1) + ': you are now ' + tier1.n + '  +' + Math.round(tier1.bonus * 100) + '% on every fare', '#ffd24a'), 2500);
+        summ = { t: 7, stars, bonus: tier0.bonus, who: job.who, fare, tip, calm, mult, time: rideT, par: job.par, dist: job.dist, streak: Math.max(1, streak) }; chime(700); say(pick(calm > 0.6 ? BYE.good : calm > 0.25 ? BYE.meh : BYE.bad), calm > 0.25 ? '#bff5c8' : '#ffb59e'); toast('dropped off ' + job.who + ' in ' + fmtT(rideT) + '  +$' + (fare + tip) + '  (' + mult.toFixed(1) + 'x for speed' + (streak > 1 ? ', streak x' + streak : '') + ')', mult >= 1 ? '#7df0a0' : '#ffd872');
         leaver.path = [[k.kx, k.kz], [k.kx + (k.ax || 1) * 16, k.kz + (k.az || 0) * 16]]; leaver.t = 0; } }
     else if (doorA < 0.04) { door(); job = null; P.hold = false; mark.grp.visible = false; }
   }
@@ -2104,6 +2111,7 @@ function hud(dt) {
   panel(22, 22, 290, 124); text((money < 0 ? '-$' : '$') + Math.abs(money), 40, 50, 30, money < 0 ? '#ff6b61' : '#7df0a0', 'left', 800);
   text((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road', 40, 82, 14, DIM);
   text('cab lvl ' + cabLevel(), 296, 82, 13, '#ffcc4d', 'right', 700);
+  text('\u2605 ' + SAVE.rate.v.toFixed(1) + '  ' + rateTier().n, 40, 100, 12, '#ffd24a', 'left', 700);
   text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn), 296, 50, 13, DIM, 'right', 700);
   { const m = Math.ceil(Math.max(0, SAVE.rentT) / 60); text('rent $' + rentDue() + ' in ' + m + 'm', 296, 100, 12, SAVE.rentT < 90 ? '#ffd872' : DIM, 'right', 700); }
   { const riding = job && job.stage === 'drop';            // no ratings: a fare pays more the faster it is delivered
@@ -2125,12 +2133,13 @@ function hud(dt) {
     text(d > 1000 ? (d / 1609).toFixed(1) + ' mi' : Math.round(d) + ' m', jx + jw / 2 + 20, jy + 56, 14, DIM, 'center');
   }
   let ty = (W < 1160 ? 158 : 22) + 100; for (const t of toastQ) { g.globalAlpha = Math.min(1, t.t); text(t.s, W / 2, ty, 18, t.color, 'center', 700); ty += 30; t.t -= dt; } g.globalAlpha = 1; while (toastQ.length && toastQ[0].t <= 0) toastQ.shift();
-  if (summ) { summ.t -= dt; if (summ.t <= 0) summ = null; else { const a = Math.min(1, summ.t * 2), cw = 250, cx = 22, cy = 160; g.globalAlpha = a; panel(cx, cy, cw, 152);
+  if (summ) { summ.t -= dt; if (summ.t <= 0) summ = null; else { const a = Math.min(1, summ.t * 2), cw = 250, cx = 22, cy = 160; g.globalAlpha = a; panel(cx, cy, cw, 176);
       text('fare complete', cx + 18, cy + 24, 13, DIM, 'left', 700); text('$' + summ.fare, cx + cw - 18, cy + 28, 28, '#7df0a0', 'right', 800);
       text(summ.who + '  ·  ' + (summ.dist / 1609.34).toFixed(1) + ' mi', cx + 18, cy + 60, 15, INK, 'left', 600);
       text(fmtT(summ.time) + ' of ' + fmtT(summ.par) + ' allowed', cx + 18, cy + 84, 14, DIM, 'left', 600);
       text(summ.mult.toFixed(1) + 'x speed' + (summ.streak > 1 ? '  ·  streak x' + summ.streak : ''), cx + 18, cy + 108, 14, summ.mult >= 1 ? '#7df0a0' : '#ffd872', 'left', 700);
-      text(summ.tip > 0 ? 'smooth ride tip  +$' + summ.tip : 'no tip: ' + (summ.calm < 0.2 ? 'rough ride' : 'a bit bumpy'), cx + 18, cy + 132, 14, summ.tip > 0 ? '#7df0a0' : DIM, 'left', 700); g.globalAlpha = 1; } }
+      text(summ.tip > 0 ? 'smooth ride tip  +$' + summ.tip : 'no tip: ' + (summ.calm < 0.2 ? 'rough ride' : 'a bit bumpy'), cx + 18, cy + 132, 14, summ.tip > 0 ? '#7df0a0' : DIM, 'left', 700);
+      text('\u2605'.repeat(summ.stars) + '\u2606'.repeat(5 - summ.stars), cx + 18, cy + 158, 15, '#ffd24a', 'left', 700); text('rating ' + SAVE.rate.v.toFixed(1) + (summ.bonus ? '  ·  +' + Math.round(summ.bonus * 100) + '% fares' : ''), cx + cw - 18, cy + 158, 13, DIM, 'right', 700); g.globalAlpha = 1; } }
   if (bigMap) { bigT -= dt; if (bigT <= 0) { bigT = 0.3; drawBig(); } const sz = Math.min(640, H - 150, W - 60); g.drawImage(big, W / 2 - sz / 2, H / 2 - sz / 2 + 30, sz, sz); text('blue = your route     orange = streetcar line     - / + zoom     M to close', W / 2, H / 2 + sz / 2 + 48, 13, DIM, 'center'); } else bigT = 0;
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } g.drawImage(mini, W - 242, H - 242);
