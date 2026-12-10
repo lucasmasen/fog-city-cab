@@ -21,9 +21,9 @@ roadmap:
 - [x] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
 - [ ] earnings and spending (done: fuel + pumps; done: repairs after crashes (body %, power loss, smoke, pump repair), tow on Y; done: rent due every 12 min of driving, countdown on the hud)
 - [x] home base: a small apartment screen to rest, end the shift, upgrade furniture (O when stopped: shift recap, sleep, rested bonus, bed/espresso/lease)
-- [ ] in-game phone ui (done: phone on L with bank, rent, challenges, rider message inbox; left: fare offers, map page)
+- [ ] in-game phone ui (done: phone on L with bank, rent, challenges, rider message inbox, recent trips list; left: fare offers, map page)
 - [x] passenger personalities and short dialogue, ratings that unlock better fares -- done: six personalities with greeting, crash/brake reactions, farewell, tip multiplier; left: ratings that unlock better fares
-- [ ] side jobs and daily challenges (done: three daily challenges with cash rewards, hud line, listed at home; done: long haul fares (+30%, daily challenge); done: rush hour fare bonus + daily challenge; done: tourist tours with a photo stop and +25% fare; done: in-a-hurry and gentle-ride fares with challenges; done: VIP fares for top-rated drivers (+60%, tip only for calm rides) with a challenge; left: more job types)
+- [ ] side jobs and daily challenges (done: three daily challenges with cash rewards, hud line, listed at home; done: long haul fares (+30%, daily challenge); done: rush hour fare bonus + daily challenge; done: tourist tours with a photo stop and +25% fare; done: in-a-hurry and gentle-ride fares with challenges; done: VIP fares for top-rated drivers (+60%, tip only for calm rides) with a challenge; done: group fares (+20%) with a challenge, decline a rider with I; left: more job types)
 - [x] traffic cars and pedestrians that react, with simple traffic lights (already in: ai traffic with following and junction yielding, signals, pedestrians who get hit, bikes, trams)
 - [ ] touch controls and a phone-friendly layout (done: on-screen buttons on first touch, dials and minimap move clear of thumbs, readme; left: pause menu and garage check on a real phone, pinch/tilt options)
 - [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
@@ -61,3 +61,4 @@ none
 2026-12-09 23h Pacific: phone driver rating card (tier, fare bonus, stars to next tier), readme. 1 commit (syntax-checked only; daily target already met).
 2026-12-10 08h Pacific: new fare types: in-a-hurry (tight clock, +35%) and gentle ride (double tips if smooth), two daily challenges, readme. 4 commits (syntax-checked only).
 2026-12-10 09h Pacific: VIP fares unlocked at top rated (+60% pay, tip only if calm), VIP daily challenge, phone rating card line, readme, traffic roadmap item checked off. 4 commits (syntax-checked only).
+2026-12-10 10h Pacific: phone recent trips list, I to turn down a rider before boarding, group fares (+20%) with a daily challenge, readme. 4 commits (syntax-checked only).
