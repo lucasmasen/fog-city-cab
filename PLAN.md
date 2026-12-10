@@ -23,7 +23,7 @@ roadmap:
 - [x] home base: a small apartment screen to rest, end the shift, upgrade furniture (O when stopped: shift recap, sleep, rested bonus, bed/espresso/lease)
 - [ ] in-game phone ui (done: phone on L with bank, rent, challenges, rider message inbox; left: fare offers, map page)
 - [x] passenger personalities and short dialogue, ratings that unlock better fares -- done: six personalities with greeting, crash/brake reactions, farewell, tip multiplier; left: ratings that unlock better fares
-- [ ] side jobs and daily challenges (done: three daily challenges with cash rewards, hud line, listed at home; done: long haul fares (+30%, daily challenge); done: rush hour fare bonus + daily challenge; done: tourist tours with a photo stop and +25% fare; left: more job types)
+- [ ] side jobs and daily challenges (done: three daily challenges with cash rewards, hud line, listed at home; done: long haul fares (+30%, daily challenge); done: rush hour fare bonus + daily challenge; done: tourist tours with a photo stop and +25% fare; done: in-a-hurry and gentle-ride fares with challenges; left: more job types)
 - [ ] traffic cars and pedestrians that react, with simple traffic lights
 - [ ] touch controls and a phone-friendly layout (done: on-screen buttons on first touch, dials and minimap move clear of thumbs, readme; left: pause menu and garage check on a real phone, pinch/tilt options)
 - [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
@@ -59,3 +59,4 @@ none
 2026-12-09 21h Pacific: in-game phone (L): bank, rent, challenges, inbox of rider messages by personality, readme. 3 commits (syntax-checked only).
 2026-12-09 22h Pacific: tourist tour fares (landmark stop with photos, then destination, +25%), tour daily challenge, readme. 2 commits (syntax-checked only; daily target already met).
 2026-12-09 23h Pacific: phone driver rating card (tier, fare bonus, stars to next tier), readme. 1 commit (syntax-checked only; daily target already met).
+2026-12-10 08h Pacific: new fare types: in-a-hurry (tight clock, +35%) and gentle ride (double tips if smooth), two daily challenges, readme. 4 commits (syntax-checked only).
