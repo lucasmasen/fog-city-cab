@@ -57,6 +57,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - VIP fares: once your rating reaches top rated (4.6+), some riders are VIPs. The fare pays 60% more, but they only tip if the ride stays calm. A VIP daily challenge shows up for top-rated drivers.
 - Group fares also have a daily challenge.
 - Group fares: now and then a group of friends climbs in. The fare pays 20% more, and the trip log marks it as a group ride.
+- Regular riders: give a rider 4 stars or more three times and they become a regular. Regulars call you again with the same face, say hello warmly, and pay 15% more. The phone lists your regulars and how close others are.
 - Gentle rides: some riders ask for a smooth trip. Keep it calm for double tips; a rough ride earns no tip at all.
 - Long hauls: about one rider in five wants a trip right across the city. The toast says so, and the fare pays 30% more.
 - Driver rating: every rider leaves 1 to 5 stars for a smooth, quick ride. Your running rating (shown on the hud) unlocks better fares: preferred (4.3+) pays 10% more, top rated (4.6+) 20%, elite (4.85+) 30%. Rough rides pull it back down.
