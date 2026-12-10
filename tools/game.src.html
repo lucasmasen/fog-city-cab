@@ -2362,23 +2362,35 @@ function drawHome() {
   h += `<h3>furniture</h3>`; for (const q of FLAT) h += `<div class="row"><div>${q.n}<small>${q.d}</small></div>${hasFlat(q.k) ? '<em>owned</em>' : `<button class="buy" data-a="flat" data-i="${q.k}" ${money < q.cost ? 'disabled' : ''}>$${q.cost}</button>`}</div>`;
   h += `</div>`; gEl.innerHTML = h;
 }
+let pTab = 'you';
+const PTABS = [['you', 'you'], ['trips', 'trips and messages'], ['city', 'city guide']];
+function cityGuide() { return '<h3>city guide</h3><div class="row"><div>coming soon</div></div>'; }
+function phoneTabs() { return `<div class="grid" style="margin-bottom:6px">` + PTABS.map(([k, n]) => `<button class="card${pTab === k ? ' on' : ''}" data-a="ptab" data-i="${k}">${n}</button>`).join('') + `</div>`; }
 function drawPhone() {
   const st = rateTier(), tm = Math.max(0, SAVE.rentT); dcRoll();
   let h = `<div class="box"><div class="top"><h2>phone</h2><span class="lvl">${st.n} \u00b7 ${SAVE.rate.v.toFixed(2)} stars</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (L)</button></div>`;
+  h += phoneTabs();
+  if (pTab === 'you') {
   h += `<h3>bank</h3><div class="grid"><div class="card">balance<small>${money < 0 ? 'in debt: -' : ''}$${Math.abs(money)}</small></div><div class="card">this shift<small>$${Math.round(shiftEarn)} from ${trips} fare${trips === 1 ? '' : 's'}</small></div><div class="card">rent<small>$${rentDue()} due in ${Math.ceil(tm / 60)} min of driving</small></div><div class="card">lifetime<small>$${Math.round(ST.earned)} earned, ${ST.fares} fares</small></div></div>`;
   { const ti = RTIERS.indexOf(st), nx = ti > 0 ? RTIERS[ti - 1] : null; h += `<h3>driver rating</h3><div class="grid"><div class="card on">${st.n}<small>${SAVE.rate.v.toFixed(2)} stars \u00b7 fares pay +${Math.round(st.bonus * 100)}%</small></div><div class="card">${nx ? 'next: ' + nx.n : 'top tier'}<small>${nx ? 'needs ' + nx.min.toFixed(2) + ' stars (' + (nx.min - SAVE.rate.v).toFixed(2) + ' to go) \u00b7 +' + Math.round(nx.bonus * 100) + '% fares' : 'you have the best fare bonus'}</small></div><div class="card${SAVE.rate.v >= 4.6 ? ' on' : ''}">VIP fares<small>${SAVE.rate.v >= 4.6 ? 'unlocked: VIP riders pay +60% and tip for calm rides' : 'unlock at top rated (4.60 stars)'}</small></div></div>`; }
   { const rg = Object.entries(SAVE.reg || {}).sort((x, y) => y[1].n - x[1].n).slice(0, 6); h += `<h3>regular riders</h3>`; if (!rg.length) h += `<div class="row"><div>no regulars yet<small>give a rider 4 stars or more three times and they will call you again (+15% fare)</small></div></div>`; for (const [nm, r] of rg) h += `<div class="row"><div>${nm}${r.n >= 3 ? ' <span class="lvl">regular</span>' : ''}<small>${r.n >= 3 ? r.n + ' great rides: calls you for a +15% fare' : r.n + ' of 3 great rides to become a regular'}</small></div><em>${'\u2605'.repeat(Math.min(5, r.n))}</em></div>`; }
+  }
+  if (pTab === 'trips') {
   h += `<h3>recent trips</h3>`; const tl = SAVE.trips || []; if (!tl.length) h += `<div class="row"><div>no trips yet<small>your last ten fares show up here</small></div></div>`;
   for (const q of tl) h += `<div class="row"><div>${q.w} to ${q.to} <span class="lvl">${'\u2605'.repeat(q.s)}</span><small>${fmtT(q.t)}${q.k ? ' \u00b7 ' + q.k : ''}</small></div><em>$${q.m}</em></div>`;
   h += `<h3>messages</h3>`; const ms = SAVE.msgs || []; if (!ms.length) h += `<div class="row"><div>no messages yet<small>riders who loved or hated the ride text you after the drop-off</small></div></div>`;
   for (const q of ms) h += `<div class="row"><div>${q.new ? '\u25CF ' : ''}${q.w} <span class="lvl">${'\u2605'.repeat(q.s)}</span><small>"${q.t}"</small></div><em>$${q.m}</em></div>`;
   for (const q of ms) q.new = 0;
+  }
+  if (pTab === 'you') {
   h += `<h3>daily challenges</h3><div class="grid">`; for (const q of SAVE.dc.q) h += `<div class="card${q.done ? ' on' : ''}">${q.done ? '\u2713 ' : ''}${dcDef(q).t(dcGoal(q))}<small>${q.done ? 'done, paid $' + dcPay(q) : q.p + ' of ' + dcGoal(q) + '  \u00b7  pays $' + dcPay(q)}</small></div>`; h += `</div>`;
+  }
+  if (pTab === 'city') h += cityGuide();
   h += `</div>`; gEl.innerHTML = h;
 }
 function sleepNow() { shiftSecs = 0; shiftEarn = 0; streak = 0; SAVE.rest = hasFlat('cof') ? 720 : 300; setTime(0); if (hasFlat('bed')) { fuel = tankCap(); hull = 100; } chime(520); toast('good morning: rested, +' + Math.round(restBonus() * 100) + '% on fares for a while', '#bff5c8'); }
 function openHome() { if (mode !== 'play') return; if (Math.hypot(P.vx, P.vz) > 1.5) { toast('stop the cab first to go home', '#ffd872'); return; } openGarage(); gView = 'home'; drawGarage(); }
-function openPhone() { if (mode !== 'play') return; openGarage(); gView = 'phone'; drawGarage(); }
+function openPhone() { if (mode !== 'play') return; openGarage(); gView = 'phone'; pTab = 'you'; drawGarage(); }
 function closeGarage() { if (mode !== 'garage') return; mode = 'play'; gEl.style.display = 'none'; saveGame(); }
 const pBtn = document.getElementById('pbtn'); pBtn.addEventListener('mousedown', e => e.preventDefault()); pBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'phone' ? closeGarage() : openPhone(); pBtn.blur(); });
 const hBtn = document.getElementById('hbtn'); hBtn.addEventListener('mousedown', e => e.preventDefault()); hBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'home' ? closeGarage() : openHome(); hBtn.blur(); });
@@ -2388,6 +2400,7 @@ gEl.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) retur
 gEl.addEventListener('click', e => {
   if (e.target === gEl) return closeGarage(); const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, i = b.dataset.i;
   if (a === 'close') return closeGarage();
+  if (a === 'ptab') { pTab = i; drawGarage(); return; }
   if (a === 'sleep') { sleepNow(); closeGarage(); return; }
   if (a === 'flat') { const q = FLAT.find(f => f.k === i); if (!q || hasFlat(i) || money < q.cost) return; money -= q.cost; (SAVE.flat || (SAVE.flat = {}))[i] = 1; chime(620); }
   if (gView === 'home' || gView === 'phone') { saveGame(); drawGarage(); return; }
