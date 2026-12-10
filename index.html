@@ -9,7 +9,8 @@
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
   #hud { pointer-events: none; }
   #gbtn { position: fixed; top: 22px; right: 22px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
-  #gbtn:hover { background: rgba(15,20,28,.85); }
+  #gbtn:hover, #hbtn:hover { background: rgba(15,20,28,.85); }
+  #hbtn { position: fixed; top: 22px; right: 160px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
   #garage { position: fixed; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: rgba(8,12,18,.45); font: 600 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; }
   #garage .box { width: min(760px, 94vw); max-height: 90vh; overflow: auto; background: rgba(15,20,28,.94); border-radius: 18px; padding: 22px 26px 24px; box-sizing: border-box; }
   #garage h2 { margin: 0; font-size: 26px; font-weight: 800; } #garage h3 { margin: 20px 0 9px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: rgba(246,243,230,.6); }
@@ -38,7 +39,7 @@
 <body>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<button id="gbtn" tabindex="-1">garage (P)</button>
+<button id="gbtn" tabindex="-1">garage (P)</button><button id="hbtn" tabindex="-1">home (O)</button>
 <div id="garage"></div>
 <script type="module">
 import * as THREE from 'three';
@@ -2310,6 +2311,7 @@ function drawHome() {
 function sleepNow() { shiftSecs = 0; shiftEarn = 0; streak = 0; SAVE.rest = hasFlat('cof') ? 720 : 300; setTime(0); if (hasFlat('bed')) { fuel = tankCap(); hull = 100; } chime(520); toast('good morning: rested, +' + Math.round(restBonus() * 100) + '% on fares for a while', '#bff5c8'); }
 function openHome() { if (mode !== 'play') return; if (Math.hypot(P.vx, P.vz) > 1.5) { toast('stop the cab first to go home', '#ffd872'); return; } openGarage(); gView = 'home'; drawGarage(); }
 function closeGarage() { if (mode !== 'garage') return; mode = 'play'; gEl.style.display = 'none'; saveGame(); }
+const hBtn = document.getElementById('hbtn'); hBtn.addEventListener('mousedown', e => e.preventDefault()); hBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'home' ? closeGarage() : openHome(); hBtn.blur(); });
 gBtn.addEventListener('mousedown', e => e.preventDefault()); gBtn.addEventListener('click', () => { audio(); mode === 'garage' ? closeGarage() : openGarage(); gBtn.blur(); });
 gEl.addEventListener('mousedown', e => { if (e.target.type !== 'range') e.preventDefault(); });
 gEl.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const v = +e.target.value; (SAVE.tn || (SAVE.tn = {}))[garI] = Object.assign(carTn(garI), { [k]: v }); applyTune(); const em = document.getElementById('tv-' + k), ts = document.getElementById('tstats'); if (em) em.textContent = (v > 0 ? '+' : '') + v; if (ts) ts.innerHTML = tstats(); });
@@ -2337,7 +2339,7 @@ gEl.addEventListener('click', e => {
   saveGame(); drawGarage();
 });
 if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
-money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = SAVE.owned[0]; setCar(SAVE.car); setInterval(() => { gBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') saveGame(); }, 1000);
+money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = SAVE.owned[0]; setCar(SAVE.car); setInterval(() => { gBtn.style.display = hBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') saveGame(); }, 1000);
 window.__drive = {
   state: () => ({ mode, x: Math.round(P.x), z: Math.round(P.z), y: +P.y.toFixed(1), speed: +Math.hypot(P.vx, P.vz).toFixed(1), air: +P.air.toFixed(2), money, trips, street: P.edge >= 0 ? names[edges[P.edge].n] : '', job: job && { stage: job.stage, name: job.pt.name, x: job.pt.x, z: job.pt.z, th: Math.atan2(job.pt.ax || 0, job.pt.az || 1) }, traffic: traffic.length, time: TIMES[timeIdx].name }),
   deckHits: () => { const out = []; edges.forEach(e => { if (!e.deck || e.deck === 2) return; const Q = e.P; for (let k = 0; k < e.m; k++) { const x = Q[k * 3], z = Q[k * 3 + 1], y = Q[k * 3 + 2], g = groundH(x, z); if (y < g + 2.5) continue; const arr = bcell.get((Math.floor(x / BC) + 2048) * 4096 + Math.floor(z / BC) + 2048); if (!arr) continue;

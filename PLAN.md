@@ -20,7 +20,7 @@ roadmap:
 - [x] day and night cycle and fog rolling in, with lighting changes
 - [x] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
 - [ ] earnings and spending (done: fuel + pumps; done: repairs after crashes (body %, power loss, smoke, pump repair), tow on Y; done: rent due every 12 min of driving, countdown on the hud)
-- [ ] home base: a small apartment screen to rest, end the shift, upgrade furniture
+- [x] home base: a small apartment screen to rest, end the shift, upgrade furniture (O when stopped: shift recap, sleep, rested bonus, bed/espresso/lease)
 - [ ] in-game phone ui: fare offers, messages from regular passengers, bank balance, map
 - [x] passenger personalities and short dialogue, ratings that unlock better fares -- done: six personalities with greeting, crash/brake reactions, farewell, tip multiplier; left: ratings that unlock better fares
 - [ ] side jobs and daily challenges (rush hour runs, airport trips, tourist tours)
@@ -51,3 +51,4 @@ none
 2026-12-09 13h Pacific: passenger personalities (six types) with greetings, ride reactions, farewells and personality tips, readme. 4 commits (syntax-checked only).
 2026-12-09 14h Pacific: fixed tip stat never counting, driver rating (1-5 stars per ride, running average, fare tiers, hud + fare card), readme. 3 commits (syntax-checked only).
 2026-12-09 15h Pacific: touch controls (on-screen buttons shown on first touch), phone hud layout, readme. 3 commits (syntax-checked only).
+2026-12-09 16h Pacific: home base (O): shift recap, sleep till morning ends the shift with a rested fare bonus, furniture (bed, espresso machine, better lease), home button, readme. 3 commits (syntax-checked only).
