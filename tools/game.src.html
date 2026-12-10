@@ -1049,7 +1049,7 @@ function stepFuel(dt) {            // the engine burns more when the pedal is do
 }
 const RENT_EVERY = 720;            // seconds of driving between rent days
 if (typeof SAVE.rentT !== 'number') SAVE.rentT = RENT_EVERY; if (!SAVE.rentPaid) SAVE.rentPaid = 0;
-function rentDue() { return 120 + 20 * Math.min(10, cabLevel() - 1); }            // a better cab means a better parking spot
+function rentDue() { return Math.round((120 + 20 * Math.min(10, cabLevel() - 1)) * (hasFlat('lease') ? 0.85 : 1)); }            // a better cab means a better parking spot
 function stepRent(dt) {
   const was = SAVE.rentT; SAVE.rentT -= dt; if (was > 60 && SAVE.rentT <= 60) toast('rent due in a minute: $' + rentDue() + (money < rentDue() ? ' and you are short' : ''), '#ffd872');
   if (SAVE.rentT > 0) return;
@@ -1057,7 +1057,9 @@ function stepRent(dt) {
   toast(money < 0 ? 'rent day: -$' + r + ', you are in the red. take some fares' : 'rent day: -$' + r + ' for the parking spot', money < 0 ? '#ff6b61' : '#ffd872'); saveGame();
 }
 if (typeof SAVE.rest !== 'number') SAVE.rest = 0;            // seconds of driving left on the "rested" bonus
-function restBonus() { return SAVE.rest > 0 ? 0.08 : 0; }            // a good night makes the first minutes of the next shift pay a little more
+const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank and the pump crew fixes the body overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }];
+const hasFlat = k => !!(SAVE.flat && SAVE.flat[k]);
+function restBonus() { return SAVE.rest > 0 ? (hasFlat('cof') ? 0.12 : 0.08) : 0; }            // a good night makes the first minutes of the next shift pay a little more
 function cabLevel() { const u = carUp(garI); return 1 + u.pow + u.brk + u.chs + u.int + u.tnk + SAVE.owned.length - 1; }
 function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; const f = tuneFx(garI); P.grip *= f.grip; P.brk *= f.brk; P.tf = f; fitWing(); if (typeof exIdx !== 'undefined') exIdx = exFor(garI); }
 function fitWing() {            // the wing is a little rear spoiler that grows with the downforce slider
@@ -2300,11 +2302,12 @@ function drawHome() {
   const tm = Math.max(0, SAVE.rentT), st = rateTier();
   let h = `<div class="box"><div class="top"><h2>home</h2><span class="lvl">a small flat above the fog line</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (O)</button></div>`;
   h += `<h3>this shift</h3><div class="grid"><div class="card">driving time<small>${Math.floor(shiftSecs / 60)} min</small></div><div class="card">earned<small>$${Math.round(shiftEarn)} from ${trips} fare${trips === 1 ? '' : 's'}</small></div><div class="card">rent<small>$${rentDue()} due in ${Math.ceil(tm / 60)} min of driving</small></div><div class="card">driver rating<small>${SAVE.rate.v.toFixed(2)} stars · ${st.n}</small></div></div>`;
-  h += `<h3>rest</h3><div class="row"><div>sleep till morning<small>ends the shift, sets the clock to day${SAVE.rest > 0 ? '' : ' and you start rested: +8% fares for 5 minutes of driving'}</small></div><button class="buy" data-a="sleep">sleep</button></div>`;
+  h += `<h3>rest</h3><div class="row"><div>sleep till morning<small>ends the shift, sets the clock to day${SAVE.rest > 0 ? '' : ' and you start rested: +' + Math.round((hasFlat('cof') ? 0.12 : 0.08) * 100) + '% fares for ' + (hasFlat('cof') ? 12 : 5) + ' minutes of driving'}</small></div><button class="buy" data-a="sleep">sleep</button></div>`;
   if (SAVE.rest > 0) h += `<div class="row"><div>rested<small>+${Math.round(restBonus() * 100)}% on fares, ${Math.ceil(SAVE.rest / 60)} more minute${SAVE.rest > 60 ? 's' : ''} of driving</small></div></div>`;
+  h += `<h3>furniture</h3>`; for (const q of FLAT) h += `<div class="row"><div>${q.n}<small>${q.d}</small></div>${hasFlat(q.k) ? '<em>owned</em>' : `<button class="buy" data-a="flat" data-i="${q.k}" ${money < q.cost ? 'disabled' : ''}>$${q.cost}</button>`}</div>`;
   h += `</div>`; gEl.innerHTML = h;
 }
-function sleepNow() { shiftSecs = 0; shiftEarn = 0; streak = 0; SAVE.rest = 300; setTime(0); chime(520); toast('good morning: rested, +8% on fares for a while', '#bff5c8'); }
+function sleepNow() { shiftSecs = 0; shiftEarn = 0; streak = 0; SAVE.rest = hasFlat('cof') ? 720 : 300; setTime(0); if (hasFlat('bed')) { fuel = tankCap(); hull = 100; } chime(520); toast('good morning: rested, +' + Math.round(restBonus() * 100) + '% on fares for a while', '#bff5c8'); }
 function openHome() { if (mode !== 'play') return; if (Math.hypot(P.vx, P.vz) > 1.5) { toast('stop the cab first to go home', '#ffd872'); return; } openGarage(); gView = 'home'; drawGarage(); }
 function closeGarage() { if (mode !== 'garage') return; mode = 'play'; gEl.style.display = 'none'; saveGame(); }
 gBtn.addEventListener('mousedown', e => e.preventDefault()); gBtn.addEventListener('click', () => { audio(); mode === 'garage' ? closeGarage() : openGarage(); gBtn.blur(); });
@@ -2314,7 +2317,8 @@ gEl.addEventListener('click', e => {
   if (e.target === gEl) return closeGarage(); const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, i = b.dataset.i;
   if (a === 'close') return closeGarage();
   if (a === 'sleep') { sleepNow(); closeGarage(); return; }
-  if (gView === 'home') return;
+  if (a === 'flat') { const q = FLAT.find(f => f.k === i); if (!q || hasFlat(i) || money < q.cost) return; money -= q.cost; (SAVE.flat || (SAVE.flat = {}))[i] = 1; chime(620); }
+  if (gView === 'home') { saveGame(); drawGarage(); return; }
   if (a === 'car') { const n = +i, c = GARAGE[n]; if (!SAVE.owned.includes(n)) { if (money < c.cost) return; money -= c.cost; SAVE.owned.push(n); chime(520); } SAVE.car = n; setCar(n); }
   if (a === 'test') { const n = +i; if (SAVE.owned.includes(n)) return; testBack = garI; testT = 60; setCar(n); closeGarage(); toast('test drive: 60 seconds in the ' + GARAGE[n].n.replace(/ \(.*/, ''), '#9fd0ff'); return; }
   if (a === 'col') { SAVE.col[garI] = +i; setCar(garI); }
