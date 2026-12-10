@@ -1029,6 +1029,7 @@ const DCH = [
   { k: 'quick', t: n => 'beat the par time on ' + n + ' fares', v: [2, 3, 5], r: [90, 140, 230], on: (q, f) => f.mult > 1 ? 1 : 0 },
   { k: 'haul', t: n => 'finish ' + n + ' long haul fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [120, 180, 270], on: (q, f) => f.long ? 1 : 0 },
   { k: 'rush', t: n => 'finish ' + n + ' rush hour fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [100, 160, 250], on: (q, f) => f.tod === 1 ? 1 : 0 },
+  { k: 'owl', t: n => 'finish ' + n + ' night fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [100, 160, 250], on: (q, f) => f.tod === 2 ? 1 : 0 },
   { k: 'five', t: n => 'get ' + n + ' five-star ride' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [110, 170, 260], on: (q, f) => f.stars >= 5 ? 1 : 0 },
 ];
 const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
