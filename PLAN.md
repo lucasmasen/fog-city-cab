@@ -23,7 +23,7 @@ roadmap:
 - [x] home base: a small apartment screen to rest, end the shift, upgrade furniture (O when stopped: shift recap, sleep, rested bonus, bed/espresso/lease)
 - [ ] in-game phone ui: fare offers, messages from regular passengers, bank balance, map
 - [x] passenger personalities and short dialogue, ratings that unlock better fares -- done: six personalities with greeting, crash/brake reactions, farewell, tip multiplier; left: ratings that unlock better fares
-- [ ] side jobs and daily challenges (done: three daily challenges with cash rewards, hud line, listed at home; done: long haul fares (+30%, daily challenge); left: rush hour runs, tourist tours)
+- [ ] side jobs and daily challenges (done: three daily challenges with cash rewards, hud line, listed at home; done: long haul fares (+30%, daily challenge); done: rush hour fare bonus + daily challenge; left: tourist tours)
 - [ ] traffic cars and pedestrians that react, with simple traffic lights
 - [ ] touch controls and a phone-friendly layout (done: on-screen buttons on first touch, dials and minimap move clear of thumbs, readme; left: pause menu and garage check on a real phone, pinch/tilt options)
 - [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
@@ -54,3 +54,4 @@ none
 2026-12-09 16h Pacific: home base (O): shift recap, sleep till morning ends the shift with a rested fare bonus, furniture (bed, espresso machine, better lease), home button, readme. 3 commits (syntax-checked only).
 2026-12-09 17h Pacific: daily challenges (three goals a day, saved, cash rewards, hud line, listed at home), readme. 3 commits (syntax-checked only).
 2026-12-09 18h Pacific: long haul fares (cross-city riders pay 30% more), long haul daily challenge, readme. 3 commits (syntax-checked only).
+2026-12-09 19h Pacific: rush hour (sunset fares +20%, night +10%, hud line), rush hour daily challenge, readme. 2 commits (syntax-checked only).
