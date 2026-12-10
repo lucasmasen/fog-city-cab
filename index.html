@@ -2186,7 +2186,7 @@ function hud(dt) {
   text((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road', 40, 82, 14, DIM);
   text('cab lvl ' + cabLevel(), 296, 82, 13, '#ffcc4d', 'right', 700);
   text('\u2605 ' + SAVE.rate.v.toFixed(1) + '  ' + rateTier().n, 40, 100, 12, '#ffd24a', 'left', 700);
-  text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn), 296, 50, 13, DIM, 'right', 700);
+  text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn) + (SAVE.goalDay === dayKey() ? '  ✓ goal' : ' / $' + goalAmt()), 296, 50, 13, SAVE.goalDay === dayKey() ? '#7df0a0' : DIM, 'right', 700);
   { const nq = SAVE.dc.q.find(q => !q.done); text(nq ? 'daily: ' + dcDef(nq).t(dcGoal(nq)) + '  ' + nq.p + '/' + dcGoal(nq) : 'daily challenges done', 296, 66, 12, nq ? DIM : '#7df0a0', 'right', 700); }
   if (todBonus() > 0) text(TODN[timeIdx] + ' +' + Math.round(todBonus() * 100) + '%', 40, 118, 12, '#ffd872', 'left', 700);
   { const m = Math.ceil(Math.max(0, SAVE.rentT) / 60); text('rent $' + rentDue() + ' in ' + m + 'm', 296, 100, 12, SAVE.rentT < 90 ? '#ffd872' : DIM, 'right', 700); }
