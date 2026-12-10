@@ -1056,6 +1056,8 @@ function stepRent(dt) {
   const r = rentDue(); money -= r; SAVE.rentPaid += r; SAVE.rentT += RENT_EVERY; chime(330);
   toast(money < 0 ? 'rent day: -$' + r + ', you are in the red. take some fares' : 'rent day: -$' + r + ' for the parking spot', money < 0 ? '#ff6b61' : '#ffd872'); saveGame();
 }
+if (typeof SAVE.rest !== 'number') SAVE.rest = 0;            // seconds of driving left on the "rested" bonus
+function restBonus() { return SAVE.rest > 0 ? 0.08 : 0; }            // a good night makes the first minutes of the next shift pay a little more
 function cabLevel() { const u = carUp(garI); return 1 + u.pow + u.brk + u.chs + u.int + u.tnk + SAVE.owned.length - 1; }
 function applyTune() { const gI = GARAGE[garI], u = carUp(garI), t = TUNES[SAVE.tune[garI] || 0]; P.pow = gI.pow * (1 + 0.1 * u.pow) * t.pow; P.grip = gI.grip * (1 + 0.08 * u.chs) * t.grip; P.brk = (1 + 0.12 * u.brk) * t.brk; const f = tuneFx(garI); P.grip *= f.grip; P.brk *= f.brk; P.tf = f; fitWing(); if (typeof exIdx !== 'undefined') exIdx = exFor(garI); }
 function fitWing() {            // the wing is a little rear spoiler that grows with the downforce slider
@@ -1566,7 +1568,7 @@ function stepPeds(dt) {
 const NAMES = ['maya', 'dre', 'priya', 'tomas', 'june', 'kenji', 'lola', 'marcus', 'ines', 'omar', 'rosa', 'theo', 'aiko', 'luis', 'nadia', 'ben'];            // even = women, odd = men
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
-let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['B', 'next car you own'], ['P', 'garage'], ['T', 'mode: taxi, sprint, free roam'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause']];
+let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause']];
 let summ = null; let money = 0, trips = 0, job = null, mode = 'menu', cam = 0, shake = 0, rideT = 0, band = 5;
 const toastQ = [], pax = peds[PAX], leaver = peds[LEAVER];
 const mark = (() => {
@@ -1673,7 +1675,7 @@ function stepJob(dt) {
     const k = job.pt;
     if (job.ph === 0) { if (doorA > 0.95) { job.ph = 1; const [x, z] = carPt(0.5, -0.72); dressPed(LEAVER, job.seed); leaver.x = x; leaver.z = z; leaver.yaw = P.th + Math.PI / 2; leaver.amp = 0; leaver.t = 0; leaver.sink = 0.5; leaver.on = true; leaver.path = [carPt(1.8, -1.0)]; } }
     else if (job.ph === 1) { leaver.sink = Math.max(0, leaver.sink - dt * 0.6); if (leaver.path.length === 0) { job.ph = 2; doorT = 0;
-        const ratio = job.par / Math.max(rideT, 1), mult = fareMult(ratio); streak = ratio > 1 ? streak + 1 : 0; const tier0 = rateTier(), fare = Math.round((6 + job.dist * 0.012) * mult * Math.max(1, streak) * (1 + tier0.bonus)); if (mult > bestMult) bestMult = mult;
+        const ratio = job.par / Math.max(rideT, 1), mult = fareMult(ratio); streak = ratio > 1 ? streak + 1 : 0; const tier0 = rateTier(), fare = Math.round((6 + job.dist * 0.012) * mult * Math.max(1, streak) * (1 + tier0.bonus) * (1 + restBonus())); if (mult > bestMult) bestMult = mult;
         const calm = clamp((mood - 1) / 4 - harsh * 0.25, 0, 1), tip = Math.round(fare * 0.3 * calm * calm * (1 + 0.15 * carUp(garI).int) * (PERS[job.pers] ? PERS[job.pers].tip : 1));            // grumpy riders tip less, hurried and cheery ones more
         if (tip > 0) ST.tips += tip;
         money += fare + tip; trips++; ST.fares++; ST.earned += fare + tip; shiftEarn += fare + tip; ST.best = Math.max(ST.best, fare + tip); ST.bestMult = Math.max(ST.bestMult, mult); const stars = rideStars(calm, mult); applyRating(stars); const tier1 = rateTier(); if (tier1.min > tier0.min) setTimeout(() => toast('rating ' + SAVE.rate.v.toFixed(1) + ': you are now ' + tier1.n + '  +' + Math.round(tier1.bonus * 100) + '% on every fare', '#ffd24a'), 2500);
@@ -1878,7 +1880,7 @@ function resumeDrive() { mode = 'play'; pauseHelp = false; chime(440); }
 addEventListener('click', e => { if (mode === 'menu') { audio(); mode = 'play'; chime(440); return; } if (mode !== 'pause') return; audio(); const mx = e.clientX / hudK, my = e.clientY / hudK; for (const h of hits) if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) { h.fn(mx, my); return; } });            // the pause screen and title can be clicked too
 function press(code) {
   audio();
-  if (mode === 'garage') { if (code === 'KeyP' || code === 'Escape') closeGarage(); return; }
+  if (mode === 'garage') { if (code === 'KeyP' || code === 'KeyO' || code === 'Escape') closeGarage(); return; }
   if (mode === 'pause' && (code === 'KeyA' || code === 'KeyD')) { vol = clamp(Math.round((vol + (code === 'KeyD' ? 0.1 : -0.1)) * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); return; }
   if (mode === 'pause' && (code === 'KeyW' || code === 'KeyS')) { setRvol(SAVE.rvol + (code === 'KeyW' ? 0.1 : -0.1)); return; }
   if (mode === 'pause' && code === 'KeyR') { radSet(radIdx + 1, true); return; }
@@ -1900,6 +1902,7 @@ function press(code) {
   if (code === 'KeyN') { muted = !muted; if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-mute', muted ? '1' : '0'); } catch (err) {} toast(muted ? 'sound off' : 'sound on', '#9fd0ff'); }
   if (code === 'KeyB') { endTest(); let n = garI; do n = (n + 1) % GARAGE.length; while (!SAVE.owned.includes(n)); setCar(n); SAVE.car = n; saveGame(); toast('car: ' + GARAGE[garI].n, '#9fd0ff'); }
   if (code === 'KeyP') openGarage();
+  if (code === 'KeyO') openHome();
   if (code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); toast('graphics: ' + GFX[SAVE.gfx].n, '#9fd0ff'); }
   if (code === 'KeyT') { activity = (activity + 1) % ACTS.length; clearJob(); toast('mode: ' + ACTS[activity], '#9fd0ff'); }
   if (code === 'KeyJ' && P.air === 0 && !P.hold && !P.tun) { P.air = 0.01; P.yv = 13.2; P.jmp = true; P.over = 0; P.lastOver = null; }
@@ -2246,7 +2249,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { pollPad(); stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepTow(dt); stepRent(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { pollPad(); stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepTow(dt); stepRent(dt); stepJob(dt); ST.meters += Math.hypot(P.vx, P.vz) * dt; ST.secs += dt; shiftSecs += dt; if (SAVE.rest > 0) SAVE.rest = Math.max(0, SAVE.rest - dt); } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
@@ -2269,7 +2272,9 @@ const GFX = [{ n: 'low', d: 'softest picture, no glow, coolest laptop', pr: 0.85
 function setGfx(i) { SAVE.gfx = i; const q = GFX[i]; bloomOn = q.bl; renderer.setPixelRatio(Math.min(q.pr, window.devicePixelRatio || 1)); resize(); if (sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
 function saveGame() { SAVE.money = money; SAVE.fuel = fuel; SAVE.hull = hull; try { localStorage.setItem('fogcab-save', JSON.stringify(SAVE)); } catch (err) {} }
 function tstats() { const cs = carStats(garI), mx = { pow: 2.4, acc: 2.6, top: 1.7, grip: 1.8, brk: 1.8 }; let h = ''; for (const [k, n] of [['pow', 'power'], ['acc', 'launch'], ['top', 'top speed'], ['grip', 'grip'], ['brk', 'braking']]) h += `<div class="st"><span>${n}</span><div class="bar"><i style="width:${Math.min(100, cs[k] / mx[k] * 100)}%"></i></div><em>${Math.round(cs[k] * 100)}%</em></div>`; return h; }
+let gView = 'garage';
 function drawGarage() {
+  if (gView === 'home') return drawHome();
   const hex = c => '#' + c.toString(16).padStart(6, '0'), u = carUp(garI), cur = SAVE.col[garI] !== undefined ? SAVE.col[garI] : GARAGE[garI].col, tn = SAVE.tune[garI] || 0;
   let h = `<div class="box"><div class="top"><h2>garage</h2><span class="lvl">cab level ${cabLevel()}</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (P)</button></div><h3>cars</h3><div class="grid">`;
   GARAGE.forEach((c, i) => { const own = SAVE.owned.includes(i); h += `<button class="card${i === garI ? ' on' : ''}" data-a="car" data-i="${i}">${c.n}<small>${i === garI ? 'driving now' : own ? 'owned · click to drive' : money >= c.cost ? 'buy for $' + c.cost : '$' + c.cost + ' · need $' + (c.cost - money) + ' more'}</small></button>`; });
@@ -2290,7 +2295,17 @@ function drawGarage() {
   h += `</div><h3>graphics (K)</h3><div class="grid">`; GFX.forEach((q, i) => { h += `<button class="card${i === (SAVE.gfx === undefined ? 1 : SAVE.gfx) ? ' on' : ''}" data-a="gfx" data-i="${i}">${q.n}<small>${q.d}</small></button>`; });
   h += `</div><button class="wipe" data-a="debt">clear debt${money < 0 ? " ($" + money + ")" : ""}</button><button class="wipe" data-a="wipe">reset my garage and money</button></div>`; gEl.innerHTML = h;
 }
-function openGarage() { if (mode !== 'play') return; endTest(); mode = 'garage'; for (const k in keys) keys[k] = false; gEl.style.display = 'flex'; drawGarage(); }
+function openGarage() { if (mode !== 'play') return; gView = 'garage'; endTest(); mode = 'garage'; for (const k in keys) keys[k] = false; gEl.style.display = 'flex'; drawGarage(); }
+function drawHome() {
+  const tm = Math.max(0, SAVE.rentT), st = rateTier();
+  let h = `<div class="box"><div class="top"><h2>home</h2><span class="lvl">a small flat above the fog line</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (O)</button></div>`;
+  h += `<h3>this shift</h3><div class="grid"><div class="card">driving time<small>${Math.floor(shiftSecs / 60)} min</small></div><div class="card">earned<small>$${Math.round(shiftEarn)} from ${trips} fare${trips === 1 ? '' : 's'}</small></div><div class="card">rent<small>$${rentDue()} due in ${Math.ceil(tm / 60)} min of driving</small></div><div class="card">driver rating<small>${SAVE.rate.v.toFixed(2)} stars · ${st.n}</small></div></div>`;
+  h += `<h3>rest</h3><div class="row"><div>sleep till morning<small>ends the shift, sets the clock to day${SAVE.rest > 0 ? '' : ' and you start rested: +8% fares for 5 minutes of driving'}</small></div><button class="buy" data-a="sleep">sleep</button></div>`;
+  if (SAVE.rest > 0) h += `<div class="row"><div>rested<small>+${Math.round(restBonus() * 100)}% on fares, ${Math.ceil(SAVE.rest / 60)} more minute${SAVE.rest > 60 ? 's' : ''} of driving</small></div></div>`;
+  h += `</div>`; gEl.innerHTML = h;
+}
+function sleepNow() { shiftSecs = 0; shiftEarn = 0; streak = 0; SAVE.rest = 300; setTime(0); chime(520); toast('good morning: rested, +8% on fares for a while', '#bff5c8'); }
+function openHome() { if (mode !== 'play') return; if (Math.hypot(P.vx, P.vz) > 1.5) { toast('stop the cab first to go home', '#ffd872'); return; } openGarage(); gView = 'home'; drawGarage(); }
 function closeGarage() { if (mode !== 'garage') return; mode = 'play'; gEl.style.display = 'none'; saveGame(); }
 gBtn.addEventListener('mousedown', e => e.preventDefault()); gBtn.addEventListener('click', () => { audio(); mode === 'garage' ? closeGarage() : openGarage(); gBtn.blur(); });
 gEl.addEventListener('mousedown', e => { if (e.target.type !== 'range') e.preventDefault(); });
@@ -2298,6 +2313,8 @@ gEl.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) retur
 gEl.addEventListener('click', e => {
   if (e.target === gEl) return closeGarage(); const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, i = b.dataset.i;
   if (a === 'close') return closeGarage();
+  if (a === 'sleep') { sleepNow(); closeGarage(); return; }
+  if (gView === 'home') return;
   if (a === 'car') { const n = +i, c = GARAGE[n]; if (!SAVE.owned.includes(n)) { if (money < c.cost) return; money -= c.cost; SAVE.owned.push(n); chime(520); } SAVE.car = n; setCar(n); }
   if (a === 'test') { const n = +i; if (SAVE.owned.includes(n)) return; testBack = garI; testT = 60; setCar(n); closeGarage(); toast('test drive: 60 seconds in the ' + GARAGE[n].n.replace(/ \(.*/, ''), '#9fd0ff'); return; }
   if (a === 'col') { SAVE.col[garI] = +i; setCar(garI); }
