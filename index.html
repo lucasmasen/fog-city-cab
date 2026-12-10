@@ -2363,7 +2363,7 @@ function drawHome() {
   h += `</div>`; gEl.innerHTML = h;
 }
 let pTab = 'you';
-const PTABS = [['you', 'you'], ['trips', 'trips and messages'], ['city', 'city guide'], ['career', 'career']];
+const PTABS = [['you', 'you'], ['offers', 'fare offers'], ['trips', 'trips and messages'], ['city', 'city guide'], ['career', 'career']];
 function cityGuide() {
   const v = SAVE.vis || {}, seen = PLACES.filter(q => v[q.name]).length, tot = PLACES.length;
   let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
@@ -2377,6 +2377,19 @@ function careerTab() {
   const rows = Object.entries(kd).sort((a, b) => b[1] - a[1]); if (!rows.length) h += `<div class="row"><div>nothing logged yet<small>every fare you finish is counted by type</small></div></div>`;
   for (const [k, n] of rows) h += `<div class="row"><div>${k}<small>${tot ? Math.round(n / tot * 100) : 0}% of logged fares</small></div><em>${n}</em></div>`;
   return h;
+}
+let offers = [];
+function rollOffers() {            // three riders near enough to reach, each with a place, a rough fare and a distance from the cab
+  const near = PLACES.filter(p => { const d = Math.hypot(p.x - P.x, p.z - P.z); return d > 250 && d < 3000; }), pool = (near.length >= 3 ? near : PLACES).slice(), rg = regulars(); offers = [];
+  for (let k = 0; k < 3 && pool.length; k++) { const p = pool.splice(Math.floor(rnd() * pool.length), 1)[0], d = Math.hypot(p.x - P.x, p.z - P.z); let o;
+    if (k === 0 && rg.length && rnd() < 0.5) { const [nm, r] = rg[Math.floor(rnd() * rg.length)]; o = { who: nm, seed: r.seed, regular: true }; } else { const i = Math.floor(rnd() * NAMES.length); o = { who: NAMES[i], seed: Math.floor(rnd() * 5e5) * 2 + (i % 2) }; }
+    offers.push(Object.assign(o, { place: p, away: d, est: Math.round(10 + d * 0.012 * 2.2) })); }
+}
+function offersTab() {
+  let h = `<h3>fare offers</h3>`; if (activity !== 0) return h + `<div class="row"><div>offers are for taxi mode<small>switch the activity to taxi to get fare offers</small></div></div>`;
+  if (!offers.length) rollOffers();
+  for (let k = 0; k < offers.length; k++) { const o = offers[k]; h += `<div class="row"><div>${o.who}${o.regular ? ' <span class="lvl">regular</span>' : ''} at ${o.place.name}<small>${(o.away / 1609).toFixed(1)} miles away \u00b7 about $${o.est}</small></div><em>$${o.est}</em></div>`; }
+  return h + `<div class="grid"><button class="card" data-a="refoffers">look for new offers<small>shows three other riders</small></button></div>`;
 }
 function phoneTabs() { return `<div class="grid" style="margin-bottom:6px">` + PTABS.map(([k, n]) => `<button class="card${pTab === k ? ' on' : ''}" data-a="ptab" data-i="${k}">${n}</button>`).join('') + `</div>`; }
 function drawPhone() {
@@ -2398,13 +2411,14 @@ function drawPhone() {
   if (pTab === 'you') {
   h += `<h3>daily challenges</h3><div class="grid">`; for (const q of SAVE.dc.q) h += `<div class="card${q.done ? ' on' : ''}">${q.done ? '\u2713 ' : ''}${dcDef(q).t(dcGoal(q))}<small>${q.done ? 'done, paid $' + dcPay(q) : q.p + ' of ' + dcGoal(q) + '  \u00b7  pays $' + dcPay(q)}</small></div>`; h += `</div>`;
   }
+  if (pTab === 'offers') h += offersTab();
   if (pTab === 'city') h += cityGuide();
   if (pTab === 'career') h += careerTab();
   h += `</div>`; gEl.innerHTML = h;
 }
 function sleepNow() { shiftSecs = 0; shiftEarn = 0; streak = 0; SAVE.rest = hasFlat('cof') ? 720 : 300; setTime(0); if (hasFlat('bed')) { fuel = tankCap(); hull = 100; } chime(520); toast('good morning: rested, +' + Math.round(restBonus() * 100) + '% on fares for a while', '#bff5c8'); }
 function openHome() { if (mode !== 'play') return; if (Math.hypot(P.vx, P.vz) > 1.5) { toast('stop the cab first to go home', '#ffd872'); return; } openGarage(); gView = 'home'; drawGarage(); }
-function openPhone() { if (mode !== 'play') return; openGarage(); gView = 'phone'; pTab = 'you'; drawGarage(); }
+function openPhone() { if (mode !== 'play') return; openGarage(); gView = 'phone'; pTab = 'you'; offers = []; drawGarage(); }
 function closeGarage() { if (mode !== 'garage') return; mode = 'play'; gEl.style.display = 'none'; saveGame(); }
 const pBtn = document.getElementById('pbtn'); pBtn.addEventListener('mousedown', e => e.preventDefault()); pBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'phone' ? closeGarage() : openPhone(); pBtn.blur(); });
 const hBtn = document.getElementById('hbtn'); hBtn.addEventListener('mousedown', e => e.preventDefault()); hBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'home' ? closeGarage() : openHome(); hBtn.blur(); });
@@ -2415,6 +2429,7 @@ gEl.addEventListener('click', e => {
   if (e.target === gEl) return closeGarage(); const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, i = b.dataset.i;
   if (a === 'close') return closeGarage();
   if (a === 'ptab') { pTab = i; drawGarage(); return; }
+  if (a === 'refoffers') { rollOffers(); drawGarage(); return; }
   if (a === 'sleep') { sleepNow(); closeGarage(); return; }
   if (a === 'flat') { const q = FLAT.find(f => f.k === i); if (!q || hasFlat(i) || money < q.cost) return; money -= q.cost; (SAVE.flat || (SAVE.flat = {}))[i] = 1; chime(620); }
   if (gView === 'home' || gView === 'phone') { saveGame(); drawGarage(); return; }
