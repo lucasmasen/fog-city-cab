@@ -1021,6 +1021,19 @@ const RTIERS = [{ min: 4.85, n: 'elite', bonus: 0.3 }, { min: 4.6, n: 'top rated
 const rateTier = () => RTIERS.find(t => SAVE.rate.v >= t.min);
 const rideStars = (calm, mult) => clamp(Math.round(1 + 4 * (0.65 * calm + 0.35 * clamp(mult - 0.5, 0, 1))), 1, 5);
 function applyRating(stars) { SAVE.rate.v = clamp(SAVE.rate.v * 0.85 + stars * 0.15, 1, 5); SAVE.rate.n++; }
+// daily challenges: three goals that change each real day, saved with the game; finishing one pays a cash bonus
+const DCH = [
+  { k: 'fares', t: n => 'finish ' + n + ' fares', v: [3, 4, 6], r: [80, 120, 200], on: (q, f) => 1 },
+  { k: 'earn', t: n => 'earn $' + n + ' from fares', v: [150, 250, 400], r: [90, 140, 220], on: (q, f) => f.paid },
+  { k: 'smooth', t: n => 'finish ' + n + ' rides rated 4 stars or more', v: [2, 3, 4], r: [100, 150, 240], on: (q, f) => f.stars >= 4 ? 1 : 0 },
+  { k: 'quick', t: n => 'beat the par time on ' + n + ' fares', v: [2, 3, 5], r: [90, 140, 230], on: (q, f) => f.mult > 1 ? 1 : 0 },
+  { k: 'five', t: n => 'get ' + n + ' five-star ride' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [110, 170, 260], on: (q, f) => f.stars >= 5 ? 1 : 0 },
+];
+const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+function dcRoll() { const dk = dayKey(); if (SAVE.dc && SAVE.dc.d === dk) return; const r = mulberry(dk * 7 + 13), pool = DCH.slice(), q = []; for (let i = 0; i < 3; i++) { const c = pool.splice(Math.floor(r() * pool.length), 1)[0]; q.push({ k: c.k, lv: Math.min(2, i + (r() < 0.4 ? 1 : 0)), p: 0, done: false }); } SAVE.dc = { d: dk, q }; }
+dcRoll();
+const dcDef = q => DCH.find(c => c.k === q.k), dcGoal = q => dcDef(q).v[q.lv], dcPay = q => dcDef(q).r[q.lv];
+function dcFare(f) { dcRoll(); for (const q of SAVE.dc.q) { if (q.done) continue; q.p = Math.min(dcGoal(q), q.p + dcDef(q).on(q, f)); if (q.p >= dcGoal(q)) { q.done = true; money += dcPay(q); const t = dcDef(q).t(dcGoal(q)); setTimeout(() => { chime(880); toast('daily challenge done: ' + t + '  +$' + dcPay(q), '#ffd24a'); }, 4200); } } }
 const UPS = [{ k: 'pow', n: 'power', d: '+10% pull per stage', cost: [300, 600, 1000] }, { k: 'brk', n: 'brakes', d: '+12% stopping per stage', cost: [200, 400, 700] }, { k: 'chs', n: 'chassis', d: '+8% grip per stage', cost: [250, 500, 800] }, { k: 'int', n: 'interior', d: 'nicer seats: riders tip 15% more per stage', cost: [350, 700, 1100] }, { k: 'tnk', n: 'fuel tank', d: '+12 L per stage: fewer stops at the pumps', cost: [250, 450, 700] }];
 const TN0 = { gear: 0, bias: 0, lock: 0, camF: 0, camR: 0, stf: 0, hgt: 0, dmp: 0, prs: 0, trb: 0, down: 0 };
 const TGROUPS = [
@@ -1682,7 +1695,7 @@ function stepJob(dt) {
         const calm = clamp((mood - 1) / 4 - harsh * 0.25, 0, 1), tip = Math.round(fare * 0.3 * calm * calm * (1 + 0.15 * carUp(garI).int) * (PERS[job.pers] ? PERS[job.pers].tip : 1));            // grumpy riders tip less, hurried and cheery ones more
         if (tip > 0) ST.tips += tip;
         money += fare + tip; trips++; ST.fares++; ST.earned += fare + tip; shiftEarn += fare + tip; ST.best = Math.max(ST.best, fare + tip); ST.bestMult = Math.max(ST.bestMult, mult); const stars = rideStars(calm, mult); applyRating(stars); const tier1 = rateTier(); if (tier1.min > tier0.min) setTimeout(() => toast('rating ' + SAVE.rate.v.toFixed(1) + ': you are now ' + tier1.n + '  +' + Math.round(tier1.bonus * 100) + '% on every fare', '#ffd24a'), 2500);
-        summ = { t: 7, stars, bonus: tier0.bonus, who: job.who, fare, tip, calm, mult, time: rideT, par: job.par, dist: job.dist, streak: Math.max(1, streak) }; chime(700); say(pick(calm > 0.6 ? BYE.good : calm > 0.25 ? BYE.meh : BYE.bad), calm > 0.25 ? '#bff5c8' : '#ffb59e'); toast('dropped off ' + job.who + ' in ' + fmtT(rideT) + '  +$' + (fare + tip) + '  (' + mult.toFixed(1) + 'x for speed' + (streak > 1 ? ', streak x' + streak : '') + ')', mult >= 1 ? '#7df0a0' : '#ffd872');
+        dcFare({ paid: fare + tip, stars, mult }); summ = { t: 7, stars, bonus: tier0.bonus, who: job.who, fare, tip, calm, mult, time: rideT, par: job.par, dist: job.dist, streak: Math.max(1, streak) }; chime(700); say(pick(calm > 0.6 ? BYE.good : calm > 0.25 ? BYE.meh : BYE.bad), calm > 0.25 ? '#bff5c8' : '#ffb59e'); toast('dropped off ' + job.who + ' in ' + fmtT(rideT) + '  +$' + (fare + tip) + '  (' + mult.toFixed(1) + 'x for speed' + (streak > 1 ? ', streak x' + streak : '') + ')', mult >= 1 ? '#7df0a0' : '#ffd872');
         leaver.path = [[k.kx, k.kz], [k.kx + (k.ax || 1) * 16, k.kz + (k.az || 0) * 16]]; leaver.t = 0; } }
     else if (doorA < 0.04) { door(); job = null; P.hold = false; mark.grp.visible = false; }
   }
