@@ -21,7 +21,7 @@ roadmap:
 - [x] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
 - [ ] earnings and spending (done: fuel + pumps; done: repairs after crashes (body %, power loss, smoke, pump repair), tow on Y; done: rent due every 12 min of driving, countdown on the hud)
 - [x] home base: a small apartment screen to rest, end the shift, upgrade furniture (O when stopped: shift recap, sleep, rested bonus, bed/espresso/lease)
-- [ ] in-game phone ui: fare offers, messages from regular passengers, bank balance, map
+- [ ] in-game phone ui (done: phone on L with bank, rent, challenges, rider message inbox; left: fare offers, map page)
 - [x] passenger personalities and short dialogue, ratings that unlock better fares -- done: six personalities with greeting, crash/brake reactions, farewell, tip multiplier; left: ratings that unlock better fares
 - [ ] side jobs and daily challenges (done: three daily challenges with cash rewards, hud line, listed at home; done: long haul fares (+30%, daily challenge); done: rush hour fare bonus + daily challenge; left: tourist tours)
 - [ ] traffic cars and pedestrians that react, with simple traffic lights
@@ -56,3 +56,4 @@ none
 2026-12-09 18h Pacific: long haul fares (cross-city riders pay 30% more), long haul daily challenge, readme. 3 commits (syntax-checked only).
 2026-12-09 19h Pacific: rush hour (sunset fares +20%, night +10%, hud line), rush hour daily challenge, readme. 2 commits (syntax-checked only).
 2026-12-09 20h Pacific: two new daily challenges (night owl fares, tip collector), readme. 3 commits (syntax-checked only; daily target already met).
+2026-12-09 21h Pacific: in-game phone (L): bank, rent, challenges, inbox of rider messages by personality, readme. 3 commits (syntax-checked only).
