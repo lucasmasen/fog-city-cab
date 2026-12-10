@@ -2364,7 +2364,13 @@ function drawHome() {
 }
 let pTab = 'you';
 const PTABS = [['you', 'you'], ['trips', 'trips and messages'], ['city', 'city guide']];
-function cityGuide() { return '<h3>city guide</h3><div class="row"><div>coming soon</div></div>'; }
+function cityGuide() {
+  const v = SAVE.vis || {}, seen = PLACES.filter(q => v[q.name]).length, tot = PLACES.length;
+  let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
+  const list = PLACES.slice().sort((a, b) => (v[b.name] ? 1 : 0) - (v[a.name] ? 1 : 0) || a.name.localeCompare(b.name));
+  for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}</small></div></div>`; }
+  return h;
+}
 function phoneTabs() { return `<div class="grid" style="margin-bottom:6px">` + PTABS.map(([k, n]) => `<button class="card${pTab === k ? ' on' : ''}" data-a="ptab" data-i="${k}">${n}</button>`).join('') + `</div>`; }
 function drawPhone() {
   const st = rateTier(), tm = Math.max(0, SAVE.rentT); dcRoll();
