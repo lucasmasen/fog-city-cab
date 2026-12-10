@@ -53,6 +53,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Passengers have personalities (chatty, quiet, hurried, tourist, grumpy, cheery): they greet you, react to crashes and hard braking, say goodbye, and tip differently.
 - Tourist tours: about one rider in six is a tourist who wants a landmark stop first. Park at the stop, they snap photos for a few seconds, then you drive on to their final destination. The whole tour pays 25% more.
 - In-a-hurry fares: some riders are late. The par time is about 28% shorter and the fare pays 35% more.
+- VIP fares: once your rating reaches top rated (4.6+), some riders are VIPs. The fare pays 60% more, but they only tip if the ride stays calm. A VIP daily challenge shows up for top-rated drivers.
 - Gentle rides: some riders ask for a smooth trip. Keep it calm for double tips; a rough ride earns no tip at all.
 - Long hauls: about one rider in five wants a trip right across the city. The toast says so, and the fare pays 30% more.
 - Driver rating: every rider leaves 1 to 5 stars for a smooth, quick ride. Your running rating (shown on the hud) unlocks better fares: preferred (4.3+) pays 10% more, top rated (4.6+) 20%, elite (4.85+) 30%. Rough rides pull it back down.
