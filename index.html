@@ -2363,12 +2363,19 @@ function drawHome() {
   h += `</div>`; gEl.innerHTML = h;
 }
 let pTab = 'you';
-const PTABS = [['you', 'you'], ['trips', 'trips and messages'], ['city', 'city guide']];
+const PTABS = [['you', 'you'], ['trips', 'trips and messages'], ['city', 'city guide'], ['career', 'career']];
 function cityGuide() {
   const v = SAVE.vis || {}, seen = PLACES.filter(q => v[q.name]).length, tot = PLACES.length;
   let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
   const list = PLACES.slice().sort((a, b) => (v[b.name] ? 1 : 0) - (v[a.name] ? 1 : 0) || a.name.localeCompare(b.name));
   for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}</small></div></div>`; }
+  return h;
+}
+function careerTab() {
+  const kd = SAVE.kinds || {}, tot = Object.values(kd).reduce((a, b) => a + b, 0), fm = n => n >= 3600 ? Math.floor(n / 3600) + 'h ' + Math.floor(n % 3600 / 60) + 'm' : Math.floor(n / 60) + 'm';
+  let h = `<h3>career</h3><div class="grid"><div class="card on">fares<small>${ST.fares} done \u00b7 $${Math.round(ST.earned)} earned</small></div><div class="card">best fare<small>$${Math.round(ST.best)}${ST.tips ? ' \u00b7 $' + Math.round(ST.tips) + ' in tips' : ''}</small></div><div class="card">driven<small>${(ST.meters / 1609).toFixed(1)} miles \u00b7 ${fm(ST.secs)} at the wheel</small></div></div><h3>fares by type</h3>`;
+  const rows = Object.entries(kd).sort((a, b) => b[1] - a[1]); if (!rows.length) h += `<div class="row"><div>nothing logged yet<small>every fare you finish is counted by type</small></div></div>`;
+  for (const [k, n] of rows) h += `<div class="row"><div>${k}<small>${tot ? Math.round(n / tot * 100) : 0}% of logged fares</small></div><em>${n}</em></div>`;
   return h;
 }
 function phoneTabs() { return `<div class="grid" style="margin-bottom:6px">` + PTABS.map(([k, n]) => `<button class="card${pTab === k ? ' on' : ''}" data-a="ptab" data-i="${k}">${n}</button>`).join('') + `</div>`; }
@@ -2392,6 +2399,7 @@ function drawPhone() {
   h += `<h3>daily challenges</h3><div class="grid">`; for (const q of SAVE.dc.q) h += `<div class="card${q.done ? ' on' : ''}">${q.done ? '\u2713 ' : ''}${dcDef(q).t(dcGoal(q))}<small>${q.done ? 'done, paid $' + dcPay(q) : q.p + ' of ' + dcGoal(q) + '  \u00b7  pays $' + dcPay(q)}</small></div>`; h += `</div>`;
   }
   if (pTab === 'city') h += cityGuide();
+  if (pTab === 'career') h += careerTab();
   h += `</div>`; gEl.innerHTML = h;
 }
 function sleepNow() { shiftSecs = 0; shiftEarn = 0; streak = 0; SAVE.rest = hasFlat('cof') ? 720 : 300; setTime(0); if (hasFlat('bed')) { fuel = tankCap(); hull = 100; } chime(520); toast('good morning: rested, +' + Math.round(restBonus() * 100) + '% on fares for a while', '#bff5c8'); }
