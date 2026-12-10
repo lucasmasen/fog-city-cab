@@ -1640,6 +1640,15 @@ const PERS = {
   grumpy:  { hi: ['took you long enough', 'just drive'], oops: ['unbelievable.', 'were you even looking?'], fast: ['hm. not bad.'], tip: 0.7 },
   cheery:  { hi: ['good evening! lovely cab', 'hello hello! thanks for the lift'], oops: ['oh my! i am fine, i am fine', 'that was a surprise!'], fast: ['wheee, this is fun!'], tip: 1.2 },
 };
+const MSGS = {
+  chatty:  { good: ['that was the best ride all week! tell your friends about me', 'still smiling about that ride. thanks again!'], bad: ['not my best ride, but good chat anyway'] },
+  quiet:   { good: ['thank you. nicely done.', 'smooth. thanks.'], bad: ['rough ride.'] },
+  hurried: { good: ['made my meeting with minutes to spare, thank you!', 'you saved my morning. thank you'], bad: ['i was late because of that ride'] },
+  tourist: { good: ['the whole trip story starts with your cab! thank you', 'my photos of the ride came out great, thanks!'], bad: ['the guidebook did not warn me about that ride'] },
+  grumpy:  { good: ['hm. fine. you can drive.'], bad: ['i will be reporting that ride.', 'worst ride of my week.'] },
+  cheery:  { good: ['what a lovely ride, thank you so much!', 'you made my day! see you again soon'], bad: ['oh dear, that was a bumpy one, but thanks'] },
+};
+function addMsg(who, pers, stars, paid) { if (stars > 2 && stars < 4) return; const L = MSGS[pers]; if (!L) return; const good = stars >= 4, ms = SAVE.msgs || (SAVE.msgs = []); ms.unshift({ w: who, p: pers, s: stars, t: pick(good ? L.good : L.bad), m: paid, new: 1 }); if (ms.length > 12) ms.length = 12; }
 const BYE = { good: ['thanks, keep the change', 'smooth ride, thank you!', 'you are a good driver'], meh: ['thanks.', 'okay, bye'], bad: ['i will walk next time', 'that was rough. bye'] };
 const PERS_KEYS = Object.keys(PERS), persOf = seed => PERS_KEYS[Math.floor(seed / 2) % PERS_KEYS.length];
 const pick = a => a[Math.floor(rnd() * a.length)];
@@ -1703,7 +1712,7 @@ function stepJob(dt) {
         const calm = clamp((mood - 1) / 4 - harsh * 0.25, 0, 1), tip = Math.round(fare * 0.3 * calm * calm * (1 + 0.15 * carUp(garI).int) * (PERS[job.pers] ? PERS[job.pers].tip : 1));            // grumpy riders tip less, hurried and cheery ones more
         if (tip > 0) ST.tips += tip;
         money += fare + tip; trips++; ST.fares++; ST.earned += fare + tip; shiftEarn += fare + tip; ST.best = Math.max(ST.best, fare + tip); ST.bestMult = Math.max(ST.bestMult, mult); const stars = rideStars(calm, mult); applyRating(stars); const tier1 = rateTier(); if (tier1.min > tier0.min) setTimeout(() => toast('rating ' + SAVE.rate.v.toFixed(1) + ': you are now ' + tier1.n + '  +' + Math.round(tier1.bonus * 100) + '% on every fare', '#ffd24a'), 2500);
-        dcFare({ paid: fare + tip, tip, stars, mult, long: !!job.long, tod: timeIdx }); summ = { t: 7, stars, bonus: tier0.bonus, who: job.who, fare, tip, calm, mult, time: rideT, par: job.par, dist: job.dist, streak: Math.max(1, streak) }; chime(700); say(pick(calm > 0.6 ? BYE.good : calm > 0.25 ? BYE.meh : BYE.bad), calm > 0.25 ? '#bff5c8' : '#ffb59e'); toast('dropped off ' + job.who + ' in ' + fmtT(rideT) + '  +$' + (fare + tip) + '  (' + mult.toFixed(1) + 'x for speed' + (streak > 1 ? ', streak x' + streak : '') + ')', mult >= 1 ? '#7df0a0' : '#ffd872');
+        addMsg(job.who, job.pers, stars, fare + tip); dcFare({ paid: fare + tip, tip, stars, mult, long: !!job.long, tod: timeIdx }); summ = { t: 7, stars, bonus: tier0.bonus, who: job.who, fare, tip, calm, mult, time: rideT, par: job.par, dist: job.dist, streak: Math.max(1, streak) }; chime(700); say(pick(calm > 0.6 ? BYE.good : calm > 0.25 ? BYE.meh : BYE.bad), calm > 0.25 ? '#bff5c8' : '#ffb59e'); toast('dropped off ' + job.who + ' in ' + fmtT(rideT) + '  +$' + (fare + tip) + '  (' + mult.toFixed(1) + 'x for speed' + (streak > 1 ? ', streak x' + streak : '') + ')', mult >= 1 ? '#7df0a0' : '#ffd872');
         leaver.path = [[k.kx, k.kz], [k.kx + (k.ax || 1) * 16, k.kz + (k.az || 0) * 16]]; leaver.t = 0; } }
     else if (doorA < 0.04) { door(); job = null; P.hold = false; mark.grp.visible = false; }
   }
@@ -2338,6 +2347,9 @@ function drawPhone() {
   const st = rateTier(), tm = Math.max(0, SAVE.rentT); dcRoll();
   let h = `<div class="box"><div class="top"><h2>phone</h2><span class="lvl">${st.n} \u00b7 ${SAVE.rate.v.toFixed(2)} stars</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (L)</button></div>`;
   h += `<h3>bank</h3><div class="grid"><div class="card">balance<small>${money < 0 ? 'in debt: -' : ''}$${Math.abs(money)}</small></div><div class="card">this shift<small>$${Math.round(shiftEarn)} from ${trips} fare${trips === 1 ? '' : 's'}</small></div><div class="card">rent<small>$${rentDue()} due in ${Math.ceil(tm / 60)} min of driving</small></div><div class="card">lifetime<small>$${Math.round(ST.earned)} earned, ${ST.fares} fares</small></div></div>`;
+  h += `<h3>messages</h3>`; const ms = SAVE.msgs || []; if (!ms.length) h += `<div class="row"><div>no messages yet<small>riders who loved or hated the ride text you after the drop-off</small></div></div>`;
+  for (const q of ms) h += `<div class="row"><div>${q.new ? '\u25CF ' : ''}${q.w} <span class="lvl">${'\u2605'.repeat(q.s)}</span><small>"${q.t}"</small></div><em>$${q.m}</em></div>`;
+  for (const q of ms) q.new = 0;
   h += `<h3>daily challenges</h3><div class="grid">`; for (const q of SAVE.dc.q) h += `<div class="card${q.done ? ' on' : ''}">${q.done ? '\u2713 ' : ''}${dcDef(q).t(dcGoal(q))}<small>${q.done ? 'done, paid $' + dcPay(q) : q.p + ' of ' + dcGoal(q) + '  \u00b7  pays $' + dcPay(q)}</small></div>`; h += `</div>`;
   h += `</div>`; gEl.innerHTML = h;
 }
