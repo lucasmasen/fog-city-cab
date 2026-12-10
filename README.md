@@ -59,6 +59,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Group fares: now and then a group of friends climbs in. The fare pays 20% more, and the trip log marks it as a group ride.
 - Regular riders: give a rider 4 stars or more three times and they become a regular. Regulars call you again with the same face, say hello warmly, and pay 15% more. The phone lists your regulars and how close others are.
 - City guide: the phone has tabs (you, trips and messages, city guide). The guide lists every landmark in the city. The first time you drop a rider at one it ticks off and pays a $15 explorer bonus, and seeing all of them pays $250. The guide also shows your most visited place.
+- Career tab: the phone also shows your totals (fares, earnings, best fare, tips, miles, time at the wheel), your best on-time streak and how many fares you finished of each type.
 - Gentle rides: some riders ask for a smooth trip. Keep it calm for double tips; a rough ride earns no tip at all.
 - Long hauls: about one rider in five wants a trip right across the city. The toast says so, and the fare pays 30% more.
 - Driver rating: every rider leaves 1 to 5 stars for a smooth, quick ride. Your running rating (shown on the hud) unlocks better fares: preferred (4.3+) pays 10% more, top rated (4.6+) 20%, elite (4.85+) 30%. Rough rides pull it back down.
