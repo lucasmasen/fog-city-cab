@@ -40,7 +40,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Garage with several cars that cost fare money, paint, upgrades with before/after stats, a nicer interior for bigger tips, rims, window tint, side-stripe liveries, roof sign styles, handling tunes, a cab level, and a 60-second test drive for cars you have not bought.
 - Home base: stop the cab and press O (or the home button) to see your shift and rent, sleep till morning to end the shift and start rested (+8% fares for 5 minutes of driving), and buy furniture: a comfy bed (sleep refuels and repairs), an espresso machine (longer, bigger rested bonus) and a better lease (-15% rent).
 - Fuel: the tank drains with throttle and speed, a gauge sits beside the speedo, 12 pump spots (orange F on the minimap) refill the tank when you park beside them for $2 a litre, an empty tank cuts the engine, and the garage sells a bigger fuel tank.
-- Daily challenges: three goals that change every day (finish fares, earn money, smooth rides, beat the par time, five-star rides). The first one you haven't finished shows on the hud, all three are listed at home, and each pays a cash bonus when done.
+- Daily challenges: three goals that change every day (finish fares, earn money, smooth rides, beat the par time, five-star rides, long hauls). The first one you haven't finished shows on the hud, all three are listed at home, and each pays a cash bonus when done.
 - Rent: every 12 minutes of driving the parking spot costs rent ($120, plus $20 per cab level up to $320). A countdown sits on the hud and the total shows on the pause screen; if you can't cover it your balance goes red until the next fares.
 - Damage and tow: crashes wear down your body condition (bar on the hud), a battered cab loses power, the pump crews repair it while you wait ($3 a percent), and Y calls a $60 tow when the tank is empty.
 - Tuning shop in the garage: buy parts per car (gearing, brake balance, camber kit, coilovers, tire pressure, turbocharger with boost gauge, rear wing, steering rack, exhaust sounds) and tune them with sliders that change how the car drives and looks, with live stat bars and one-click presets.
@@ -48,6 +48,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - In-car radio (R): three original stations made live with Web Audio (lo-fi beats, synth pop, swing jazz), each with a DJ intro. Its own volume slider is on the pause screen and your last station is remembered.
 - Calm rides earn a tip: no crashes and no hard braking while you have a passenger pays up to 30% extra.
 - Passengers have personalities (chatty, quiet, hurried, tourist, grumpy, cheery): they greet you, react to crashes and hard braking, say goodbye, and tip differently.
+- Long hauls: about one rider in five wants a trip right across the city. The toast says so, and the fare pays 30% more.
 - Driver rating: every rider leaves 1 to 5 stars for a smooth, quick ride. Your running rating (shown on the hud) unlocks better fares: preferred (4.3+) pays 10% more, top rated (4.6+) 20%, elite (4.85+) 30%. Rough rides pull it back down.
 - Pause screen with volume and graphics quality; the game also pauses when you switch tabs.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
