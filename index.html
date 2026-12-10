@@ -1030,6 +1030,7 @@ const DCH = [
   { k: 'smooth', t: n => 'finish ' + n + ' rides rated 4 stars or more', v: [2, 3, 4], r: [100, 150, 240], on: (q, f) => f.stars >= 4 ? 1 : 0 },
   { k: 'quick', t: n => 'beat the par time on ' + n + ' fares', v: [2, 3, 5], r: [90, 140, 230], on: (q, f) => f.mult > 1 ? 1 : 0 },
   { k: 'haul', t: n => 'finish ' + n + ' long haul fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [120, 180, 270], on: (q, f) => f.long ? 1 : 0 },
+  { k: 'hurry', t: n => 'finish ' + n + ' in-a-hurry fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [110, 170, 260], on: (q, f) => f.hurry ? 1 : 0 },
   { k: 'tour', t: n => 'finish ' + n + ' tourist tour' + (n > 1 ? 's' : ''), v: [1, 2, 2], r: [110, 170, 260], on: (q, f) => f.tour ? 1 : 0 },
   { k: 'rush', t: n => 'finish ' + n + ' rush hour fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [100, 160, 250], on: (q, f) => f.tod === 1 ? 1 : 0 },
   { k: 'owl', t: n => 'finish ' + n + ' night fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [100, 160, 250], on: (q, f) => f.tod === 2 ? 1 : 0 },
