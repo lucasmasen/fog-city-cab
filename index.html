@@ -1676,9 +1676,9 @@ function kerbSpot(p) {            // where the fare stands (on the sidewalk) and
 }
 const carPt = (r, f) => { const fx = Math.sin(P.th), fz = Math.cos(P.th); return [P.x - fz * r + fx * f, P.z + fx * r + fz * f]; };            // a spot `r` metres to the cab's right and `f` metres ahead of its middle
 let doorT = 0, doorA = 0;
-function newPickup() {
-  const near = PLACES.filter(p => { const d = Math.hypot(p.x - P.x, p.z - P.z); return d > 350 && d < 3200; }), p = (near.length ? near : PLACES)[Math.floor(rnd() * (near.length || PLACES.length))];
-  job = { stage: 'pickup', pt: kerbSpot(p), place: p, ...(() => { const rg = regulars(); if (rg.length && rnd() < 0.2) { const [nm, r] = rg[Math.floor(rnd() * rg.length)]; return { who: nm, seed: r.seed, regular: true }; } const i = Math.floor(rnd() * NAMES.length); return { who: NAMES[i], seed: Math.floor(rnd() * 5e5) * 2 + (i % 2) }; })() }; setBeam(job.pt, 0x35e06a); toast(job.regular ? 'your regular ' + job.who + ' is calling: pick up at ' + p.name + '  (regular: +15% fare)' : 'pick up ' + job.who + ' at ' + p.name, job.regular ? '#ffd872' : '#7df0a0');
+function newPickup(pick0) {            // pick0: an accepted phone offer {place, who, seed, regular}; without it a rider is chosen at random
+  const near = PLACES.filter(p => { const d = Math.hypot(p.x - P.x, p.z - P.z); return d > 350 && d < 3200; }), p = pick0 ? pick0.place : (near.length ? near : PLACES)[Math.floor(rnd() * (near.length || PLACES.length))];
+  job = { stage: 'pickup', pt: kerbSpot(p), place: p, ...(() => { if (pick0) return { who: pick0.who, seed: pick0.seed, regular: !!pick0.regular }; const rg = regulars(); if (rg.length && rnd() < 0.2) { const [nm, r] = rg[Math.floor(rnd() * rg.length)]; return { who: nm, seed: r.seed, regular: true }; } const i = Math.floor(rnd() * NAMES.length); return { who: NAMES[i], seed: Math.floor(rnd() * 5e5) * 2 + (i % 2) }; })() }; setBeam(job.pt, 0x35e06a); toast(job.regular ? 'your regular ' + job.who + ' is calling: pick up at ' + p.name + '  (regular: +15% fare)' : 'pick up ' + job.who + ' at ' + p.name, job.regular ? '#ffd872' : '#7df0a0');
   furnX = 1e9; dressPed(PAX, job.seed); pax.x = job.pt.kx; pax.z = job.pt.kz; pax.amp = 0; pax.on = true;
 }
 const ACTS = ['taxi', 'sprint', 'free roam']; let activity = 0;
