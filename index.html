@@ -10,6 +10,8 @@
   #hud { pointer-events: none; }
   #gbtn { position: fixed; top: 22px; right: 22px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
   #gbtn:hover, #hbtn:hover { background: rgba(15,20,28,.85); }
+  #pbtn { position: fixed; top: 22px; right: 292px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
+  #pbtn:hover { background: rgba(15,20,28,.85); }
   #hbtn { position: fixed; top: 22px; right: 160px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
   #garage { position: fixed; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: rgba(8,12,18,.45); font: 600 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; }
   #garage .box { width: min(760px, 94vw); max-height: 90vh; overflow: auto; background: rgba(15,20,28,.94); border-radius: 18px; padding: 22px 26px 24px; box-sizing: border-box; }
@@ -39,7 +41,7 @@
 <body>
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
-<button id="gbtn" tabindex="-1">garage (P)</button><button id="hbtn" tabindex="-1">home (O)</button>
+<button id="gbtn" tabindex="-1">garage (P)</button><button id="hbtn" tabindex="-1">home (O)</button><button id="pbtn" tabindex="-1">phone (L)</button>
 <div id="garage"></div>
 <script type="module">
 import * as THREE from 'three';
@@ -1902,7 +1904,7 @@ function resumeDrive() { mode = 'play'; pauseHelp = false; chime(440); }
 addEventListener('click', e => { if (mode === 'menu') { audio(); mode = 'play'; chime(440); return; } if (mode !== 'pause') return; audio(); const mx = e.clientX / hudK, my = e.clientY / hudK; for (const h of hits) if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) { h.fn(mx, my); return; } });            // the pause screen and title can be clicked too
 function press(code) {
   audio();
-  if (mode === 'garage') { if (code === 'KeyP' || code === 'KeyO' || code === 'Escape') closeGarage(); return; }
+  if (mode === 'garage') { if (code === 'KeyP' || code === 'KeyO' || code === 'KeyL' || code === 'Escape') closeGarage(); return; }
   if (mode === 'pause' && (code === 'KeyA' || code === 'KeyD')) { vol = clamp(Math.round((vol + (code === 'KeyD' ? 0.1 : -0.1)) * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); return; }
   if (mode === 'pause' && (code === 'KeyW' || code === 'KeyS')) { setRvol(SAVE.rvol + (code === 'KeyW' ? 0.1 : -0.1)); return; }
   if (mode === 'pause' && code === 'KeyR') { radSet(radIdx + 1, true); return; }
@@ -1925,6 +1927,7 @@ function press(code) {
   if (code === 'KeyB') { endTest(); let n = garI; do n = (n + 1) % GARAGE.length; while (!SAVE.owned.includes(n)); setCar(n); SAVE.car = n; saveGame(); toast('car: ' + GARAGE[garI].n, '#9fd0ff'); }
   if (code === 'KeyP') openGarage();
   if (code === 'KeyO') openHome();
+  if (code === 'KeyL') openPhone();
   if (code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); toast('graphics: ' + GFX[SAVE.gfx].n, '#9fd0ff'); }
   if (code === 'KeyT') { activity = (activity + 1) % ACTS.length; clearJob(); toast('mode: ' + ACTS[activity], '#9fd0ff'); }
   if (code === 'KeyJ' && P.air === 0 && !P.hold && !P.tun) { P.air = 0.01; P.yv = 13.2; P.jmp = true; P.over = 0; P.lastOver = null; }
@@ -2299,6 +2302,7 @@ function tstats() { const cs = carStats(garI), mx = { pow: 2.4, acc: 2.6, top: 1
 let gView = 'garage';
 function drawGarage() {
   if (gView === 'home') return drawHome();
+  if (gView === 'phone') return drawPhone();
   const hex = c => '#' + c.toString(16).padStart(6, '0'), u = carUp(garI), cur = SAVE.col[garI] !== undefined ? SAVE.col[garI] : GARAGE[garI].col, tn = SAVE.tune[garI] || 0;
   let h = `<div class="box"><div class="top"><h2>garage</h2><span class="lvl">cab level ${cabLevel()}</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (P)</button></div><h3>cars</h3><div class="grid">`;
   GARAGE.forEach((c, i) => { const own = SAVE.owned.includes(i); h += `<button class="card${i === garI ? ' on' : ''}" data-a="car" data-i="${i}">${c.n}<small>${i === garI ? 'driving now' : own ? 'owned · click to drive' : money >= c.cost ? 'buy for $' + c.cost : '$' + c.cost + ' · need $' + (c.cost - money) + ' more'}</small></button>`; });
@@ -2330,9 +2334,18 @@ function drawHome() {
   h += `<h3>furniture</h3>`; for (const q of FLAT) h += `<div class="row"><div>${q.n}<small>${q.d}</small></div>${hasFlat(q.k) ? '<em>owned</em>' : `<button class="buy" data-a="flat" data-i="${q.k}" ${money < q.cost ? 'disabled' : ''}>$${q.cost}</button>`}</div>`;
   h += `</div>`; gEl.innerHTML = h;
 }
+function drawPhone() {
+  const st = rateTier(), tm = Math.max(0, SAVE.rentT); dcRoll();
+  let h = `<div class="box"><div class="top"><h2>phone</h2><span class="lvl">${st.n} \u00b7 ${SAVE.rate.v.toFixed(2)} stars</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (L)</button></div>`;
+  h += `<h3>bank</h3><div class="grid"><div class="card">balance<small>${money < 0 ? 'in debt: -' : ''}$${Math.abs(money)}</small></div><div class="card">this shift<small>$${Math.round(shiftEarn)} from ${trips} fare${trips === 1 ? '' : 's'}</small></div><div class="card">rent<small>$${rentDue()} due in ${Math.ceil(tm / 60)} min of driving</small></div><div class="card">lifetime<small>$${Math.round(ST.earned)} earned, ${ST.fares} fares</small></div></div>`;
+  h += `<h3>daily challenges</h3><div class="grid">`; for (const q of SAVE.dc.q) h += `<div class="card${q.done ? ' on' : ''}">${q.done ? '\u2713 ' : ''}${dcDef(q).t(dcGoal(q))}<small>${q.done ? 'done, paid $' + dcPay(q) : q.p + ' of ' + dcGoal(q) + '  \u00b7  pays $' + dcPay(q)}</small></div>`; h += `</div>`;
+  h += `</div>`; gEl.innerHTML = h;
+}
 function sleepNow() { shiftSecs = 0; shiftEarn = 0; streak = 0; SAVE.rest = hasFlat('cof') ? 720 : 300; setTime(0); if (hasFlat('bed')) { fuel = tankCap(); hull = 100; } chime(520); toast('good morning: rested, +' + Math.round(restBonus() * 100) + '% on fares for a while', '#bff5c8'); }
 function openHome() { if (mode !== 'play') return; if (Math.hypot(P.vx, P.vz) > 1.5) { toast('stop the cab first to go home', '#ffd872'); return; } openGarage(); gView = 'home'; drawGarage(); }
+function openPhone() { if (mode !== 'play') return; openGarage(); gView = 'phone'; drawGarage(); }
 function closeGarage() { if (mode !== 'garage') return; mode = 'play'; gEl.style.display = 'none'; saveGame(); }
+const pBtn = document.getElementById('pbtn'); pBtn.addEventListener('mousedown', e => e.preventDefault()); pBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'phone' ? closeGarage() : openPhone(); pBtn.blur(); });
 const hBtn = document.getElementById('hbtn'); hBtn.addEventListener('mousedown', e => e.preventDefault()); hBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'home' ? closeGarage() : openHome(); hBtn.blur(); });
 gBtn.addEventListener('mousedown', e => e.preventDefault()); gBtn.addEventListener('click', () => { audio(); mode === 'garage' ? closeGarage() : openGarage(); gBtn.blur(); });
 gEl.addEventListener('mousedown', e => { if (e.target.type !== 'range') e.preventDefault(); });
@@ -2342,7 +2355,7 @@ gEl.addEventListener('click', e => {
   if (a === 'close') return closeGarage();
   if (a === 'sleep') { sleepNow(); closeGarage(); return; }
   if (a === 'flat') { const q = FLAT.find(f => f.k === i); if (!q || hasFlat(i) || money < q.cost) return; money -= q.cost; (SAVE.flat || (SAVE.flat = {}))[i] = 1; chime(620); }
-  if (gView === 'home') { saveGame(); drawGarage(); return; }
+  if (gView === 'home' || gView === 'phone') { saveGame(); drawGarage(); return; }
   if (a === 'car') { const n = +i, c = GARAGE[n]; if (!SAVE.owned.includes(n)) { if (money < c.cost) return; money -= c.cost; SAVE.owned.push(n); chime(520); } SAVE.car = n; setCar(n); }
   if (a === 'test') { const n = +i; if (SAVE.owned.includes(n)) return; testBack = garI; testT = 60; setCar(n); closeGarage(); toast('test drive: 60 seconds in the ' + GARAGE[n].n.replace(/ \(.*/, ''), '#9fd0ff'); return; }
   if (a === 'col') { SAVE.col[garI] = +i; setCar(garI); }
@@ -2361,7 +2374,7 @@ gEl.addEventListener('click', e => {
   saveGame(); drawGarage();
 });
 if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
-money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = SAVE.owned[0]; setCar(SAVE.car); setInterval(() => { gBtn.style.display = hBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') saveGame(); }, 1000);
+money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = SAVE.owned[0]; setCar(SAVE.car); setInterval(() => { gBtn.style.display = hBtn.style.display = pBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') saveGame(); }, 1000);
 window.__drive = {
   state: () => ({ mode, x: Math.round(P.x), z: Math.round(P.z), y: +P.y.toFixed(1), speed: +Math.hypot(P.vx, P.vz).toFixed(1), air: +P.air.toFixed(2), money, trips, street: P.edge >= 0 ? names[edges[P.edge].n] : '', job: job && { stage: job.stage, name: job.pt.name, x: job.pt.x, z: job.pt.z, th: Math.atan2(job.pt.ax || 0, job.pt.az || 1) }, traffic: traffic.length, time: TIMES[timeIdx].name }),
   deckHits: () => { const out = []; edges.forEach(e => { if (!e.deck || e.deck === 2) return; const Q = e.P; for (let k = 0; k < e.m; k++) { const x = Q[k * 3], z = Q[k * 3 + 1], y = Q[k * 3 + 2], g = groundH(x, z); if (y < g + 2.5) continue; const arr = bcell.get((Math.floor(x / BC) + 2048) * 4096 + Math.floor(z / BC) + 2048); if (!arr) continue;
