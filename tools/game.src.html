@@ -2201,6 +2201,7 @@ function hud(dt) {
     g.fillStyle = f < 0.1 ? '#ff6b61' : f < 0.25 ? '#ffd24a' : '#7df0a0'; if (!blink) g.fillRect(212, H - 44 - 50 * f, 16, 50 * f); text(Math.round(fuel) + ' L', 220, H - 32, 11, low ? '#ff6b61' : DIM, 'center', 700); }
   { const hf = hull / 100; g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(36, H - 18, 138, 5); g.fillStyle = hf < 0.25 ? '#ff6b61' : hf < 0.6 ? '#ffd24a' : '#9fd0ff'; g.fillRect(36, H - 18, 138 * hf, 5); text('body ' + Math.round(hull) + '%', 36, H - 21, 10, hf < 0.6 ? '#ffd872' : DIM, 'left', 700); }
   { const n = nearestStation(); if (n && fuel / tankCap() < 0.35 && n.d > 32) text('fuel: ' + n.st.name + '  ' + (n.d > 1000 ? (n.d / 1609).toFixed(1) + ' mi' : Math.round(n.d) + ' m'), 22, H - 170, 14, fuel / tankCap() < 0.15 ? '#ff6b61' : '#ffd872', 'left', 700); }
+  { const tn = SAVE.tune[garI] || 0; if (tn > 0) text('tune: ' + TUNES[tn].n, 36, H - 52, 10, '#ffcc4d', 'left', 700); }            // a reminder of which preset is active
   if (P.tf && P.tf.trb) { const bx0 = 36, bw = 138; g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(bx0, H - 36, bw, 7); g.fillStyle = boost > 0.85 ? '#ff6b61' : '#7df0a0'; g.fillRect(bx0, H - 36, bw * clamp(boost, 0, 1), 7); text('boost', bx0, H - 40, 10, DIM, 'left', 700); }
   g.restore();
   if (job) {
