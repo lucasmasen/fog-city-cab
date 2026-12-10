@@ -2146,6 +2146,7 @@ function hud(dt) {
   text('cab lvl ' + cabLevel(), 296, 82, 13, '#ffcc4d', 'right', 700);
   text('\u2605 ' + SAVE.rate.v.toFixed(1) + '  ' + rateTier().n, 40, 100, 12, '#ffd24a', 'left', 700);
   text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn), 296, 50, 13, DIM, 'right', 700);
+  { const nq = SAVE.dc.q.find(q => !q.done); text(nq ? 'daily: ' + dcDef(nq).t(dcGoal(nq)) + '  ' + nq.p + '/' + dcGoal(nq) : 'daily challenges done', 296, 66, 12, nq ? DIM : '#7df0a0', 'right', 700); }
   { const m = Math.ceil(Math.max(0, SAVE.rentT) / 60); text('rent $' + rentDue() + ' in ' + m + 'm', 296, 100, 12, SAVE.rentT < 90 ? '#ffd872' : DIM, 'right', 700); }
   { const riding = job && job.stage === 'drop';            // no ratings: a fare pays more the faster it is delivered
     if (riding) { const m = fareMult(job.par / Math.max(rideT, 1)); text(fmtT(rideT) + ' of ' + fmtT(job.par) + '  ·  pays ' + m.toFixed(1) + 'x' + (streak > 0 ? '  ·  streak x' + (streak + 1) : ''), 40, 118, 15, m >= 1.5 ? '#7df0a0' : m >= 1 ? '#ffd24a' : '#ff6b61', 'left', 700); }
