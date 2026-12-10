@@ -55,3 +55,4 @@ none
 2026-12-09 17h Pacific: daily challenges (three goals a day, saved, cash rewards, hud line, listed at home), readme. 3 commits (syntax-checked only).
 2026-12-09 18h Pacific: long haul fares (cross-city riders pay 30% more), long haul daily challenge, readme. 3 commits (syntax-checked only).
 2026-12-09 19h Pacific: rush hour (sunset fares +20%, night +10%, hud line), rush hour daily challenge, readme. 2 commits (syntax-checked only).
+2026-12-09 20h Pacific: two new daily challenges (night owl fares, tip collector), readme. 3 commits (syntax-checked only; daily target already met).
