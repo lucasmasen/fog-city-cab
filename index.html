@@ -2388,7 +2388,7 @@ function rollOffers() {            // three riders near enough to reach, each wi
 function offersTab() {
   let h = `<h3>fare offers</h3>`; if (activity !== 0) return h + `<div class="row"><div>offers are for taxi mode<small>switch the activity to taxi to get fare offers</small></div></div>`;
   if (!offers.length) rollOffers();
-  for (let k = 0; k < offers.length; k++) { const o = offers[k]; h += `<div class="row"><div>${o.who}${o.regular ? ' <span class="lvl">regular</span>' : ''} at ${o.place.name}<small>${(o.away / 1609).toFixed(1)} miles away \u00b7 about $${o.est}</small></div><em>$${o.est}</em></div>`; }
+  for (let k = 0; k < offers.length; k++) { const o = offers[k]; h += `<div class="row"><div>${o.who}${o.regular ? ' <span class="lvl">regular</span>' : ''} at ${o.place.name}<small>${(o.away / 1609).toFixed(1)} miles away \u00b7 about $${o.est}</small></div><button class="card" data-a="takeoffer" data-i="${k}">take it<small>$${o.est}</small></button></div>`; }
   return h + `<div class="grid"><button class="card" data-a="refoffers">look for new offers<small>shows three other riders</small></button></div>`;
 }
 function phoneTabs() { return `<div class="grid" style="margin-bottom:6px">` + PTABS.map(([k, n]) => `<button class="card${pTab === k ? ' on' : ''}" data-a="ptab" data-i="${k}">${n}</button>`).join('') + `</div>`; }
@@ -2429,6 +2429,7 @@ gEl.addEventListener('click', e => {
   if (e.target === gEl) return closeGarage(); const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, i = b.dataset.i;
   if (a === 'close') return closeGarage();
   if (a === 'ptab') { pTab = i; drawGarage(); return; }
+  if (a === 'takeoffer') { const o = offers[+i]; if (!o) return; if (job && job.stage !== 'pickup') { toast('finish the fare you are on first', '#ffd872'); return; } if (job) clearJob(); newPickup(o); offers = []; closeGarage(); return; }
   if (a === 'refoffers') { rollOffers(); drawGarage(); return; }
   if (a === 'sleep') { sleepNow(); closeGarage(); return; }
   if (a === 'flat') { const q = FLAT.find(f => f.k === i); if (!q || hasFlat(i) || money < q.cost) return; money -= q.cost; (SAVE.flat || (SAVE.flat = {}))[i] = 1; chime(620); }
