@@ -1645,7 +1645,7 @@ function wreck(n) {            // every crash scrapes some condition off the cab
   if (testBack >= 0 || n < 0.3) return; hull = Math.max(0, hull - Math.min(22, n * 6));
   if (hull < 25 && hullWarn < 2) { hullWarn = 2; toast('cab is wrecked: it limps. repair at the pumps', '#ff6b61'); } else if (hull < 60 && hullWarn < 1) { hullWarn = 1; toast('body damage: power is dropping', '#ffd872'); }
 }
-function bump(n) { wreck(n); if (job && job.stage === 'drop') { mood = Math.max(1, mood - n * 0.6); if (n > 1 && job.pers && !(job.chat > 0)) { say(pick(PERS[job.pers].oops), '#ffb59e'); job.chat = 12; } } }            // anything that would scare the person in the back seat
+function bump(n) { wreck(n); if (job && job.stage === 'drop') { mood = Math.max(1, mood - n * (job.bags ? 0.9 : 0.6)); if (n > 1 && job.bags && !(job.chat > 0)) { say(pick(['my bags!', 'careful, that is fragile!', 'easy with the luggage!']), '#ffb59e'); job.chat = 12; } else if (n > 1 && job.pers && !(job.chat > 0)) { say(pick(PERS[job.pers].oops), '#ffb59e'); job.chat = 12; } } }            // anything that would scare the person in the back seat
 // passenger personalities: picked from the passenger's seed, each has its own voice
 const PERS = {
   chatty:  { hi: ['hey! great night for a ride', 'oh good, a cab. busy night out there'], oops: ['whoa, did you see that?', 'ha, hold on to something!'], fast: ['you drive like you know a secret'], tip: 1.15 },
