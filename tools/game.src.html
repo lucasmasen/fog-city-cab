@@ -2403,13 +2403,15 @@ function favStop() { const v = SAVE.vis || {}, e = Object.entries(v).sort((a, b)
 function saveGame() { SAVE.money = money; SAVE.fuel = fuel; SAVE.hull = hull; try { localStorage.setItem('fogcab-save', JSON.stringify(SAVE)); } catch (err) {} }
 function tstats() { const cs = carStats(garI), mx = { pow: 2.4, acc: 2.6, top: 1.7, grip: 1.8, brk: 1.8 }; let h = ''; for (const [k, n] of [['pow', 'power'], ['acc', 'launch'], ['top', 'top speed'], ['grip', 'grip'], ['brk', 'braking']]) h += `<div class="st"><span>${n}</span><div class="bar"><i style="width:${Math.min(100, cs[k] / mx[k] * 100)}%"></i></div><em>${Math.round(cs[k] * 100)}%</em></div>`; return h; }
 let gView = 'garage';
+const sellPrice = i => Math.floor(GARAGE[i].cost / 2);            // a car sells back for half its price
 function drawGarage() {
   if (gView === 'home') return drawHome();
   if (gView === 'phone') return drawPhone();
   const hex = c => '#' + c.toString(16).padStart(6, '0'), u = carUp(garI), cur = SAVE.col[garI] !== undefined ? SAVE.col[garI] : GARAGE[garI].col, tn = SAVE.tune[garI] || 0;
   let h = `<div class="box"><div class="top"><h2>garage</h2><span class="lvl">cab level ${cabLevel()}</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (P)</button></div><h3>cars</h3><div class="grid">`;
   GARAGE.forEach((c, i) => { const own = SAVE.owned.includes(i); h += `<button class="card${i === garI ? ' on' : ''}" data-a="car" data-i="${i}">${c.n}<small>${i === garI ? 'driving now' : own ? 'owned · click to drive' : money >= c.cost ? 'buy for $' + c.cost : '$' + c.cost + ' · need $' + (c.cost - money) + ' more'}</small></button>`; });
-  h += `</div>`; { const un = GARAGE.map((c, i) => i).filter(i => !SAVE.owned.includes(i)); if (un.length) { h += `<div class="row"><div>test drive<small>60 seconds in a car you have not bought yet</small></div>`; for (const i of un) h += `<button class="buy" data-a="test" data-i="${i}">${GARAGE[i].n.replace(/ \(.*/, '')}</button>`; h += `</div>`; } }
+  h += `</div>`; { const sl = SAVE.owned.filter(i => i !== garI && GARAGE[i].cost > 0); if (sl.length) { h += `<div class="row"><div>sell a car<small>sold cars pay back half the price, paint and parts stay with the car</small></div>`; for (const i of sl) h += `<button class="buy" data-a="sell" data-i="${i}">${GARAGE[i].n.replace(/ \(.*/, '')} +$${sellPrice(i)}</button>`; h += `</div>`; } }
+  { const un = GARAGE.map((c, i) => i).filter(i => !SAVE.owned.includes(i)); if (un.length) { h += `<div class="row"><div>test drive<small>60 seconds in a car you have not bought yet</small></div>`; for (const i of un) h += `<button class="buy" data-a="test" data-i="${i}">${GARAGE[i].n.replace(/ \(.*/, '')}</button>`; h += `</div>`; } }
   h += `<h3>paint · free</h3><div>`; for (const c of SWATCH) h += `<button class="sw${c === cur ? ' on' : ''}" style="background:${hex(c)}" data-a="col" data-i="${c}" title="${hex(c)}"></button>`;
   h += `</div><h3>upgrades for the ${GARAGE[garI].n.replace(/ \(.*/, '')}</h3><div class="stats">`;
   { const cs = carStats(garI), mx = { pow: 2.4, grip: 1.8, brk: 1.8 }; for (const [k, n] of [['pow', 'power'], ['grip', 'grip'], ['brk', 'braking']]) h += `<div class="st"><span>${n}</span><div class="bar"><i style="width:${Math.min(100, cs[k] / mx[k] * 100)}%"></i></div><em>${Math.round(cs[k] * 100)}%</em></div>`; }
@@ -2534,6 +2536,7 @@ gEl.addEventListener('click', e => {
   if (a === 'flat') { const q = FLAT.find(f => f.k === i); if (!q || hasFlat(i) || money < q.cost) return; money -= q.cost; (SAVE.flat || (SAVE.flat = {}))[i] = 1; chime(620); }
   if (gView === 'home' || gView === 'phone') { saveGame(); drawGarage(); return; }
   if (a === 'car') { const n = +i, c = GARAGE[n]; if (!SAVE.owned.includes(n)) { if (money < c.cost) return; money -= c.cost; SAVE.owned.push(n); chime(520); } SAVE.car = n; setCar(n); }
+  if (a === 'sell') { const n = +i; if (n === garI || !SAVE.owned.includes(n) || GARAGE[n].cost <= 0 || !confirm('Sell the ' + GARAGE[n].n.replace(/ \(.*/, '') + ' for $' + sellPrice(n) + '?')) return; money += sellPrice(n); SAVE.owned = SAVE.owned.filter(q => q !== n); chime(480); }
   if (a === 'test') { const n = +i; if (SAVE.owned.includes(n)) return; testBack = garI; testT = 60; setCar(n); closeGarage(); toast('test drive: 60 seconds in the ' + GARAGE[n].n.replace(/ \(.*/, ''), '#9fd0ff'); return; }
   if (a === 'col') { SAVE.col[garI] = +i; setCar(garI); }
   if (a === 'up') { const up = UPS.find(q => q.k === i), u = carUp(garI), cost = up.cost[u[i]]; if (u[i] >= 3 || money < cost) return; money -= cost; u[i]++; applyTune(); chime(620); }
