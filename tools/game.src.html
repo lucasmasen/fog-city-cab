@@ -2430,12 +2430,34 @@ function drawHome() {
   h += `</div>`; gEl.innerHTML = h;
 }
 let pTab = 'you';
-const PTABS = [['you', 'you'], ['offers', 'fare offers'], ['trips', 'trips and messages'], ['city', 'city guide'], ['career', 'career']];
+const PTABS = [['you', 'you'], ['offers', 'fare offers'], ['trips', 'trips and messages'], ['city', 'city guide'], ['career', 'career'], ['guide', 'rider guide']];
 function cityGuide() {
   const v = SAVE.vis || {}, seen = PLACES.filter(q => v[q.name]).length, tot = PLACES.length;
   let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
   const list = PLACES.slice().sort((a, b) => (v[b.name] ? 1 : 0) - (v[a.name] ? 1 : 0) || a.name.localeCompare(b.name));
   for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}</small></div></div>`; }
+  return h;
+}
+const RGUIDE = [   // what each special rider type means: name, pay bonus, how to earn the tip
+  ['standard', '', 'get there inside the clock; smooth driving earns the tip'],
+  ['regular', '+15%', 'a rider who rated you 4 stars or more three times'],
+  ['VIP', '+60%', 'top-rated drivers only; no tip unless the ride is calm'],
+  ['group', '+20%', 'friends in the back; they like a lively but steady ride'],
+  ['long haul', '+30%', 'a cross-city trip, so mind the fuel'],
+  ['tour', '+25%', 'stop at a landmark for photos first, then the destination'],
+  ['hurry', '+35%', 'a tight clock; late means a lower multiplier'],
+  ['gentle', '', 'double tip if you keep the ride very smooth'],
+  ['quiet', '+15%', 'no horn at all; honk once and the tip is gone'],
+  ['heavy bags', '+18%', 'avoid bumps; smooth rides tip extra'],
+  ['dog', '+12%', 'no hard braking or bumps'],
+  ['music', '+12%', 'keep their radio station playing for most of the ride (R)'],
+  ['sleepy', '+10%', 'let them doze: bumps and hard braking wake them'],
+  ['carsick', '+10%', 'take corners gently to keep them comfortable'],
+  ['booked', '+10%', 'picked from the phone offers tab'],
+];
+function guideTab() {
+  const kd = SAVE.kinds || {}; let h = `<h3>rider guide</h3>`;
+  for (const [k, b, t] of RGUIDE) h += `<div class="row"><div>${k}${kd[k] ? ' <span class="lvl">' + kd[k] + ' done</span>' : ''}<small>${t}</small></div><em>${b || 'tips'}</em></div>`;
   return h;
 }
 function careerTab() {
@@ -2482,6 +2504,7 @@ function drawPhone() {
   if (pTab === 'offers') h += offersTab();
   if (pTab === 'city') h += cityGuide();
   if (pTab === 'career') h += careerTab();
+  if (pTab === 'guide') h += guideTab();
   h += `</div>`; gEl.innerHTML = h;
 }
 function sleepNow() { shiftSecs = 0; shiftEarn = 0; streak = 0; SAVE.rest = hasFlat('cof') ? 720 : 300; setTime(0); if (hasFlat('bed')) { fuel = tankCap(); hull = 100; } chime(520); toast('good morning: rested, +' + Math.round(restBonus() * 100) + '% on fares for a while', '#bff5c8'); }
