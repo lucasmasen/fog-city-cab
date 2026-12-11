@@ -77,6 +77,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Gentle rides: some riders ask for a smooth trip. Keep it calm for double tips; a rough ride earns no tip at all.
 - Long hauls: about one rider in five wants a trip right across the city. The toast says so, and the fare pays 30% more.
 - Driver rating: every rider leaves 1 to 5 stars for a smooth, quick ride. Your running rating (shown on the hud) unlocks better fares: preferred (4.3+) pays 10% more, top rated (4.6+) 20%, elite (4.85+) 30%. Rough rides pull it back down.
+- Comfort settings on the pause screen: keyboard steering response (T: normal, sharp, soft) and chase camera distance (Y: close, normal, far). Both are saved.
 - Camera shake after crashes can be turned off with V on the pause screen (or click the line); it is saved.
 - Daily streak: the first fare you finish each day pays a streak bonus of $10 per day in a row (up to $70). Miss a day and it starts over.
 - Badges: ten milestones (first fare, 10/50/100 rides, $1,000 and $10,000 earned, on-time streak, 20 miles, a 3-day streak, top rated) unlock once each, pay $25 and are listed under badges on the phone career tab.
