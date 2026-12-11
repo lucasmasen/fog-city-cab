@@ -61,6 +61,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - In-a-hurry fares: some riders are late. The par time is about 28% shorter and the fare pays 35% more.
 - Quiet ride fares: some riders hate the horn. Leave E alone for the whole ride and the fare pays 15% more with a 50% bigger tip. One honk and the tip is gone.
 - Dog fares: now and then a rider brings a dog. The fare pays 12% more, bumps and hard stops scare the dog (it barks), and a calm ride earns a 30% bigger tip (a rough one cuts it by 20%). Counted in the career tab and in a daily challenge.
+- Music lover fares: some riders ask for a radio station by name (shown on the hud). Keep that station playing (R) for most of the ride and the fare pays 12% more with a 30% bigger tip; ignore them and the tip drops by 20%. Counted in the career tab and in a daily challenge.
 - Heavy bags fares: some riders load up the boot. The fare pays 18% more, bumps upset them faster, and a smooth ride earns a 40% bigger tip (a rough one cuts it by 30%). Counted in the career tab and in a daily challenge.
 - VIP fares: once your rating reaches top rated (4.6+), some riders are VIPs. The fare pays 60% more, but they only tip if the ride stays calm. A VIP daily challenge shows up for top-rated drivers.
 - Group fares also have a daily challenge.
