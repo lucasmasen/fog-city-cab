@@ -27,7 +27,7 @@ roadmap:
 - [x] traffic cars and pedestrians that react, with simple traffic lights (already in: ai traffic with following and junction yielding, signals, pedestrians who get hit, bikes, trams)
 - [ ] touch controls and a phone-friendly layout (done: on-screen buttons on first touch, dials and minimap move clear of thumbs, readme; left: pause menu and garage check on a real phone, pinch/tilt options)
 - [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
-- [ ] performance pass: keep 60fps on a normal laptop
+- [ ] performance pass: keep 60fps on a normal laptop (done: fps readout on pause screen, auto-lower graphics when slow with toggle; left: profile draw calls and traffic/ped counts in a real browser)
 - [x] readme: what it is, how to play, controls, feature list, credits
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
@@ -69,3 +69,4 @@ none
 2026-12-10 15h Pacific: shift goal (cash target by cab level, once-a-day bonus, hud progress, home and phone cards), hud tune preset name, readme. 5 commits (syntax-checked only).
 2026-12-10 16h Pacific: quiet ride fares (no honking, +15% fare, bigger tip), quiet daily challenge, hud rider-type tag, readme. 5 commits (syntax-checked only).
 2026-12-10 17h Pacific: units setting (mph or km/h, I or click on the pause screen) for speedometer, distances and pump hints, phone career favourite stop card, readme. 5 commits (syntax-checked only).
+2026-12-10 18h Pacific: performance watch (fps on pause screen, auto step graphics down when slow, F toggle), readme. 3 commits (syntax-checked only).
