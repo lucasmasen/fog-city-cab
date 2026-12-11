@@ -1022,7 +1022,12 @@ if (!SAVE.rate || !(SAVE.rate.v >= 1)) SAVE.rate = { v: 4.0, n: 0 };
 const RTIERS = [{ min: 4.85, n: 'elite', bonus: 0.3 }, { min: 4.6, n: 'top rated', bonus: 0.2 }, { min: 4.3, n: 'preferred', bonus: 0.1 }, { min: 0, n: 'new driver', bonus: 0 }];
 const rateTier = () => RTIERS.find(t => SAVE.rate.v >= t.min);
 const rideStars = (calm, mult) => clamp(Math.round(1 + 4 * (0.65 * calm + 0.35 * clamp(mult - 0.5, 0, 1))), 1, 5);
-function applyRating(stars) { SAVE.rate.v = clamp(SAVE.rate.v * 0.85 + stars * 0.15, 1, 5); SAVE.rate.n++; }
+function applyRating(stars) {
+  const before = rateTier(); SAVE.rate.v = clamp(SAVE.rate.v * 0.85 + stars * 0.15, 1, 5); SAVE.rate.n++;
+  const after = rateTier(); if (after === before) return;            // crossed a tier line: say so
+  if (after.bonus > before.bonus) { toastQ.push({ s: 'rating up: ' + after.n + '! fares now pay +' + Math.round(after.bonus * 100) + '%', color: '#ffd24a', t: 5 }); chime(660); }
+  else toastQ.push({ s: 'rating slipped to ' + after.n + (after.bonus ? ' (fares +' + Math.round(after.bonus * 100) + '%)' : ''), color: '#ffb59e', t: 5 });
+}
 // daily challenges: three goals that change each real day, saved with the game; finishing one pays a cash bonus
 const DCH = [
   { k: 'fares', t: n => 'finish ' + n + ' fares', v: [3, 4, 6], r: [80, 120, 200], on: (q, f) => 1 },
