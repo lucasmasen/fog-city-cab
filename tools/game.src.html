@@ -2260,7 +2260,7 @@ function hud(dt) {
   }
   let ty = (W < 1160 ? 158 : 22) + 100; for (const t of toastQ) { g.globalAlpha = Math.min(1, t.t); text(t.s, W / 2, ty, 18, t.color, 'center', 700); ty += 30; t.t -= dt; } g.globalAlpha = 1; while (toastQ.length && toastQ[0].t <= 0) toastQ.shift();
   if (summ) { summ.t -= dt; if (summ.t <= 0) summ = null; else { const a = Math.min(1, summ.t * 2), cw = 250, cx = 22, cy = 160; g.globalAlpha = a; panel(cx, cy, cw, 176);
-      text('fare complete' + (summ.kind ? '  ·  ' + summ.kind : ''), cx + 18, cy + 24, 13, DIM, 'left', 700); text('$' + summ.fare, cx + cw - 18, cy + 28, 28, '#7df0a0', 'right', 800);
+      text(summ.kind ? summ.kind + ' fare' : 'fare complete', cx + 18, cy + 24, 13, DIM, 'left', 700); text('$' + summ.fare, cx + cw - 18, cy + 28, 28, '#7df0a0', 'right', 800);
       text(summ.who + '  ·  ' + longDist(summ.dist), cx + 18, cy + 60, 15, INK, 'left', 600);
       text(fmtT(summ.time) + ' of ' + fmtT(summ.par) + ' allowed', cx + 18, cy + 84, 14, DIM, 'left', 600);
       text(summ.mult.toFixed(1) + 'x speed' + (summ.streak > 1 ? '  ·  streak x' + summ.streak : ''), cx + 18, cy + 108, 14, summ.mult >= 1 ? '#7df0a0' : '#ffd872', 'left', 700); if (summ.wx) text(summ.wx, cx + cw - 18, cy + 108, 13, '#9fd0ff', 'right', 700);
