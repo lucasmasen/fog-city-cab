@@ -1039,6 +1039,7 @@ const DCH = [
   { k: 'quiet', t: n => 'finish ' + n + ' quiet ride' + (n > 1 ? 's' : '') + ' without honking', v: [1, 2, 2], r: [110, 170, 260], on: (q, f) => f.quiet ? 1 : 0 },
   { k: 'bags', t: n => 'finish ' + n + ' heavy bags fare' + (n > 1 ? 's' : '') + ' without a rough ride', v: [1, 2, 2], r: [110, 170, 260], on: (q, f) => f.bags ? 1 : 0 },
   { k: 'pet', t: n => 'finish ' + n + ' dog fare' + (n > 1 ? 's' : '') + ' with a calm ride', v: [1, 2, 2], r: [110, 170, 260], on: (q, f) => f.pet ? 1 : 0 },
+  { k: 'music', t: n => 'finish ' + n + ' music lover fare' + (n > 1 ? 's' : '') + ' with their station playing', v: [1, 2, 2], r: [100, 160, 240], on: (q, f) => f.music ? 1 : 0 },
   { k: 'gentle', t: n => 'finish ' + n + ' gentle ride' + (n > 1 ? 's' : '') + ' smoothly', v: [1, 2, 2], r: [110, 170, 260], on: (q, f) => f.gentle ? 1 : 0 },
   { k: 'vip', t: n => 'finish ' + n + ' VIP fare' + (n > 1 ? 's' : '') + ' (needs top rated)', v: [1, 1, 2], r: [150, 220, 340], on: (q, f) => f.vip ? 1 : 0 },
   { k: 'group', t: n => 'finish ' + n + ' group fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [100, 160, 250], on: (q, f) => f.group ? 1 : 0 },
