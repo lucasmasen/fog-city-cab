@@ -55,6 +55,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Passengers have personalities (chatty, quiet, hurried, tourist, grumpy, cheery): they greet you, react to crashes and hard braking, say goodbye, and tip differently.
 - Tourist tours: about one rider in six is a tourist who wants a landmark stop first. Park at the stop, they snap photos for a few seconds, then you drive on to their final destination. The whole tour pays 25% more.
 - In-a-hurry fares: some riders are late. The par time is about 28% shorter and the fare pays 35% more.
+- Quiet ride fares: some riders hate the horn. Leave E alone for the whole ride and the fare pays 15% more with a 50% bigger tip. One honk and the tip is gone.
 - VIP fares: once your rating reaches top rated (4.6+), some riders are VIPs. The fare pays 60% more, but they only tip if the ride stays calm. A VIP daily challenge shows up for top-rated drivers.
 - Group fares also have a daily challenge.
 - Group fares: now and then a group of friends climbs in. The fare pays 20% more, and the trip log marks it as a group ride.
