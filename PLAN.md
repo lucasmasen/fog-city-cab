@@ -80,3 +80,4 @@ none
 2026-12-11 10h Pacific: sleepy rider fares (doze off, wake on bumps or hard braking, +10% fare, tip bonus if undisturbed, hud tag, daily challenge), readme. 3 commits (syntax-checked only; quota 4, one real feature).
 2026-12-11 11h Pacific: carsick rider fares (cornering makes them queasy, +10% fare, tip by gentle turns, hud tag, daily challenge), readme. 2 commits (syntax-checked only; quota 4, one real feature).
 2026-12-11 12h Pacific: kindOf() refactor of the fare-type chain, phone rider guide tab (every rider type, bonus, tip hint, your count), fare card heading names the rider type, readme. 3 commits (syntax-checked only; quota 4, stopped short: fare types are saturated, remaining roadmap items need a real browser).
+2026-12-11 13h Pacific: pause screen comfort settings (keyboard steering response T, chase camera distance Y), camera choice remembered, readme. 4 commits (syntax-checked only; quota 4).
