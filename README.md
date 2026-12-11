@@ -52,6 +52,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Career stats (rides, earnings, best fare, miles, time at the wheel) saved in your browser, shown on the pause screen.
 - In-car radio (R): three original stations made live with Web Audio (lo-fi beats, synth pop, swing jazz), each with a DJ intro. Its own volume slider is on the pause screen and your last station is remembered.
 - Calm rides earn a tip: no crashes and no hard braking while you have a passenger pays up to 30% extra.
+- Riders sometimes comment on the weather a few seconds into a ride when it is foggy, raining or stormy.
 - Passengers have personalities (chatty, quiet, hurried, tourist, grumpy, cheery): they greet you, react to crashes and hard braking, say goodbye, and tip differently.
 - Tourist tours: about one rider in six is a tourist who wants a landmark stop first. Park at the stop, they snap photos for a few seconds, then you drive on to their final destination. The whole tour pays 25% more.
 - In-a-hurry fares: some riders are late. The par time is about 28% shorter and the fare pays 35% more.
