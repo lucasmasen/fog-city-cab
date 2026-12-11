@@ -25,7 +25,7 @@ Drive to the person waving, stop next to them, then take them where they want to
 | O | home (when stopped): shift recap, sleep, furniture |
 | L | phone (when stopped): bank, rider messages, daily challenges |
 | T | mode: taxi, sprint, free roam |
-| Esc | pause: career stats, volume, graphics quality (H on the pause screen lists every key) |
+| Esc | pause: career stats, volume, graphics quality, units mph or km/h with I (H on the pause screen lists every key) |
 | N | mute |
 | R | radio: next station, then off |
 | U | put the cab back on the road |
