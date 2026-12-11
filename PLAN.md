@@ -15,7 +15,7 @@ roadmap:
 - [ ] fare loop: pickup, destination marker, timer, tip for speed and smooth driving, fare summary screen -- done: summary card, smooth-driving tip
 - [ ] hud: speedometer, cash, shift clock, next destination, clean readable layout -- done: speedometer, cash, shift clock + earnings, destination arrow; left: layout check on small screens
 - [x] minimap with route to the next pickup or drop-off
-- [ ] title screen, pause menu and settings (volume, graphics quality, controls) -- done: pause, volume, graphics, controls help page, mouse-clickable pause menu
+- [ ] title screen, pause menu and settings (volume, graphics quality, controls) -- done: units mph/km/h; pause, volume, graphics, controls help page, mouse-clickable pause menu
 - [x] save game in the browser (cash, upgrades, stats, high scores)
 - [x] day and night cycle and fog rolling in, with lighting changes
 - [x] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
@@ -68,3 +68,4 @@ none
 2026-12-10 14h Pacific: phone fare offers tab (three nearby riders, take one, booked fares +10%, booked daily challenge and career tally), readme. 5 commits (syntax-checked only).
 2026-12-10 15h Pacific: shift goal (cash target by cab level, once-a-day bonus, hud progress, home and phone cards), hud tune preset name, readme. 5 commits (syntax-checked only).
 2026-12-10 16h Pacific: quiet ride fares (no honking, +15% fare, bigger tip), quiet daily challenge, hud rider-type tag, readme. 5 commits (syntax-checked only).
+2026-12-10 17h Pacific: units setting (mph or km/h, I or click on the pause screen) for speedometer, distances and pump hints, phone career favourite stop card, readme. 5 commits (syntax-checked only).
