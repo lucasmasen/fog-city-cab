@@ -70,6 +70,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Driver rating: every rider leaves 1 to 5 stars for a smooth, quick ride. Your running rating (shown on the hud) unlocks better fares: preferred (4.3+) pays 10% more, top rated (4.6+) 20%, elite (4.85+) 30%. Rough rides pull it back down.
 - Camera shake after crashes can be turned off with V on the pause screen (or click the line); it is saved.
 - Daily streak: the first fare you finish each day pays a streak bonus of $10 per day in a row (up to $70). Miss a day and it starts over.
+- Badges: ten milestones (first fare, 10/50/100 rides, $1,000 and $10,000 earned, on-time streak, 20 miles, a 3-day streak, top rated) unlock once each, pay $25 and are listed under badges on the phone career tab.
 - Pause screen with volume and graphics quality; the game also pauses when you switch tabs.
 - Performance watch: while you drive the game averages its frame rate every 4 seconds, shows the fps next to graphics quality on the pause screen, and if it stays under about 24 fps for two checks it steps the graphics down one notch with a toast. Turn that off with F (or click the line) on the pause screen.
 - Bad weather pay: rain adds 10% and storms 20% to every fare. It shows on the hud, the weather toast, the fare summary card and the phone offers, there is a daily challenge for wet fares, and the career tab counts them.
