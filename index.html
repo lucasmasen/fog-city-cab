@@ -2234,7 +2234,7 @@ function hud(dt) {
     text('your career', px + 32, py + 104, 13, DIM, 'left', 700); text('units: ' + (KPH() ? 'km/h' : 'mph') + ' (I)', px + pw - 32, py + 104, 13, '#ffcc4d', 'right', 700); hits.push({ x: px + pw - 160, y: py + 90, w: 140, h: 22, fn: () => { SAVE.kph = !SAVE.kph; saveGame(); chime(500); } }); rows.forEach((r, i) => { text(r[0], px + 32, py + 140 + i * 33, 18, INK, 'left', 600); text(r[1], px + pw - 32, py + 140 + i * 33, 18, '#ffcc4d', 'right', 800); });
     text('volume (A D)' + (muted ? ' muted' : ''), px + 32, py + 444, 18, INK, 'left', 600); const bx = px + pw - 32 - 200; g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(bx, py + 436, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(bx, py + 436, Math.max(16, 200 * vol), 16, 8); g.fill(); text(Math.round(vol * 100) + '%', bx - 12, py + 444, 14, DIM, 'right', 700);
     { const rb = px + pw - 32 - 200, R = RAD[radIdx]; text('radio (W S): ' + (radIdx ? R.name : 'off'), px + 32, py + 480, 18, INK, 'left', 600); g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(rb, py + 472, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(rb, py + 472, Math.max(16, 200 * SAVE.rvol), 16, 8); g.fill(); text(Math.round(SAVE.rvol * 100) + '%', rb - 12, py + 480, 14, DIM, 'right', 700); hits.push({ x: rb - 8, y: py + 464, w: 216, h: 32, fn: mx => setRvol((mx - rb) / 200) }); }
-    text('graphics (K)', px + 32, py + 512, 18, INK, 'left', 600); text(GFX[SAVE.gfx].n, px + pw - 32, py + 512, 18, '#ffcc4d', 'right', 800);
+    text('graphics (K)', px + 32, py + 512, 18, INK, 'left', 600); text(GFX[SAVE.gfx].n + (fpsNow ? '  ·  ' + fpsNow + ' fps' : ''), px + pw - 32, py + 512, 18, '#ffcc4d', 'right', 800);
     { const bw = (pw - 76) / 3; btn(px + 32, py + 538, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 538, bw, 40, 'graphics (K)', () => { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 538, bw, 40, 'resume (esc)', resumeDrive, true); }
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
@@ -2324,7 +2324,17 @@ function render(dt, snap) {
 }
 let lastT = performance.now();
 function frame(now) { if (now - lastT < 15.5) { requestAnimationFrame(frame); return; }            /* 60 a second at most: a 120 Hz screen would double the work for nothing */
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; tick(dt); render(dt, false); requestAnimationFrame(frame); }
+  const dt = Math.min(0.05, (now - lastT) / 1000); const raw = now - lastT; lastT = now; perfWatch(raw); tick(dt); render(dt, false); requestAnimationFrame(frame); }
+// frame-time watch: while driving, average the frame gap over 4 seconds; show it as fps on the pause screen, and if the picture stays under ~24 fps step the graphics down one notch (once per notch, not while paused)
+let fpsNow = 0, perfSum = 0, perfN = 0, perfBadWindows = 0;
+function perfWatch(ms) {
+  if (mode !== 'play' || ms > 250) { perfSum = 0; perfN = 0; return; }              // paused, or a tab-switch gap: not a real sample
+  perfSum += ms; perfN++;
+  if (perfSum < 4000) return;
+  fpsNow = Math.round(1000 / (perfSum / perfN)); perfSum = 0; perfN = 0;
+  perfBadWindows = fpsNow < 24 ? perfBadWindows + 1 : 0;
+  if (perfBadWindows >= 2 && SAVE.gfx > 0) { perfBadWindows = 0; setGfx(SAVE.gfx - 1); saveGame(); toast('running slow (' + fpsNow + ' fps): graphics set to ' + GFX[SAVE.gfx].n + ' (K to change)', '#ffb74d'); }
+}
 resize(); setTime(0); camPos.set(P.x, P.y + 6, P.z); car.position.set(P.x, P.y + 0.26, P.z); car.rotation.y = P.th;
 requestAnimationFrame(frame);
 
