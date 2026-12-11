@@ -1633,6 +1633,7 @@ function stepPeds(dt) {
 // ---------------------------------------------------------------- fares: someone waits at the kerb, walks to the cab, rides, gets out and rates you
 const NAMES = ['maya', 'dre', 'priya', 'tomas', 'june', 'kenji', 'lola', 'marcus', 'ines', 'omar', 'rosa', 'theo', 'aiko', 'luis', 'nadia', 'ben'];            // even = women, odd = men
 const HUDS = [{ n: 'normal', m: 1 }, { n: 'large', m: 1.25 }, { n: 'small', m: 0.8 }]; function cycleHudSize() { SAVE.hudS = ((SAVE.hudS || 0) + 1) % HUDS.length; saveGame(); chime(500); }
+const STEERS = [{ n: 'normal', m: 1 }, { n: 'sharp', m: 1.6 }, { n: 'soft', m: 0.65 }]; function cycleSteer() { SAVE.steerS = ((SAVE.steerS || 0) + 1) % STEERS.length; saveGame(); chime(500); }
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
 let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['I', 'turn down a rider before boarding (rating -0.04)'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause']];
@@ -1977,6 +1978,7 @@ function press(code) {
   if (mode === 'pause' && code === 'KeyI') { SAVE.kph = !SAVE.kph; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyH') { pauseHelp = !pauseHelp; chime(480); return; }
   if (mode === 'pause' && code === 'KeyU') { cycleHudSize(); return; }
+  if (mode === 'pause' && code === 'KeyT') { cycleSteer(); return; }
   if (mode === 'pause' && code === 'KeyV') { SAVE.noShake = !SAVE.noShake; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyF') { SAVE.noAuto = !SAVE.noAuto; perfBadWindows = 0; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); return; }
@@ -2051,7 +2053,7 @@ function stepCar(dt) {
   if (!fly && P.slip > 0.3 && Math.abs(vl) > 3 && Math.abs(vf) > 7) P.driftT = (P.driftT || 0) + dt; else { if (P.driftT > 1.2) { const pay = Math.round(P.driftT * 14);            /* no cap: the longer you hold the slide, the more it pays */ money += pay; toast('drift  ' + P.driftT.toFixed(1) + ' s  +$' + pay, '#9fd0ff'); } P.driftT = 0; }            // handbrake breaks the back end loose; staying on the gas holds the slide
   vl *= Math.exp(-(fly ? 0.2 : lerp(7.5, 0.9, P.slip) * (P.grip || 1) * (1 + (P.tf ? P.tf.down : 0) * 0.03 * clamp(Math.abs(vf) / 35, 0, 1)) * (weather === 4 ? 0.76 : weather === 3 ? 0.84 : 1)) * dt);
   const want = padSteer ? -padSteer : ((keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0)) / (1 + Math.max(0, Math.abs(vf) - 24) / 45);            // keyboard steering assist: at highway speed a tap asks for less lock, so the car doesn't snap sideways
-  { const dS = want - P.steer, rate = (want === 0 ? 4.2 : 2.6 + 2.2 * Math.abs(dS)) / (1 + Math.abs(vf) / 70); P.steer += clamp(dS * (1 - Math.exp(-dt * 9)), -rate * dt, rate * dt); }
+  { const dS = want - P.steer, rate = (want === 0 ? 4.2 : 2.6 + 2.2 * Math.abs(dS)) * (padSteer ? 1 : STEERS[SAVE.steerS || 0].m) / (1 + Math.abs(vf) / 70); P.steer += clamp(dS * (1 - Math.exp(-dt * 9)), -rate * dt, rate * dt); }
   P.th += P.steer * (P.tf ? P.tf.lock : 1) * lerp(3.6, 4.6, P.slip) / (1 + Math.abs(vf) / 34) * (fly ? 0.35 : 1) * clamp(vf / 5, -1, 1) * dt;
   const f2x = Math.sin(P.th), f2z = Math.cos(P.th);
   { const wx = fx * vf + rx * vl, wz = fz * vf + rz * vl, r2x = -f2z, r2z = f2x, k = P.slip * 0.94, a = lerp(vf, wx * f2x + wz * f2z, k), b = lerp(vl, wx * r2x + wz * r2z, k); vf = a; vl = b; P.vx = f2x * vf + r2x * vl; P.vz = f2z * vf + r2z * vl; }
@@ -2270,7 +2272,7 @@ function hud(dt) {
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } if (touchOn) g.drawImage(mini, W - 176, 74, 154, 154); else g.drawImage(mini, W - 242, H - 242);
   if (mode === 'pause') {
-    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 290); panel(px, py, pw, 592);
+    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 300); panel(px, py, pw, 626);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
     text('hud size: ' + HUDS[SAVE.hudS || 0].n + ' (U)', px + pw - 32, py + 30, 12, '#ffcc4d', 'right', 700); hits.push({ x: px + pw - 200, y: py + 16, w: 170, h: 20, fn: cycleHudSize });
     if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(r[0], px + 32, py + 124 + i * 18.2, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 18.2, 15, INK, 'left', 600); }); text('gamepad: right trigger gas, left trigger brake, left stick steer, A handbrake, X horn, Y camera, bumpers look back / beams, start pause', px + 32, py + 520, 11, DIM, 'left', 600); btn(px + 32, py + 538, (pw - 76) / 2, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + pw / 2 + 6, py + 538, (pw - 76) / 2 + 38, 40, 'resume (esc)', resumeDrive, true); return; }
@@ -2282,7 +2284,8 @@ function hud(dt) {
     text('graphics (K)', px + 32, py + 512, 18, INK, 'left', 600); text(GFX[SAVE.gfx].n + (fpsNow ? '  ·  ' + fpsNow + ' fps' : ''), px + pw - 32, py + 512, 18, '#ffcc4d', 'right', 800);
     text('camera shake: ' + (SAVE.noShake ? 'off' : 'on') + ' (V)', px + 32, py + 531, 12, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 518, w: 170, h: 18, fn: () => { SAVE.noShake = !SAVE.noShake; saveGame(); chime(500); } });
     text('auto-lower when slow: ' + (SAVE.noAuto ? 'off' : 'on') + ' (F)', px + pw - 32, py + 531, 12, DIM, 'right', 700); hits.push({ x: px + pw - 260, y: py + 518, w: 230, h: 18, fn: () => { SAVE.noAuto = !SAVE.noAuto; perfBadWindows = 0; saveGame(); chime(500); } });
-    { const bw = (pw - 76) / 3; btn(px + 32, py + 538, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 538, bw, 40, 'graphics (K)', () => { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 538, bw, 40, 'resume (esc)', resumeDrive, true); }
+        text('keyboard steering: ' + STEERS[SAVE.steerS || 0].n + ' (T)', px + 32, py + 553, 12, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 541, w: 220, h: 18, fn: cycleSteer });
+    { const bw = (pw - 76) / 3; btn(px + 32, py + 572, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 572, bw, 40, 'graphics (K)', () => { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 572, bw, 40, 'resume (esc)', resumeDrive, true); }
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
   }
