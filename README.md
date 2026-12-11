@@ -67,6 +67,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Gentle rides: some riders ask for a smooth trip. Keep it calm for double tips; a rough ride earns no tip at all.
 - Long hauls: about one rider in five wants a trip right across the city. The toast says so, and the fare pays 30% more.
 - Driver rating: every rider leaves 1 to 5 stars for a smooth, quick ride. Your running rating (shown on the hud) unlocks better fares: preferred (4.3+) pays 10% more, top rated (4.6+) 20%, elite (4.85+) 30%. Rough rides pull it back down.
+- Camera shake after crashes can be turned off with V on the pause screen (or click the line); it is saved.
 - Pause screen with volume and graphics quality; the game also pauses when you switch tabs.
 - Performance watch: while you drive the game averages its frame rate every 4 seconds, shows the fps next to graphics quality on the pause screen, and if it stays under about 24 fps for two checks it steps the graphics down one notch with a toast. Turn that off with F (or click the line) on the pause screen.
 - Bad weather pay: rain adds 10% and storms 20% to every fare. It shows on the hud, the weather toast, the fare summary card and the phone offers, there is a daily challenge for wet fares, and the career tab counts them.
