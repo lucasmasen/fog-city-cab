@@ -52,7 +52,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Low fuel warnings: at a quarter tank and again near empty the game beeps and the toast names the closest pump and how far it is. The title screen also shows your balance, cab level, rating and whether today's streak is paid.
 - Damage and tow: crashes wear down your body condition (bar on the hud), a battered cab loses power, the pump crews repair it while you wait ($3 a percent), and Y calls a $60 tow when the tank is empty.
 - Tuning shop in the garage: buy parts per car (gearing, brake balance, camber kit, coilovers, tire pressure, turbocharger with boost gauge, rear wing, steering rack, exhaust sounds) and tune them with sliders that change how the car drives and looks, with live stat bars and one-click presets.
-- Career stats (rides, earnings, best fare, miles, time at the wheel) saved in your browser, shown on the pause screen.
+- Career stats (rides, earnings, best fare, miles, time at the wheel) saved in your browser, shown on the pause screen. The fare card says "new best fare!" when a ride beats your record.
 - In-car radio (R): three original stations made live with Web Audio (lo-fi beats, synth pop, swing jazz), each with a DJ intro. Its own volume slider is on the pause screen and your last station is remembered.
 - Calm rides earn a tip: no crashes and no hard braking while you have a passenger pays up to 30% extra.
 - Riders sometimes comment on the weather a few seconds into a ride when it is foggy, raining or stormy.
@@ -77,7 +77,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Gentle rides: some riders ask for a smooth trip. Keep it calm for double tips; a rough ride earns no tip at all.
 - Long hauls: about one rider in five wants a trip right across the city. The toast says so, and the fare pays 30% more.
 - Driver rating: every rider leaves 1 to 5 stars for a smooth, quick ride. Your running rating (shown on the hud) unlocks better fares: preferred (4.3+) pays 10% more, top rated (4.6+) 20%, elite (4.85+) 30%. Rough rides pull it back down.
-- Comfort settings on the pause screen: keyboard steering response (T: normal, sharp, soft) and chase camera distance (Y: close, normal, far). Both are saved. The camera you pick (C or V) is remembered for next time too.
+- Comfort settings on the pause screen: keyboard steering response (T: normal, sharp, soft) and chase camera distance (Y: close, normal, far). Both are saved. The camera you pick (C or V) is remembered for next time too. X on the pause screen puts hud size, steering, camera distance and camera shake back to normal.
 - Camera shake after crashes can be turned off with V on the pause screen (or click the line); it is saved.
 - Daily streak: the first fare you finish each day pays a streak bonus of $10 per day in a row (up to $70). Miss a day and it starts over.
 - Badges: ten milestones (first fare, 10/50/100 rides, $1,000 and $10,000 earned, on-time streak, 20 miles, a 3-day streak, top rated) unlock once each, pay $25 and are listed under badges on the phone career tab.
