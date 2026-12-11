@@ -2409,7 +2409,7 @@ function rollOffers() {            // three riders near enough to reach, each wi
   const near = PLACES.filter(p => { const d = Math.hypot(p.x - P.x, p.z - P.z); return d > 250 && d < 3000; }), pool = (near.length >= 3 ? near : PLACES).slice(), rg = regulars(); offers = [];
   for (let k = 0; k < 3 && pool.length; k++) { const p = pool.splice(Math.floor(rnd() * pool.length), 1)[0], d = Math.hypot(p.x - P.x, p.z - P.z); let o;
     if (k === 0 && rg.length && rnd() < 0.5) { const [nm, r] = rg[Math.floor(rnd() * rg.length)]; o = { who: nm, seed: r.seed, regular: true }; } else { const i = Math.floor(rnd() * NAMES.length); o = { who: NAMES[i], seed: Math.floor(rnd() * 5e5) * 2 + (i % 2) }; }
-    offers.push(Object.assign(o, { place: p, away: d, est: Math.round((10 + d * 0.012 * 2.2) * 1.1) })); }
+    offers.push(Object.assign(o, { place: p, away: d, est: Math.round((10 + d * 0.012 * 2.2) * 1.1 * (1 + wxBonus())) })); }
 }
 function offersTab() {
   let h = `<h3>fare offers</h3>`; if (activity !== 0) return h + `<div class="row"><div>offers are for taxi mode<small>switch the activity to taxi to get fare offers</small></div></div>`;
