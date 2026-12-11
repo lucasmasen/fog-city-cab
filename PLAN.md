@@ -19,7 +19,7 @@ roadmap:
 - [x] save game in the browser (cash, upgrades, stats, high scores)
 - [x] day and night cycle and fog rolling in, with lighting changes
 - [x] sound: engine pitch, horn, city ambience, ui clicks, radio stations with simple generated music
-- [ ] earnings and spending (done: fuel + pumps; done: repairs after crashes (body %, power loss, smoke, pump repair), tow on Y; done: rent due every 12 min of driving, countdown on the hud)
+- [ ] earnings and spending (done: daily streak bonus; done: milestone badges; done: fuel + pumps; done: repairs after crashes (body %, power loss, smoke, pump repair), tow on Y; done: rent due every 12 min of driving, countdown on the hud)
 - [x] home base: a small apartment screen to rest, end the shift, upgrade furniture (O when stopped: shift recap, sleep, rested bonus, bed/espresso/lease)
 - [ ] in-game phone ui (done: phone on L with bank, rent, challenges, rider message inbox, recent trips list; done: tabs + city guide with landmark visits and explorer bonus; done: fare offers tab)
 - [x] passenger personalities and short dialogue, ratings that unlock better fares -- done: six personalities with greeting, crash/brake reactions, farewell, tip multiplier; left: ratings that unlock better fares
@@ -72,3 +72,4 @@ none
 2026-12-10 18h Pacific: performance watch (fps on pause screen, auto step graphics down when slow, F toggle), readme. 3 commits (syntax-checked only).
 2026-12-10 19h Pacific: bad weather pay (rain +10%, storm +20%) on hud, toast, fare card and phone offers, wet daily challenge, career wet-fare count, readme. 6 commits (syntax-checked only; below quota of 6 plus this one).
 2026-12-10 20h Pacific: heavy bags fares (+18% pay, smooth ride tip bonus, bump reactions, hud tag, trip list and career tally, daily challenge), readme. 7 commits (syntax-checked only; below quota of 8, remaining roadmap items need a real browser).
+2026-12-10 21h Pacific: camera shake toggle, daily play streak bonus (+ phone card), milestone badges on the phone, more passenger lines, weather comments from riders, readme. 7 commits (syntax-checked only; below quota of 10, remaining roadmap items need a real browser).
