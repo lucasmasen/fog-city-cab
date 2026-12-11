@@ -1938,6 +1938,7 @@ function press(code) {
   if (mode === 'pause' && code === 'KeyR') { radSet(radIdx + 1, true); return; }
   if (mode === 'pause' && code === 'KeyI') { SAVE.kph = !SAVE.kph; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyH') { pauseHelp = !pauseHelp; chime(480); return; }
+  if (mode === 'pause' && code === 'KeyF') { SAVE.noAuto = !SAVE.noAuto; perfBadWindows = 0; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); return; }
   if (mode === 'pause') { if (code === 'Escape' || code === 'Space' || code === 'Enter') resumeDrive(); return; }
   if (code === 'Escape' && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); chime(330); return; }
@@ -2235,6 +2236,7 @@ function hud(dt) {
     text('volume (A D)' + (muted ? ' muted' : ''), px + 32, py + 444, 18, INK, 'left', 600); const bx = px + pw - 32 - 200; g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(bx, py + 436, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(bx, py + 436, Math.max(16, 200 * vol), 16, 8); g.fill(); text(Math.round(vol * 100) + '%', bx - 12, py + 444, 14, DIM, 'right', 700);
     { const rb = px + pw - 32 - 200, R = RAD[radIdx]; text('radio (W S): ' + (radIdx ? R.name : 'off'), px + 32, py + 480, 18, INK, 'left', 600); g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(rb, py + 472, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(rb, py + 472, Math.max(16, 200 * SAVE.rvol), 16, 8); g.fill(); text(Math.round(SAVE.rvol * 100) + '%', rb - 12, py + 480, 14, DIM, 'right', 700); hits.push({ x: rb - 8, y: py + 464, w: 216, h: 32, fn: mx => setRvol((mx - rb) / 200) }); }
     text('graphics (K)', px + 32, py + 512, 18, INK, 'left', 600); text(GFX[SAVE.gfx].n + (fpsNow ? '  ·  ' + fpsNow + ' fps' : ''), px + pw - 32, py + 512, 18, '#ffcc4d', 'right', 800);
+    text('auto-lower when slow: ' + (SAVE.noAuto ? 'off' : 'on') + ' (F)', px + pw - 32, py + 531, 12, DIM, 'right', 700); hits.push({ x: px + pw - 260, y: py + 518, w: 230, h: 18, fn: () => { SAVE.noAuto = !SAVE.noAuto; perfBadWindows = 0; saveGame(); chime(500); } });
     { const bw = (pw - 76) / 3; btn(px + 32, py + 538, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 538, bw, 40, 'graphics (K)', () => { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 538, bw, 40, 'resume (esc)', resumeDrive, true); }
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
@@ -2333,7 +2335,7 @@ function perfWatch(ms) {
   if (perfSum < 4000) return;
   fpsNow = Math.round(1000 / (perfSum / perfN)); perfSum = 0; perfN = 0;
   perfBadWindows = fpsNow < 24 ? perfBadWindows + 1 : 0;
-  if (perfBadWindows >= 2 && SAVE.gfx > 0) { perfBadWindows = 0; setGfx(SAVE.gfx - 1); saveGame(); toast('running slow (' + fpsNow + ' fps): graphics set to ' + GFX[SAVE.gfx].n + ' (K to change)', '#ffb74d'); }
+  if (perfBadWindows >= 2 && SAVE.gfx > 0 && !SAVE.noAuto) { perfBadWindows = 0; setGfx(SAVE.gfx - 1); saveGame(); toast('running slow (' + fpsNow + ' fps): graphics set to ' + GFX[SAVE.gfx].n + ' (K to change)', '#ffb74d'); }
 }
 resize(); setTime(0); camPos.set(P.x, P.y + 6, P.z); car.position.set(P.x, P.y + 0.26, P.z); car.rotation.y = P.th;
 requestAnimationFrame(frame);
