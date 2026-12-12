@@ -28,6 +28,8 @@ roadmap:
 - [ ] touch controls and a phone-friendly layout (done: on-screen buttons on first touch, dials and minimap move clear of thumbs, readme; left: pause menu and garage check on a real phone, pinch/tilt options)
 - [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
 - [ ] performance pass: keep 60fps on a normal laptop (done: fps readout on pause screen, auto-lower graphics when slow with toggle; left: profile draw calls and traffic/ped counts in a real browser)
+- [x] first-run driving tips (done 12/12: hints once each, G toggle on pause screen)
+- [ ] ideas next: speed limits with a gentle warning, photo mode, key rebinding screen, airport run job (needs real browser check)
 - [x] readme: what it is, how to play, controls, feature list, credits
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
@@ -93,3 +95,4 @@ none
 2026-12-11 23h Pacific: top speed career stat on the phone, two new badges (lead foot, gentle driver; 18 total), readme. 2 commits (syntax-checked only; quota 5, stopped short: remaining roadmap items need a real browser).
 2026-12-12 08h Pacific: compass heading on the hud street line, dollars per hour on the fare card, shift pace card on the home screen, readme. 4 commits (syntax-checked only; quota 4).
 2026-12-12 09h Pacific: per-day earnings log, last-7-days bar chart and best-day card on the phone career tab, readme. 4 commits (syntax-checked only; quota 4).
+2026-12-12 10h Pacific: first-run driving tips (once each, saved, pause toggle G, garage hint), readme. 3 commits (syntax-checked only; quota 4, stopped short: remaining roadmap items need a real browser).
