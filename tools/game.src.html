@@ -1986,6 +1986,8 @@ function stepRadio(dt) {
   while (radT < now + 0.3) { R.step(radN, radT, radBus); radT += 60 / R.bpm / 4; radN++; }
 }
 let wipeT = 0;
+let revBeepT = 0;
+const beep = () => tone(1000, 0.14, 'square', 0.018);
 let sig = 0, sigT = 0, sigOn = false, sigTurned = false;            // turn signal: 0 off, 1 left, 2 right; cancels itself after 20 s
 function setSig(v) { sig = v; sigT = v === 3 ? 1e9 : v ? 20 : 0; sigOn = !!v; sigTurned = false; }
 function resumeDrive() { mode = 'play'; pauseHelp = false; chime(440); }
@@ -2130,6 +2132,7 @@ function stepCar(dt) {
     P.shv = (P.shv || 0) + (-95 * (P.tf ? P.tf.stiff : 1) * (P.sh || 0) - 10 * (P.tf ? P.tf.damp : 1) * (P.shv || 0) + rough * 6 * (P.tf ? P.tf.harsh : 1)) * dt; P.sh = clamp((P.sh || 0) + P.shv * dt, -0.17, 0.12);
     car.rotation.x += P.spx; car.rotation.z += P.spz; }
   car.userData.tl.color.set(P.brake > 0.1 || hb ? 0xff4033 : P.rev ? 0xf2f2f2 : 0x8a1f1b);
+  if (P.rev && vf < -0.6 && !muted) { revBeepT -= dt; if (revBeepT <= 0) { revBeepT = 0.85; beep(); } } else revBeepT = 0;            // backing up: a soft beep-beep like a delivery truck
   { const sgn = car.userData.sign; if (sgn) { const busy = job && (job.stage === 'drop'); sgn.material.color.setHex(busy ? 0x3a3426 : sgn.userData.lit); } }            // the roof light goes dark while a rider is aboard, like a real cab
   car.userData.cock.visible = cam === 3; for (const m of car.userData.ext) m.visible = cam !== 3; car.userData.wheel.rotation.z = P.steer * 1.4;
   for (const w of car.userData.wheels) { w.pivot.rotation.z = (w.pivot.position.x < 0 ? -1 : 1) * (P.tf ? (w.front ? P.tf.camF : P.tf.camR) : 0) * 0.04; w.mesh.rotation.x += (P.burn && !w.front ? 55 * dt : vf * dt / car.userData.r); if (w.front) w.pivot.rotation.y = P.steer * (P.tf ? P.tf.lock : 1) * 0.52 / (1 + Math.abs(vf) / 30); }
