@@ -97,6 +97,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Lost property: about one ride in eight, a happy rider leaves something in the cab. The hud names the landmark to take it to and counts down 10 minutes; a purple square on the minimap marks the spot; stop there for $40 plus $5 per cab level. The career tab counts items returned.
 - Taxi meter: with a rider on board the cab ticks softly every 60 metres, like a real fare meter. Turn it off with B on the pause screen.
 - Selling cars: in the garage, any car you own except the one you are driving can be sold back for half its price.
+- Hourly pace: the fare card shows what the ride paid, tip included, as dollars per hour of driving.
 - Compass: the street name on the hud is followed by the direction you are heading (N, NE, E and so on), matching the north-up big map.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
