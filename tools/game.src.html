@@ -1097,6 +1097,19 @@ function stepRent(dt) {
   const r = rentDue(); money -= r; SAVE.rentPaid += r; SAVE.rentT += RENT_EVERY; chime(330);
   toast(money < 0 ? 'rent day: -$' + r + ', you are in the red. take some fares' : 'rent day: -$' + r + ' for the parking spot', money < 0 ? '#ff6b61' : '#ffd872'); saveGame();
 }
+// first-run hints: a few short tips for new drivers, each shown once (saved), one at a time, only while driving
+if (!SAVE.hints) SAVE.hints = {};
+let hintT = 0, hintWait = 6;
+function stepHints(dt) {
+  if (hintWait > 0) { hintWait -= dt; return; }
+  const H = SAVE.hints, say1 = (k, s) => { H[k] = 1; toast('tip: ' + s, '#9ad7ff'); hintWait = 12; saveGame(); };
+  hintT += dt; const sp = Math.hypot(P.vx, P.vz); if (sp > 4) H.go = 1;            // already driving: no need to explain how
+  if (!H.go && hintT > 3 && sp < 1) return say1('go', 'W or the up arrow drives, S brakes, A and D steer, space is the handbrake');
+  if (!H.job && !job && hintT > 10) return say1('job', 'a green marker is a rider. drive into it to pick them up, then follow the arrow to the drop-off');
+  if (!H.map && hintT > 25 && job) return say1('map', 'M opens the big map, C changes the camera, R turns on the radio');
+  if (!H.phone && ST.fares >= 1 && sp < 1) return say1('phone', 'stop and press L for your phone, O for home, P for the garage');
+  if (!H.fuel && fuel < 0.45 * tankCap() && ST.fares >= 1) return say1('fuel', 'orange F pins on the minimap are fuel pumps: park beside one to refill');
+}
 if (typeof SAVE.rest !== 'number') SAVE.rest = 0;            // seconds of driving left on the "rested" bonus
 const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank and the pump crew fixes the body overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }];
 const hasFlat = k => !!(SAVE.flat && SAVE.flat[k]);
@@ -2407,7 +2420,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { pollPad(); stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepTow(dt); stepRent(dt); stepLost(dt); stepJob(dt); { const sp = Math.hypot(P.vx, P.vz); ST.meters += sp * dt; if (sp > (ST.top || 0)) ST.top = sp; } ST.secs += dt; shiftSecs += dt; if (SAVE.rest > 0) SAVE.rest = Math.max(0, SAVE.rest - dt); } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { pollPad(); stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepTow(dt); stepRent(dt); stepHints(dt); stepLost(dt); stepJob(dt); { const sp = Math.hypot(P.vx, P.vz); ST.meters += sp * dt; if (sp > (ST.top || 0)) ST.top = sp; } ST.secs += dt; shiftSecs += dt; if (SAVE.rest > 0) SAVE.rest = Math.max(0, SAVE.rest - dt); } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
