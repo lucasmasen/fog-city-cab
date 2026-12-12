@@ -1662,7 +1662,8 @@ function stepPeds(dt) {
 const NAMES = ['maya', 'dre', 'priya', 'tomas', 'june', 'kenji', 'lola', 'marcus', 'ines', 'omar', 'rosa', 'theo', 'aiko', 'luis', 'nadia', 'ben'];            // even = women, odd = men
 const HUDS = [{ n: 'normal', m: 1 }, { n: 'large', m: 1.25 }, { n: 'small', m: 0.8 }]; function cycleHudSize() { SAVE.hudS = ((SAVE.hudS || 0) + 1) % HUDS.length; saveGame(); chime(500); }
 const CAMD = [{ n: 'normal', m: 1 }, { n: 'close', m: 0.78 }, { n: 'far', m: 1.3 }]; function cycleCamD() { SAVE.camD = ((SAVE.camD || 0) + 1) % CAMD.length; saveGame(); chime(500); }
-function resetComfort() { SAVE.hudS = 0; SAVE.camD = 0; SAVE.steerS = 0; SAVE.noShake = false; SAVE.noMeter = false; saveGame(); chime(420); toast('comfort settings back to normal', '#ffd24a'); }
+function toggleLimit() { SAVE.noLimit = !SAVE.noLimit; overT = 0; saveGame(); chime(500); }
+function resetComfort() { SAVE.hudS = 0; SAVE.camD = 0; SAVE.steerS = 0; SAVE.noShake = false; SAVE.noMeter = false; SAVE.noLimit = false; saveGame(); chime(420); toast('comfort settings back to normal', '#ffd24a'); }
 const STEERS = [{ n: 'normal', m: 1 }, { n: 'sharp', m: 1.6 }, { n: 'soft', m: 0.65 }]; function cycleSteer() { SAVE.steerS = ((SAVE.steerS || 0) + 1) % STEERS.length; saveGame(); chime(500); }
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
@@ -2025,6 +2026,7 @@ function press(code) {
   if (mode === 'pause' && code === 'KeyY') { cycleCamD(); return; }
   if (mode === 'pause' && code === 'KeyX') { resetComfort(); return; }
   if (mode === 'pause' && code === 'KeyG') { toggleHints(); return; }
+  if (mode === 'pause' && code === 'KeyL') { toggleLimit(); return; }
   if (mode === 'pause' && code === 'KeyB') { SAVE.noMeter = !SAVE.noMeter; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyV') { SAVE.noShake = !SAVE.noShake; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyF') { SAVE.noAuto = !SAVE.noAuto; perfBadWindows = 0; saveGame(); chime(500); return; }
@@ -2338,7 +2340,7 @@ function hud(dt) {
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } if (touchOn) g.drawImage(mini, W - 176, 74, 154, 154); else g.drawImage(mini, W - 242, H - 242);
   if (mode === 'pause') {
-    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 300); panel(px, py, pw, 648);
+    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 310); panel(px, py, pw, 668);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
     text('hud size: ' + HUDS[SAVE.hudS || 0].n + ' (U)', px + pw - 32, py + 30, 12, '#ffcc4d', 'right', 700); hits.push({ x: px + pw - 200, y: py + 16, w: 170, h: 20, fn: cycleHudSize });
     if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(r[0], px + 32, py + 124 + i * 18.2, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 18.2, 15, INK, 'left', 600); }); text('gamepad: right trigger gas, left trigger brake, left stick steer, A handbrake, X horn, Y camera, bumpers look back / beams, start pause', px + 32, py + 520, 11, DIM, 'left', 600); btn(px + 32, py + 538, (pw - 76) / 2, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + pw / 2 + 6, py + 538, (pw - 76) / 2 + 38, 40, 'resume (esc)', resumeDrive, true); return; }
@@ -2352,6 +2354,7 @@ function hud(dt) {
     text('auto-lower when slow: ' + (SAVE.noAuto ? 'off' : 'on') + ' (F)', px + pw - 32, py + 531, 12, DIM, 'right', 700); hits.push({ x: px + pw - 260, y: py + 518, w: 230, h: 18, fn: () => { SAVE.noAuto = !SAVE.noAuto; perfBadWindows = 0; saveGame(); chime(500); } });
         text('keyboard steering: ' + STEERS[SAVE.steerS || 0].n + ' (T)', px + 32, py + 553, 12, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 541, w: 220, h: 18, fn: cycleSteer });
     text('chase camera distance: ' + CAMD[SAVE.camD || 0].n + ' (Y)', px + pw - 32, py + 553, 12, DIM, 'right', 700); text('reset comfort (X)', px + pw / 2, py + 632, 11, DIM, 'center', 700); text('meter tick: ' + (SAVE.noMeter ? 'off' : 'on') + ' (B)', px + 32, py + 632, 11, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 620, w: 150, h: 16, fn: () => { SAVE.noMeter = !SAVE.noMeter; saveGame(); chime(500); } }); hits.push({ x: px + pw / 2 - 70, y: py + 620, w: 140, h: 18, fn: resetComfort }); text('driving tips: ' + (SAVE.noHints ? 'off' : 'on') + ' (G)', px + pw - 32, py + 632, 11, DIM, 'right', 700); hits.push({ x: px + pw - 182, y: py + 620, w: 150, h: 16, fn: toggleHints }); hits.push({ x: px + pw - 260, y: py + 541, w: 230, h: 18, fn: cycleCamD });
+    text('speeding warning: ' + (SAVE.noLimit ? 'off' : 'on') + ' (L)', px + pw / 2, py + 652, 11, DIM, 'center', 700); hits.push({ x: px + pw / 2 - 90, y: py + 642, w: 180, h: 16, fn: toggleLimit });
     { const bw = (pw - 76) / 3; btn(px + 32, py + 572, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 572, bw, 40, 'graphics (K)', () => { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 572, bw, 40, 'resume (esc)', resumeDrive, true); }
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
