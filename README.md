@@ -87,6 +87,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Performance watch: while you drive the game averages its frame rate every 4 seconds, shows the fps next to graphics quality on the pause screen, and if it stays under about 24 fps for two checks it steps the graphics down one notch with a toast. Turn that off with F (or click the line) on the pause screen.
 - Bad weather pay: rain adds 10% and storms 20% to every fare. It shows on the hud, the weather toast, the fare summary card and the phone offers, there is a daily challenge for wet fares, and the career tab counts them.
 - Lost property: about one ride in eight, a happy rider leaves something in the cab. The hud names the landmark to take it to and counts down 10 minutes; a purple square on the minimap marks the spot; stop there for $40 plus $5 per cab level. The career tab counts items returned.
+- Taxi meter: with a rider on board the cab ticks softly every 60 metres, like a real fare meter.
 - Selling cars: in the garage, any car you own except the one you are driving can be sold back for half its price.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
