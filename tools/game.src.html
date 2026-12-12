@@ -1984,8 +1984,8 @@ function stepRadio(dt) {
   if (radT < now - 0.4) radT = now + 0.05;            // the tab slept: skip ahead instead of playing a burst
   while (radT < now + 0.3) { R.step(radN, radT, radBus); radT += 60 / R.bpm / 4; radN++; }
 }
-let sig = 0, sigT = 0, sigOn = false;            // turn signal: 0 off, 1 left, 2 right; cancels itself after 20 s
-function setSig(v) { sig = v; sigT = v ? 20 : 0; sigOn = !!v; }
+let sig = 0, sigT = 0, sigOn = false, sigTurned = false;            // turn signal: 0 off, 1 left, 2 right; cancels itself after 20 s
+function setSig(v) { sig = v; sigT = v ? 20 : 0; sigOn = !!v; sigTurned = false; }
 function resumeDrive() { mode = 'play'; pauseHelp = false; chime(440); }
 addEventListener('click', e => { if (mode === 'menu') { audio(); mode = 'play'; chime(440); return; } if (mode !== 'pause') return; audio(); const mx = e.clientX / hudK, my = e.clientY / hudK; for (const h of hits) if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) { h.fn(mx, my); return; } });            // the pause screen and title can be clicked too
 function press(code) {
@@ -2143,6 +2143,7 @@ const smkPts = new THREE.Points(smkGeo, smkMat); smkPts.frustumCulled = false; s
 const SKID = 520, skid = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x08080a, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -14, polygonOffsetUnits: -140 }), SKID); skid.frustumCulled = false; skid.count = 0; scene.add(skid);
 let skidN = 0, skidPrev = null, driftT = 0; const fxV = new THREE.Vector3(), fxM = new THREE.Matrix4(), fxQ = new THREE.Quaternion(), fxS = new THREE.Vector3();
 function stepFx(dt) {
+  if (sig) { const into = sig === 1 ? P.steer : -P.steer; if (into > 0.45) sigTurned = true; else if (sigTurned && Math.abs(P.steer) < 0.12) setSig(0); }            // like a real stalk: it clicks off once the wheel comes back after the turn
   if (sig && car.userData.blk) { sigT -= dt; if (sigT <= 0) setSig(0); else { const on = Math.floor(sigT * 3.2) % 2 === 0; if (on !== sigOn) { sigOn = on; if (on) tone(1250, 0.025, 'square', 0.014); } } }            // blinkers tick at about 1.6 flashes a second
   if (car.userData.blk) car.userData.blk.forEach((m, i) => m.color.set(sig === i + 1 && sigOn ? 0xffb020 : 0x4a3208));
   smkMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
