@@ -1125,6 +1125,8 @@ const BADGES = [
   { id: 'lost3', n: 'finders keepers, not', d: 'return 3 lost items', f: () => (ST.lostRet || 0) >= 3 },
   { id: 'city10', n: 'local guide', d: 'visit 10 landmarks', f: () => Object.keys(SAVE.vis || {}).length >= 10 },
   { id: 'garage3', n: 'small fleet', d: 'own 3 cars', f: () => SAVE.owned.length >= 3 },
+  { id: 'fast100', n: 'lead foot', d: 'reach 100 mph (160 km/h)', f: () => (ST.top || 0) >= 44.7 },
+  { id: 'ped0', n: 'gentle driver', d: 'finish 25 rides without hitting anyone', f: () => ST.fares >= 25 && !ST.ped },
   { id: 'miles100', n: 'road warrior', d: 'drive 100 miles', f: () => ST.meters >= 160934 },
 ];
 function badgeCheck() { const have = SAVE.badges || (SAVE.badges = {}); let n = 0; for (const b of BADGES) if (!have[b.id] && b.f()) { have[b.id] = dayKey(); money += 25; ST.earned += 25; shiftEarn += 25; setTimeout(() => toast('badge: ' + b.n + '  +$25', '#ffd24a'), 4200 + n * 3400); n++; } }

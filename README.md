@@ -50,7 +50,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Phone: stop the cab and press L (or the phone button) for your bank balance, rent countdown, lifetime earnings, daily challenges, your driver rating tier with progress to the next one, and a message inbox. Riders who loved or hated their ride text you after the drop-off, in the voice of their personality.
 - Daily challenges: three goals that change every day (finish fares, earn money, smooth rides, beat the par time, five-star rides, long hauls, in-a-hurry and gentle rides, tourist tours, rush hour fares, night fares, collecting tips). The first one you haven't finished shows on the hud, all three are listed at home, and each pays a cash bonus when done.
 - Rating tier changes pop up as a message: a gold one when you climb to a better tier (with the new fare bonus), a red one when a rough ride drops you a tier.
-- Trophy shelf: the home screen shows every milestone badge you have earned (16 to collect, $25 each), and a fuel card there cuts pump fuel by 15%.
+- Trophy shelf: the home screen shows every milestone badge you have earned (18 to collect, $25 each), and a fuel card there cuts pump fuel by 15%.
 - Rush hour: when the sky is at sunset (F cycles the time of day) commuters pay 20% more per fare, and night fares pay 10% more. The bonus shows on the hud.
 - Rent: every 12 minutes of driving the parking spot costs rent ($120, plus $20 per cab level up to $320). A countdown sits on the hud and the total shows on the pause screen; if you can't cover it your balance goes red until the next fares.
 - HUD size: on the pause screen, U (or click the label at the top right) cycles the hud between normal, large and small, handy on small or very large screens. It is saved.
@@ -90,6 +90,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Camera shake after crashes can be turned off with V on the pause screen (or click the line); it is saved.
 - Daily streak: the first fare you finish each day pays a streak bonus of $10 per day in a row (up to $70). Miss a day and it starts over.
 - Badges: ten milestones (first fare, 10/50/100 rides, $1,000 and $10,000 earned, on-time streak, 20 miles, a 3-day streak, top rated) unlock once each, pay $25 and are listed under badges on the phone career tab.
+- Top speed: the phone career tab shows your fastest speed ever. Two more badges use it and your record: lead foot (reach 100 mph) and gentle driver (25 rides without hitting a pedestrian).
 - Pause screen with volume and graphics quality; the game also pauses when you switch tabs.
 - Performance watch: while you drive the game averages its frame rate every 4 seconds, shows the fps next to graphics quality on the pause screen, and if it stays under about 24 fps for two checks it steps the graphics down one notch with a toast. Turn that off with F (or click the line) on the pause screen.
 - Bad weather pay: rain adds 10% and storms 20% to every fare. It shows on the hud, the weather toast, the fare summary card and the phone offers, there is a daily challenge for wet fares, and the career tab counts them.
