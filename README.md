@@ -98,6 +98,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Taxi meter: with a rider on board the cab ticks softly every 60 metres, like a real fare meter. Turn it off with B on the pause screen.
 - Selling cars: in the garage, any car you own except the one you are driving can be sold back for half its price.
 - Hourly pace: the fare card shows what the ride paid, tip included, as dollars per hour of driving.
+- Shift pace: the home screen's this shift section shows your earnings per hour of driving once you have driven two minutes.
 - Compass: the street name on the hud is followed by the direction you are heading (N, NE, E and so on), matching the north-up big map.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
