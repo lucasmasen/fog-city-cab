@@ -97,6 +97,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Bad weather pay: rain adds 10% and storms 20% to every fare. It shows on the hud, the weather toast, the fare summary card and the phone offers, there is a daily challenge for wet fares, and the career tab counts them.
 - Lost property: about one ride in eight, a happy rider leaves something in the cab. The hud names the landmark to take it to and counts down 10 minutes; a purple square on the minimap marks the spot; stop there for $40 plus $5 per cab level. The career tab counts items returned.
 - Taxi meter: with a rider on board the cab ticks softly every 60 metres, like a real fare meter. Turn it off with B on the pause screen.
+- Speed limits: a limit sign sits beside the speedometer (freeways 55, main streets 35, side streets 25, ramps 15, or 90, 55 and 40 in km/h). Drive well over it and the speed number warms up to amber, then red, with a soft chime after a few seconds. It never costs you money. Turn the warning off with L on the pause screen.
 - Selling cars: in the garage, any car you own except the one you are driving can be sold back for half its price.
 - Hourly pace: the fare card shows what the ride paid, tip included, as dollars per hour of driving.
 - Shift pace: the home screen's this shift section shows your earnings per hour of driving once you have driven two minutes.
