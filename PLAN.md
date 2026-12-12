@@ -89,3 +89,4 @@ none
 2026-12-11 19h Pacific: roof sign goes dark while a rider is aboard, average speed on the fare card, readme. 2 commits (syntax-checked only; quota 3, stopped short: remaining roadmap items need a real browser).
 2026-12-11 20h Pacific: turn signals (comma, period): amber lamps on the cab, tick, dash arrows, auto-cancel after the turn, readme. 3 commits (syntax-checked only; quota 3).
 2026-12-11 21h Pacific: hazard lights on slash, windshield wiper swish in rain and storms, readme. 2 commits (syntax-checked only; quota 2).
+2026-12-11 22h Pacific: reverse beep while backing up, blue dash lamp for high beams, readme. 2 commits (syntax-checked only; quota 3, stopped short: remaining roadmap items need a real browser).
