@@ -2247,6 +2247,8 @@ function drawBig() {            // north-up map of the streets a few kilometres 
   bgc.translate(R, R); bgc.rotate(Math.atan2(Math.sin(P.th), -Math.cos(P.th))); bgc.fillStyle = '#ffcc4d'; bgc.strokeStyle = '#0f141c'; bgc.lineWidth = 2; bgc.beginPath(); bgc.moveTo(0, -13); bgc.lineTo(-9, 9); bgc.lineTo(0, 4); bgc.lineTo(9, 9); bgc.closePath(); bgc.fill(); bgc.stroke(); bgc.restore();
   bgc.strokeStyle = 'rgba(246,243,230,.8)'; bgc.lineWidth = 2; bgc.beginPath(); bgc.roundRect(2, 2, S - 4, S - 4, 20); bgc.stroke();
 }
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function compassDir() { const deg = (Math.atan2(Math.sin(P.th), -Math.cos(P.th)) * 180 / Math.PI + 360) % 360; return COMPASS[Math.round(deg / 45) % 8]; }            // the map is north-up with north at -z
 function hud(dt) {
   const W0 = hudC.width, H0 = hudC.height, k = clamp(Math.min(W0 / 1100, H0 / 760) * HUDS[SAVE.hudS || 0].m, 0.5, 1.5), W = W0 / k, H = H0 / k; hudK = k; hits = [];
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W0, H0); g.setTransform(k, 0, 0, k, 0, 0);
@@ -2267,7 +2269,7 @@ function hud(dt) {
     return;
   }
   panel(22, 22, 290, 124); text((money < 0 ? '-$' : '$') + Math.abs(money), 40, 50, 30, money < 0 ? '#ff6b61' : '#7df0a0', 'left', 800);
-  text((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road', 40, 82, 14, DIM);
+  text(((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road') + '  \u00b7  ' + compassDir(), 40, 82, 14, DIM);
   text('cab lvl ' + cabLevel(), 296, 82, 13, '#ffcc4d', 'right', 700);
   text('\u2605 ' + SAVE.rate.v.toFixed(1) + '  ' + rateTier().n, 40, 100, 12, '#ffd24a', 'left', 700);
   text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn) + (SAVE.goalDay === dayKey() ? '  ✓ goal' : ' / $' + goalAmt()), 296, 50, 13, SAVE.goalDay === dayKey() ? '#7df0a0' : DIM, 'right', 700);
