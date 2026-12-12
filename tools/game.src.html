@@ -2045,6 +2045,7 @@ function press(code) {
   if (code === 'KeyX') { const own = exOwned(garI); if (own.length < 2) { toast('exhaust: ' + EXH[exIdx].name + '  (buy more in the garage)', '#9fd0ff'); } else { exIdx = own[(own.indexOf(exIdx) + 1) % own.length]; (SAVE.ex || (SAVE.ex = {}))[garI] = exIdx; toast('exhaust: ' + EXH[exIdx].name, '#9fd0ff'); } }
   if (mode === 'play' && code === 'Slash') { setSig(sig === 3 ? 0 : 3); chime(sig ? 900 : 600); toast(sig ? 'hazard lights on' : 'hazard lights off', '#ffb020'); return; }
   if (mode === 'play' && (code === 'Comma' || code === 'Period')) { const v = code === 'Comma' ? 1 : 2; setSig(sig === v ? 0 : v); chime(sig ? 900 : 600); return; }
+  if (mode === 'play' && code === 'Backquote') { photo = !photo; photoT = 0; chime(photo ? 820 : 600); return; }
   if (code === 'KeyZ') { ambIdx = (ambIdx + 1) % AMB.length; try { localStorage.setItem('fogcab-amb', ambIdx); } catch (err) {} toast('traffic noise: ' + AMB[ambIdx].name, '#9fd0ff'); }
   if (code === 'KeyG') { weather = (weather + 1) % WEATHER.length; setTime(timeIdx); toast('weather: ' + WEATHER[weather] + (mode === 'play' && wxBonus() > 0 ? '  (' + wxName() + ': fares +' + Math.round(wxBonus() * 100) + '%)' : ''), '#9fd0ff'); }
   if (code === 'KeyN') { muted = !muted; if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-mute', muted ? '1' : '0'); } catch (err) {} toast(muted ? 'sound off' : 'sound on', '#9fd0ff'); }
@@ -2275,10 +2276,13 @@ function limitWatch(dt) { const m = limitMph(), v = Math.hypot(P.vx, P.vz) * 2.2
 function limitShown() { const m = limitMph(); return KPH() ? Math.round(m * 1.609 / 5) * 5 : m; }
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 function compassDir() { const deg = (Math.atan2(Math.sin(P.th), -Math.cos(P.th)) * 180 / Math.PI + 360) % 360; return COMPASS[Math.round(deg / 45) % 8]; }            // the map is north-up with north at -z
+let photo = false, photoT = 0;
 function hud(dt) {
   const W0 = hudC.width, H0 = hudC.height, k = clamp(Math.min(W0 / 1100, H0 / 760) * HUDS[SAVE.hudS || 0].m, 0.5, 1.5), W = W0 / k, H = H0 / k; hudK = k; hits = [];
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W0, H0); g.setTransform(k, 0, 0, k, 0, 0);
-  { const sv = mode === 'play' ? 'visible' : 'hidden'; if (touchEl.style.visibility !== sv) touchEl.style.visibility = sv; }            // touch buttons only while driving
+  { const sv = mode === 'play' && !photo ? 'visible' : 'hidden'; if (touchEl.style.visibility !== sv) touchEl.style.visibility = sv; }            // touch buttons only while driving
+  if (photo && mode !== 'play') photo = false;
+  if (photo) { photoT += dt; if (photoT < 3) { g.globalAlpha = Math.min(1, 3 - photoT); text('photo mode: ` brings the hud back', W / 2, H - 30, 14, INK, 'center', 700); g.globalAlpha = 1; } return; }            // photo mode: nothing on screen but the city
   if (mode === 'menu') {
     g.fillStyle = 'rgba(12,18,26,.35)'; g.fillRect(0, 0, W, H);
     g.lineJoin = 'round'; g.font = `800 92px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(15,20,28,.8)'; g.lineWidth = 10; g.strokeText('fog city cab', W / 2, H / 2 - 110); g.fillStyle = INK; g.fillText('fog city cab', W / 2, H / 2 - 110);
