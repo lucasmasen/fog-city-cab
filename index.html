@@ -1096,7 +1096,7 @@ function stepRent(dt) {
   toast(money < 0 ? 'rent day: -$' + r + ', you are in the red. take some fares' : 'rent day: -$' + r + ' for the parking spot', money < 0 ? '#ff6b61' : '#ffd872'); saveGame();
 }
 if (typeof SAVE.rest !== 'number') SAVE.rest = 0;            // seconds of driving left on the "rested" bonus
-const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank and the pump crew fixes the body overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }];
+const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank and the pump crew fixes the body overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }];
 const hasFlat = k => !!(SAVE.flat && SAVE.flat[k]);
 const TODB = [0, 0.2, 0.1], TODN = ['', 'rush hour', 'night owls'];            // the sunset preset is rush hour: commuters pay more; night riders tip the late shift a little extra
 const todBonus = () => TODB[timeIdx] || 0;
@@ -1156,12 +1156,12 @@ const STATIONS = [['soma pumps', 37.7770, -122.4050], ['richmond pumps', 37.7800
 ].map(([name, la, lo]) => { const [x, z] = XZ(la, lo), k = nearestNode(x, z); return { name, x: nodes[k][0], z: nodes[k][1] }; });
 function fuelHint() { const n = nearestStation(); return n ? ': ' + n.st.name + ' is ' + (n.d > 1000 ? longDist(n.d) : Math.round(n.d) + ' m') + ' away' : ''; }            // the low fuel toast says where the closest pump is
 function nearestStation() { let b = null, bd = 1e9; for (const t of STATIONS) { const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < bd) { bd = d; b = t; } } return b && { st: b, d: bd }; }
-const FUEL_PRICE = 2;            // dollars a litre
+const fuelPrice = () => hasFlat('card') ? 1.7 : 2;            // dollars a litre (a fuel card takes 15% off)
 let fillL = 0, fillCost = 0, repPct = 0, repCost = 0;
 const REPAIR_PRICE = 3;            // dollars a percent of body, done by the pump crew while you wait
 function stepPump(dt) {            // park by the pumps and the tank fills by itself, a few litres a second
   const n = nearestStation(), cap = tankCap(), at = n && n.d < 32 && Math.hypot(P.vx, P.vz) < 2 && P.air < 0.05;
-  if (at && fuel < cap - 0.05 && money >= FUEL_PRICE) { const l = Math.min(cap - fuel, 4 * dt, money / FUEL_PRICE); fuel += l; money -= l * FUEL_PRICE; fillL += l; fillCost += l * FUEL_PRICE; if (Math.floor(fillL * 4) !== Math.floor((fillL - l) * 4)) tone(300 + 140 * fuel / cap, 0.05, 'square', 0.02); }
+  if (at && fuel < cap - 0.05 && money >= fuelPrice()) { const l = Math.min(cap - fuel, 4 * dt, money / fuelPrice()); fuel += l; money -= l * fuelPrice(); fillL += l; fillCost += l * fuelPrice(); if (Math.floor(fillL * 4) !== Math.floor((fillL - l) * 4)) tone(300 + 140 * fuel / cap, 0.05, 'square', 0.02); }
   if (at && hull < 99.9 && money >= REPAIR_PRICE) { const r = Math.min(100 - hull, 8 * dt, money / REPAIR_PRICE); hull += r; money -= r * REPAIR_PRICE; repPct += r; repCost += r * REPAIR_PRICE; if (Math.floor(repPct * 2) !== Math.floor((repPct - r) * 2)) tone(180 + 2 * hull, 0.05, 'square', 0.02); if (hull > 60) hullWarn = Math.min(hullWarn, 0); }
   else if (repPct > 0.5) { toast('repaired ' + Math.round(repPct) + '%  -$' + Math.round(repCost), '#9fd0ff'); chime(600); saveGame(); repPct = repCost = 0; }
   else if (fillL > 0.2) { toast('filled ' + Math.round(fillL) + ' L  -$' + Math.round(fillCost), '#9fd0ff'); chime(560); saveGame(); fillL = fillCost = 0; }
