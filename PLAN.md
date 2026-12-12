@@ -85,3 +85,4 @@ none
 2026-12-11 15h Pacific: sell cars in the garage (half price), lost property side job (rider leaves an item, return it to a landmark, hud + minimap pin, career count), readme. 4 commits (syntax-checked only; quota 4).
 2026-12-11 16h Pacific: six more badges (16 total), fuel card furniture (-15% pump fuel), home trophy shelf, readme. 3 commits (syntax-checked only; quota 3).
 2026-12-11 17h Pacific: fareFor() refactor of the fare formula, live fare in dollars on the hud during rides, readme. 3 commits (syntax-checked only; quota 3).
+2026-12-11 18h Pacific: taxi meter tick every 60 m with a rider aboard, pause screen toggle (B), readme. 3 commits (syntax-checked only; quota 3).
