@@ -985,7 +985,7 @@ function makeCar(color, kind, taxi, opt) {
   grp.userData = { tl, wheels, r: sp.r, L: sp.L, W: sp.W, ext: [paint, rest] };
   { const b = new THREE.Mesh(BLOBGEO, BLOBMAT); b.scale.set(sp.W * 1.45, 1, sp.L * 1.22); b.position.y = 0.05; b.renderOrder = 1; grp.add(b); grp.userData.blob = b; }
   if (taxi && taxi !== 'meplain') {
-    const sg = SIGNS[(typeof SAVE !== 'undefined' && SAVE.sign) | 0] || SIGNS[0], sign = new THREE.Mesh(new THREE.BoxGeometry(sg.w, sg.h, sg.d), new THREE.MeshBasicMaterial({ color: sg.c })); sign.position.set(0, G.top + sp.cab[2] + sg.h / 2 + 0.07, -0.3); grp.add(sign); grp.userData.ext.push(sign);
+    const sg = SIGNS[(typeof SAVE !== 'undefined' && SAVE.sign) | 0] || SIGNS[0], sign = new THREE.Mesh(new THREE.BoxGeometry(sg.w, sg.h, sg.d), new THREE.MeshBasicMaterial({ color: sg.c })); sign.position.set(0, G.top + sp.cab[2] + sg.h / 2 + 0.07, -0.3); sign.userData.lit = sg.c; if (taxi === 'me') grp.userData.sign = sign; grp.add(sign); grp.userData.ext.push(sign);
     const ck = []; for (let k = 0; k < 14; k++) ck.push([bx(sp.W + 0.02, 0.07, 0.11, 0, G.h0 + sp.bh * 0.62 + (k % 2) * 0.07, -1.5 + k * 0.22), 0x17181b]);
     const st = new THREE.Mesh(mergeGeo(ck), wheelMat); grp.add(st); grp.userData.ext.push(st);
   }
@@ -2122,6 +2122,7 @@ function stepCar(dt) {
     P.shv = (P.shv || 0) + (-95 * (P.tf ? P.tf.stiff : 1) * (P.sh || 0) - 10 * (P.tf ? P.tf.damp : 1) * (P.shv || 0) + rough * 6 * (P.tf ? P.tf.harsh : 1)) * dt; P.sh = clamp((P.sh || 0) + P.shv * dt, -0.17, 0.12);
     car.rotation.x += P.spx; car.rotation.z += P.spz; }
   car.userData.tl.color.set(P.brake > 0.1 || hb ? 0xff4033 : P.rev ? 0xf2f2f2 : 0x8a1f1b);
+  { const sgn = car.userData.sign; if (sgn) { const busy = job && (job.stage === 'drop'); sgn.material.color.setHex(busy ? 0x3a3426 : sgn.userData.lit); } }            // the roof light goes dark while a rider is aboard, like a real cab
   car.userData.cock.visible = cam === 3; for (const m of car.userData.ext) m.visible = cam !== 3; car.userData.wheel.rotation.z = P.steer * 1.4;
   for (const w of car.userData.wheels) { w.pivot.rotation.z = (w.pivot.position.x < 0 ? -1 : 1) * (P.tf ? (w.front ? P.tf.camF : P.tf.camR) : 0) * 0.04; w.mesh.rotation.x += (P.burn && !w.front ? 55 * dt : vf * dt / car.userData.r); if (w.front) w.pivot.rotation.y = P.steer * (P.tf ? P.tf.lock : 1) * 0.52 / (1 + Math.abs(vf) / 30); }
   stepAudio(dt, vf, vl, fly || P.burn);
