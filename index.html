@@ -1118,6 +1118,12 @@ const BADGES = [
   { id: 'miles', n: 'long way round', d: 'drive 20 miles', f: () => ST.meters >= 32187 },
   { id: 'days3', n: 'regular shift', d: 'play 3 days in a row', f: () => (SAVE.streakN || 0) >= 3 },
   { id: 'rated', n: 'top rated', d: 'reach a 4.6 driver rating', f: () => SAVE.rate.v >= 4.6 },
+  { id: 'tips200', n: 'generous crowd', d: 'collect $200 in tips', f: () => (ST.tips || 0) >= 200 },
+  { id: 'wet5', n: 'rain or shine', d: 'finish 5 fares in rain or a storm', f: () => (ST.wetFares || 0) >= 5 },
+  { id: 'lost3', n: 'finders keepers, not', d: 'return 3 lost items', f: () => (ST.lostRet || 0) >= 3 },
+  { id: 'city10', n: 'local guide', d: 'visit 10 landmarks', f: () => Object.keys(SAVE.vis || {}).length >= 10 },
+  { id: 'garage3', n: 'small fleet', d: 'own 3 cars', f: () => SAVE.owned.length >= 3 },
+  { id: 'miles100', n: 'road warrior', d: 'drive 100 miles', f: () => ST.meters >= 160934 },
 ];
 function badgeCheck() { const have = SAVE.badges || (SAVE.badges = {}); let n = 0; for (const b of BADGES) if (!have[b.id] && b.f()) { have[b.id] = dayKey(); money += 25; ST.earned += 25; shiftEarn += 25; setTimeout(() => toast('badge: ' + b.n + '  +$25', '#ffd24a'), 4200 + n * 3400); n++; } }
 // daily play streak: the first fare of each day pays $10 per day in a row (up to 7 days); skipping a day starts over
