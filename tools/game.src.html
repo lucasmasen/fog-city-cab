@@ -1668,7 +1668,7 @@ function resetComfort() { SAVE.hudS = 0; SAVE.camD = 0; SAVE.steerS = 0; SAVE.no
 const STEERS = [{ n: 'normal', m: 1 }, { n: 'sharp', m: 1.6 }, { n: 'soft', m: 0.65 }]; function cycleSteer() { SAVE.steerS = ((SAVE.steerS || 0) + 1) % STEERS.length; saveGame(); chime(500); }
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
-let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['`', 'photo mode: hide the hud'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['comma  period', 'turn signal left, right (again to cancel)'], ['slash', 'hazard lights (both signals, stay on)'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['I', 'turn down a rider before boarding (rating -0.04)'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause (there: T steering, Y camera distance, X reset comfort)']];
+let pauseHelp = false, pauseBind = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['`', 'photo mode: hide the hud'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['comma  period', 'turn signal left, right (again to cancel)'], ['slash', 'hazard lights (both signals, stay on)'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['I', 'turn down a rider before boarding (rating -0.04)'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause (there: T steering, Y camera distance, X reset comfort)']];
 let meterD = 0; let summ = null; let money = 0, trips = 0, job = null, mode = 'menu', cam = (SAVE.cam >= 0 && SAVE.cam < 5) ? SAVE.cam : 0, shake = 0, rideT = 0, band = 5;
 const toastQ = [], pax = peds[PAX], leaver = peds[LEAVER];
 const mark = (() => {
@@ -1817,9 +1817,24 @@ function stepJob(dt) {
 const keys = {};
 const USED = ['Comma', 'Period', 'Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyU', 'KeyC', 'KeyF'];
 const ALIAS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
-addEventListener('keydown', e => { const c = ALIAS[e.code] || e.code; if (USED.includes(c) || ALIAS[e.code]) e.preventDefault(); if (!e.repeat) press(c); keys[c] = true; });
+// drive key rebinding: SAVE.bind maps a drive action (KeyW gas, KeyS brake, KeyA left, KeyD right, Space handbrake) to the key you chose; it only applies while driving
+const BINDABLE = [['KeyW', 'gas'], ['KeyS', 'brake / reverse'], ['KeyA', 'steer left'], ['KeyD', 'steer right'], ['Space', 'handbrake']];
+const BIND_TAKEN = ['Escape', 'Enter', 'Backquote', 'Comma', 'Period', 'Slash', 'Minus', 'Equal', 'KeyB', 'KeyC', 'KeyE', 'KeyF', 'KeyG', 'KeyH', 'KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyM', 'KeyN', 'KeyO', 'KeyP', 'KeyQ', 'KeyR', 'KeyT', 'KeyU', 'KeyV', 'KeyX', 'KeyY', 'KeyZ'];
+let rebindIdx = -1;
+const keyName = c => c === 'Space' ? 'space' : /^Key./.test(c) ? c.slice(3) : /^Digit./.test(c) ? c.slice(5) : c.replace('Arrow', 'arrow ').toLowerCase();
+const helpKey = (i, d) => !SAVE.bind || i > 3 ? d : i === 0 ? keyName(boundKey('KeyW')) + ' / up' : i === 1 ? keyName(boundKey('KeyS')) + ' / down' : i === 2 ? keyName(boundKey('KeyA')) + ' ' + keyName(boundKey('KeyD')) + ' / left right' : keyName(boundKey('Space'));
+const boundKey = a => (SAVE.bind && SAVE.bind[a]) || a;
+function mapKey(code, any) { const b = SAVE.bind; if (ALIAS[code] || !b || (mode !== 'play' && !any)) return ALIAS[code] || code; for (const a in b) if (b[a] === code) return a; return b[code] ? 'Dead' : code; }
+function setBind(a, code) {
+  const b = SAVE.bind || (SAVE.bind = {}), cur = boundKey(a);
+  for (const o of BINDABLE) if (o[0] !== a && boundKey(o[0]) === code) b[o[0]] = cur;                // the key was in use by another action: swap
+  b[a] = code; for (const k in b) if (b[k] === k) delete b[k]; saveGame();
+}
+addEventListener('keydown', e => {
+  if (rebindIdx >= 0 && mode === 'pause') { e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') { rebindIdx = -1; chime(400); } else if (!BIND_TAKEN.includes(e.code) && !ALIAS[e.code]) { setBind(BINDABLE[rebindIdx][0], e.code); rebindIdx = -1; chime(620); } else chime(260); return; }
+  const c = mapKey(e.code); if (USED.includes(c) || ALIAS[e.code]) e.preventDefault(); if (!e.repeat) press(c); keys[c] = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); } });            // switching tabs pauses the drive
-addEventListener('keyup', e => { keys[ALIAS[e.code] || e.code] = false; });
+addEventListener('keyup', e => { keys[ALIAS[e.code] || e.code] = false; keys[mapKey(e.code, true)] = false; });
 // touch controls: on-screen buttons feed the same keys as the keyboard (shown on the first touch, so a laptop never sees them)
 const touchEl = document.createElement('div'); touchEl.id = 'touch';
 { const B = [['KeyA', '\u25C0', 'big', 'left:18px;bottom:22px'], ['KeyD', '\u25B6', 'big', 'left:116px;bottom:22px'], ['KeyW', 'gas', 'big', 'right:18px;bottom:22px'], ['KeyS', 'brake', 'mid', 'right:112px;bottom:22px'], ['Space', 'hand', 'mid', 'right:112px;bottom:92px'],
@@ -2012,11 +2027,13 @@ let revBeepT = 0;
 const beep = () => tone(1000, 0.14, 'square', 0.018);
 let sig = 0, sigT = 0, sigOn = false, sigTurned = false;            // turn signal: 0 off, 1 left, 2 right; cancels itself after 20 s
 function setSig(v) { sig = v; sigT = v === 3 ? 1e9 : v ? 20 : 0; sigOn = !!v; sigTurned = false; }
-function resumeDrive() { mode = 'play'; pauseHelp = false; chime(440); }
+function resumeDrive() { mode = 'play'; pauseHelp = false; pauseBind = false; rebindIdx = -1; chime(440); }
 addEventListener('click', e => { if (mode === 'menu') { audio(); mode = 'play'; chime(440); return; } if (mode !== 'pause') return; audio(); const mx = e.clientX / hudK, my = e.clientY / hudK; for (const h of hits) if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) { h.fn(mx, my); return; } });            // the pause screen and title can be clicked too
 function press(code) {
   audio();
   if (mode === 'garage') { if (code === 'KeyP' || code === 'KeyO' || code === 'KeyL' || code === 'Escape') closeGarage(); return; }
+  if (mode === 'pause' && pauseBind) { const n = +String(code).replace('Digit', ''); if (n >= 1 && n <= BINDABLE.length) { rebindIdx = n - 1; chime(520); } else if (code === 'KeyD') { SAVE.bind = {}; saveGame(); chime(480); } else if (code === 'KeyH' || code === 'KeyB' || code === 'Escape') { pauseBind = false; rebindIdx = -1; chime(480); } return; }
+  if (mode === 'pause' && pauseHelp && code === 'KeyB') { pauseBind = true; chime(480); return; }
   if (mode === 'pause' && (code === 'KeyA' || code === 'KeyD')) { vol = clamp(Math.round((vol + (code === 'KeyD' ? 0.1 : -0.1)) * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); return; }
   if (mode === 'pause' && (code === 'KeyW' || code === 'KeyS')) { setRvol(SAVE.rvol + (code === 'KeyW' ? 0.1 : -0.1)); return; }
   if (mode === 'pause' && code === 'KeyR') { radSet(radIdx + 1, true); return; }
@@ -2348,7 +2365,11 @@ function hud(dt) {
     g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 310); panel(px, py, pw, 668);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
     text('hud size: ' + HUDS[SAVE.hudS || 0].n + ' (U)', px + pw - 32, py + 30, 12, '#ffcc4d', 'right', 700); hits.push({ x: px + pw - 200, y: py + 16, w: 170, h: 20, fn: cycleHudSize });
-    if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(r[0], px + 32, py + 124 + i * 18.2, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 18.2, 15, INK, 'left', 600); }); text('gamepad: right trigger gas, left trigger brake, left stick steer, A handbrake, X horn, Y camera, bumpers look back / beams, start pause', px + 32, py + 520, 11, DIM, 'left', 600); btn(px + 32, py + 538, (pw - 76) / 2, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + pw / 2 + 6, py + 538, (pw - 76) / 2 + 38, 40, 'resume (esc)', resumeDrive, true); return; }
+    if (pauseBind) { text('drive keys', px + 32, py + 100, 13, DIM, 'left', 700); text('press 1 to 5 (or click a row), then the key you want. arrow keys always work too.', px + 32, py + 124, 12, DIM, 'left', 600);
+      BINDABLE.forEach((r, i) => { const y = py + 160 + i * 52, on = rebindIdx === i; g.fillStyle = on ? 'rgba(255,204,77,.22)' : 'rgba(255,255,255,.07)'; g.fillRect(px + 32, y, pw - 64, 42); text((i + 1) + '   ' + r[1], px + 46, y + 27, 17, INK, 'left', 700); text(on ? 'press a key...' : keyName(boundKey(r[0])), px + pw - 46, y + 27, 17, '#ffcc4d', 'right', 800); hits.push({ x: px + 32, y, w: pw - 64, h: 42, fn: () => { rebindIdx = i; chime(520); } }); });
+      text('esc cancels while waiting. keys the game already uses are refused. a key already used by another drive action swaps with it.', px + 32, py + 440, 11, DIM, 'left', 600);
+      btn(px + 32, py + 538, (pw - 76) / 2, 40, 'defaults (D)', () => { SAVE.bind = {}; saveGame(); chime(480); }); btn(px + pw / 2 + 6, py + 538, (pw - 76) / 2 + 38, 40, 'back (H)', () => { pauseBind = false; rebindIdx = -1; chime(480); }, true); return; }
+    if (pauseHelp) { text('controls', px + 32, py + 100, 13, DIM, 'left', 700); HELP.forEach((r, i) => { text(helpKey(i, r[0]), px + 32, py + 124 + i * 18.2, 15, '#ffcc4d', 'left', 800); text(r[1], px + 190, py + 124 + i * 18.2, 15, INK, 'left', 600); }); text('gamepad: right trigger gas, left trigger brake, left stick steer, A handbrake, X horn, Y camera, bumpers look back / beams, start pause', px + 32, py + 520, 11, DIM, 'left', 600); { const bw = (pw - 76) / 3; btn(px + 32, py + 538, bw, 40, 'back (H)', () => { pauseHelp = false; chime(480); }); btn(px + 44 + bw, py + 538, bw, 40, 'drive keys (B)', () => { pauseBind = true; chime(480); }); btn(px + 56 + bw * 2, py + 538, bw, 40, 'resume (esc)', resumeDrive, true); } return; }
     const hr = Math.floor(ST.secs / 3600), mn = Math.floor(ST.secs / 60) % 60;
     const rows = [['rides finished', String(ST.fares)], ['total earned', '$' + Math.round(ST.earned)], ['tips for smooth rides', '$' + ST.tips], ['best fare', ST.best ? '$' + ST.best : '-'], ['best speed bonus', ST.bestMult ? ST.bestMult.toFixed(1) + 'x' : '-'], ['distance driven', longDist(ST.meters)], ['time at the wheel', hr + 'h ' + String(mn).padStart(2, '0') + 'm'], ['pedestrians hit', String(ST.ped)], ['rent paid', '$' + Math.round(SAVE.rentPaid)]];
     text('your career', px + 32, py + 104, 13, DIM, 'left', 700); text('units: ' + (KPH() ? 'km/h' : 'mph') + ' (I)', px + pw - 32, py + 104, 13, '#ffcc4d', 'right', 700); hits.push({ x: px + pw - 160, y: py + 90, w: 140, h: 22, fn: () => { SAVE.kph = !SAVE.kph; saveGame(); chime(500); } }); rows.forEach((r, i) => { text(r[0], px + 32, py + 140 + i * 33, 18, INK, 'left', 600); text(r[1], px + pw - 32, py + 140 + i * 33, 18, '#ffcc4d', 'right', 800); });
