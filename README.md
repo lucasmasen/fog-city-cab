@@ -101,6 +101,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Hourly pace: the fare card shows what the ride paid, tip included, as dollars per hour of driving.
 - Shift pace: the home screen's this shift section shows your earnings per hour of driving once you have driven two minutes.
 - Compass: the street name on the hud is followed by the direction you are heading (N, NE, E and so on), matching the north-up big map.
+- Driving tips: a new driver gets a few short blue tips, one at a time and once each (how to drive, what the green marker is, map and camera keys, phone and garage keys, fuel pumps). G on the pause screen turns tips off, or back on to replay them.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
 ## Edit
