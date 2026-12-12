@@ -37,7 +37,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 ## Features
 
 - The real streets, buildings and hills of San Francisco, with traffic, streetcars, cyclists, pedestrians and working traffic lights.
-- Taxi fares with speed-based pay, streaks and a fare summary card after every drop-off.
+- Taxi fares with speed-based pay, streaks and a fare summary card after every drop-off (time, speed bonus, tip, average speed).
 - Garage with several cars that cost fare money, paint, upgrades with before/after stats, a nicer interior for bigger tips, rims, window tint, side-stripe liveries, roof sign styles (the roof light goes dark while a rider is aboard), handling tunes, a cab level, and a 60-second test drive for cars you have not bought.
 - Home base: stop the cab and press O (or the home button) to see your shift and rent, sleep till morning to end the shift and start rested (+8% fares for 5 minutes of driving), and buy furniture: a comfy bed (sleep refuels and repairs), an espresso machine (longer, bigger rested bonus) and a better lease (-15% rent).
 - Fuel: the tank drains with throttle and speed, a gauge sits beside the speedo, 12 pump spots (orange F on the minimap) refill the tank when you park beside them for $2 a litre ($1.70 with the fuel card from home), an empty tank cuts the engine, and the garage sells a bigger fuel tank.
