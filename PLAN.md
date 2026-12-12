@@ -92,3 +92,4 @@ none
 2026-12-11 22h Pacific: reverse beep while backing up, blue dash lamp for high beams, readme. 2 commits (syntax-checked only; quota 3, stopped short: remaining roadmap items need a real browser).
 2026-12-11 23h Pacific: top speed career stat on the phone, two new badges (lead foot, gentle driver; 18 total), readme. 2 commits (syntax-checked only; quota 5, stopped short: remaining roadmap items need a real browser).
 2026-12-12 08h Pacific: compass heading on the hud street line, dollars per hour on the fare card, shift pace card on the home screen, readme. 4 commits (syntax-checked only; quota 4).
+2026-12-12 09h Pacific: per-day earnings log, last-7-days bar chart and best-day card on the phone career tab, readme. 4 commits (syntax-checked only; quota 4).

@@ -90,6 +90,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Camera shake after crashes can be turned off with V on the pause screen (or click the line); it is saved.
 - Daily streak: the first fare you finish each day pays a streak bonus of $10 per day in a row (up to $70). Miss a day and it starts over.
 - Badges: ten milestones (first fare, 10/50/100 rides, $1,000 and $10,000 earned, on-time streak, 20 miles, a 3-day streak, top rated) unlock once each, pay $25 and are listed under badges on the phone career tab.
+- Weekly earnings: the phone career tab draws a bar chart of what you earned each of the last 7 days (today highlighted), with the week total and your best day. A best-day card shows your record for one calendar day.
 - Top speed: the phone career tab shows your fastest speed ever. Two more badges use it and your record: lead foot (reach 100 mph) and gentle driver (25 rides without hitting a pedestrian).
 - Pause screen with volume and graphics quality; the game also pauses when you switch tabs.
 - Performance watch: while you drive the game averages its frame rate every 4 seconds, shows the fps next to graphics quality on the pause screen, and if it stays under about 24 fps for two checks it steps the graphics down one notch with a toast. Turn that off with F (or click the line) on the pause screen.
