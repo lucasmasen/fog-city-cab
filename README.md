@@ -21,6 +21,7 @@ Drive to the person waving, stop next to them, then take them where they want to
 | M | big map (- / + zoom) |
 | E | horn |
 | comma, period | turn signal left, right (it clicks off after the turn, or press again to cancel) |
+| slash | hazard lights: both signals flash until you press it again |
 | F, G, H | time of day, weather, high beams |
 | B, P | change car, garage (paint, upgrades, tunes) |
 | O | home (when stopped): shift recap, sleep, furniture |
