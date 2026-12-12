@@ -83,3 +83,4 @@ none
 2026-12-11 13h Pacific: pause screen comfort settings (keyboard steering response T, chase camera distance Y), camera choice remembered, readme. 4 commits (syntax-checked only; quota 4).
 2026-12-11 14h Pacific: new best fare badge on the fare card, pause screen reset comfort settings (X), readme. 3 commits (syntax-checked only; quota 4, stopped short: remaining roadmap items need a real browser).
 2026-12-11 15h Pacific: sell cars in the garage (half price), lost property side job (rider leaves an item, return it to a landmark, hud + minimap pin, career count), readme. 4 commits (syntax-checked only; quota 4).
+2026-12-11 16h Pacific: six more badges (16 total), fuel card furniture (-15% pump fuel), home trophy shelf, readme. 3 commits (syntax-checked only; quota 3).
