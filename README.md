@@ -60,6 +60,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Calm rides earn a tip: no crashes and no hard braking while you have a passenger pays up to 30% extra.
 - Live fare: while a rider is on board the hud shows what the fare is worth right now in dollars, next to the speed multiplier. It drops if you dawdle and climbs when you hurry, and includes every bonus on the ride (before tip).
 - Riders sometimes comment on the weather a few seconds into a ride when it is foggy, raining or stormy.
+- Wipers swish while it rains, faster in a storm.
 - Passengers have personalities (chatty, quiet, hurried, tourist, grumpy, cheery): they greet you, react to crashes and hard braking, say goodbye, and tip differently.
 - Tourist tours: about one rider in six is a tourist who wants a landmark stop first. Park at the stop, they snap photos for a few seconds, then you drive on to their final destination. The whole tour pays 25% more.
 - In-a-hurry fares: some riders are late. The par time is about 28% shorter and the fare pays 35% more.
