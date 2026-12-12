@@ -1004,6 +1004,8 @@ function makeCar(color, kind, taxi, opt) {
     const hood = new THREE.Mesh(new THREE.BoxGeometry(sp.W * 0.96, 0.05, 1.45), PAINT[color]); hood.position.set(0, G.top - 0.02, 1.55); cock.add(hood);
     headLamp = new THREE.SpotLight(0xfff2cc, 0, 95, 0.5, 0.6, 1.5); headLamp.position.set(0, 1.0, 2.1); headLamp.target.position.set(0, -0.6, 40); grp.add(headLamp, headLamp.target);
     cock.visible = false; grp.add(cock); grp.userData.cock = cock; grp.userData.wheel = wheel;
+    { const bl = [0, 1].map(() => new THREE.MeshBasicMaterial({ color: 0x4a3208 })); grp.userData.blk = bl;            // turn signals: [0] left (+x), [1] right (-x), a lamp at each end
+      [1, -1].forEach((sx, i) => { for (const [z, h] of [[sp.L / 2 + 0.012, 0.5], [-sp.L / 2 - 0.012, 0.52]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.04), bl[i]); m.position.set(sx * (sp.W / 2 - 0.1), G.h0 + sp.bh * h, z); grp.add(m); } }); }
   }
   if (taxi !== 'me' && taxi !== 'meplain') { const bm = new THREE.Mesh(new THREE.PlaneGeometry(sp.W * 2.2, 11).rotateX(-Math.PI / 2).translate(0, 0.08, sp.L / 2 + 4.6), beamMat); bm.visible = beamMat.opacity > 0; grp.add(bm); BEAMS.push(bm); }            // a pool of headlight on the road at night
   grp.rotation.order = 'YXZ'; return grp;
@@ -1644,7 +1646,7 @@ function resetComfort() { SAVE.hudS = 0; SAVE.camD = 0; SAVE.steerS = 0; SAVE.no
 const STEERS = [{ n: 'normal', m: 1 }, { n: 'sharp', m: 1.6 }, { n: 'soft', m: 0.65 }]; function cycleSteer() { SAVE.steerS = ((SAVE.steerS || 0) + 1) % STEERS.length; saveGame(); chime(500); }
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
-let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['I', 'turn down a rider before boarding (rating -0.04)'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause (there: T steering, Y camera distance, X reset comfort)']];
+let pauseHelp = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['comma  period', 'turn signal left, right (again to cancel)'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['I', 'turn down a rider before boarding (rating -0.04)'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause (there: T steering, Y camera distance, X reset comfort)']];
 let meterD = 0; let summ = null; let money = 0, trips = 0, job = null, mode = 'menu', cam = (SAVE.cam >= 0 && SAVE.cam < 5) ? SAVE.cam : 0, shake = 0, rideT = 0, band = 5;
 const toastQ = [], pax = peds[PAX], leaver = peds[LEAVER];
 const mark = (() => {
@@ -1791,7 +1793,7 @@ function stepJob(dt) {
 
 // ---------------------------------------------------------------- input and sound
 const keys = {};
-const USED = ['Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyU', 'KeyC', 'KeyF'];
+const USED = ['Comma', 'Period', 'Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyU', 'KeyC', 'KeyF'];
 const ALIAS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
 addEventListener('keydown', e => { const c = ALIAS[e.code] || e.code; if (USED.includes(c) || ALIAS[e.code]) e.preventDefault(); if (!e.repeat) press(c); keys[c] = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); } });            // switching tabs pauses the drive
@@ -1982,6 +1984,8 @@ function stepRadio(dt) {
   if (radT < now - 0.4) radT = now + 0.05;            // the tab slept: skip ahead instead of playing a burst
   while (radT < now + 0.3) { R.step(radN, radT, radBus); radT += 60 / R.bpm / 4; radN++; }
 }
+let sig = 0, sigT = 0, sigOn = false;            // turn signal: 0 off, 1 left, 2 right; cancels itself after 20 s
+function setSig(v) { sig = v; sigT = v ? 20 : 0; sigOn = !!v; }
 function resumeDrive() { mode = 'play'; pauseHelp = false; chime(440); }
 addEventListener('click', e => { if (mode === 'menu') { audio(); mode = 'play'; chime(440); return; } if (mode !== 'pause') return; audio(); const mx = e.clientX / hudK, my = e.clientY / hudK; for (const h of hits) if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) { h.fn(mx, my); return; } });            // the pause screen and title can be clicked too
 function press(code) {
@@ -2011,6 +2015,7 @@ function press(code) {
   if (code === 'KeyF') { setTime((timeIdx + 1) % 3); if (mode === 'play' && todBonus() > 0) toast(TODN[timeIdx] + ': fares pay +' + Math.round(todBonus() * 100) + '%', '#ffd872'); }
   if (code === 'KeyH') { highBeam = !highBeam; setTime(timeIdx); toast(highBeam ? 'high beams' : 'low beams', '#9fd0ff'); }
   if (code === 'KeyX') { const own = exOwned(garI); if (own.length < 2) { toast('exhaust: ' + EXH[exIdx].name + '  (buy more in the garage)', '#9fd0ff'); } else { exIdx = own[(own.indexOf(exIdx) + 1) % own.length]; (SAVE.ex || (SAVE.ex = {}))[garI] = exIdx; toast('exhaust: ' + EXH[exIdx].name, '#9fd0ff'); } }
+  if (mode === 'play' && (code === 'Comma' || code === 'Period')) { const v = code === 'Comma' ? 1 : 2; setSig(sig === v ? 0 : v); chime(sig ? 900 : 600); return; }
   if (code === 'KeyZ') { ambIdx = (ambIdx + 1) % AMB.length; try { localStorage.setItem('fogcab-amb', ambIdx); } catch (err) {} toast('traffic noise: ' + AMB[ambIdx].name, '#9fd0ff'); }
   if (code === 'KeyG') { weather = (weather + 1) % WEATHER.length; setTime(timeIdx); toast('weather: ' + WEATHER[weather] + (mode === 'play' && wxBonus() > 0 ? '  (' + wxName() + ': fares +' + Math.round(wxBonus() * 100) + '%)' : ''), '#9fd0ff'); }
   if (code === 'KeyN') { muted = !muted; if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-mute', muted ? '1' : '0'); } catch (err) {} toast(muted ? 'sound off' : 'sound on', '#9fd0ff'); }
@@ -2138,6 +2143,8 @@ const smkPts = new THREE.Points(smkGeo, smkMat); smkPts.frustumCulled = false; s
 const SKID = 520, skid = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x08080a, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -14, polygonOffsetUnits: -140 }), SKID); skid.frustumCulled = false; skid.count = 0; scene.add(skid);
 let skidN = 0, skidPrev = null, driftT = 0; const fxV = new THREE.Vector3(), fxM = new THREE.Matrix4(), fxQ = new THREE.Quaternion(), fxS = new THREE.Vector3();
 function stepFx(dt) {
+  if (sig && car.userData.blk) { sigT -= dt; if (sigT <= 0) setSig(0); else { const on = Math.floor(sigT * 3.2) % 2 === 0; if (on !== sigOn) { sigOn = on; if (on) tone(1250, 0.025, 'square', 0.014); } } }            // blinkers tick at about 1.6 flashes a second
+  if (car.userData.blk) car.userData.blk.forEach((m, i) => m.color.set(sig === i + 1 && sigOn ? 0xffb020 : 0x4a3208));
   smkMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
   const sp = Math.hypot(P.vx, P.vz), sliding = mode === 'play' && P.air < 0.05 && (P.burn || (P.slip > 0.25 && Math.abs(P.vl || 0) > 3.2) || (P.brake > 0.9 && sp > 17)), rear = car.userData.wheels.filter(w => !w.front).map(w => w.pivot.getWorldPosition(new THREE.Vector3()));
   if (weather >= 3 && mode === 'play' && P.air < 0.05 && sp > 7 && !P.tun) { smk.acc2 = (smk.acc2 || 0) + dt * Math.min(60, sp * 1.6); while (smk.acc2 > 1) { smk.acc2 -= 1; const w = rear[smk.n % 2], k = smk.n % SMK; smk.n++; smk.pos[k * 3] = w.x + (Math.random() - 0.5) * 0.5; smk.pos[k * 3 + 1] = w.y - 0.1; smk.pos[k * 3 + 2] = w.z + (Math.random() - 0.5) * 0.5; smk.life[k] = 0.55; smk.s[k] = 0.5; } }            // spray off the back wheels on a wet road
