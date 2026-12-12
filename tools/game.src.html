@@ -1110,6 +1110,7 @@ function stepHints(dt) {
   if (!H.job && !job && hintT > 10) return say1('job', 'a green marker is a rider. drive into it to pick them up, then follow the arrow to the drop-off');
   if (!H.map && hintT > 25 && job) return say1('map', 'M opens the big map, C changes the camera, R turns on the radio');
   if (!H.phone && ST.fares >= 1 && sp < 1) return say1('phone', 'stop and press L for your phone, O for home, P for the garage');
+  if (!H.garage && money >= 700 && ST.fares >= 2 && sp < 1) return say1('garage', 'you can afford an upgrade: P opens the garage for parts, paint and new cars');
   if (!H.fuel && fuel < 0.45 * tankCap() && ST.fares >= 1) return say1('fuel', 'orange F pins on the minimap are fuel pumps: park beside one to refill');
 }
 if (typeof SAVE.rest !== 'number') SAVE.rest = 0;            // seconds of driving left on the "rested" bonus
