@@ -29,7 +29,7 @@ roadmap:
 - [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
 - [ ] performance pass: keep 60fps on a normal laptop (done: fps readout on pause screen, auto-lower graphics when slow with toggle; left: profile draw calls and traffic/ped counts in a real browser)
 - [x] first-run driving tips (done 12/12: hints once each, G toggle on pause screen)
-- [ ] ideas next: speed limits with a gentle warning (done 12/12 11h: limit sign, warning, pause toggle; left: fines or a limit-obeying daily challenge), photo mode, key rebinding screen, airport run job (needs real browser check)
+- [ ] ideas next: speed limits with a gentle warning (done 12/12 11h: limit sign, warning, pause toggle; done 12/12 12h: law-abiding daily challenge, photo mode on backtick; left: fines), key rebinding screen, airport run job (needs real browser check)
 - [x] readme: what it is, how to play, controls, feature list, credits
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
@@ -97,3 +97,4 @@ none
 2026-12-12 09h Pacific: per-day earnings log, last-7-days bar chart and best-day card on the phone career tab, readme. 4 commits (syntax-checked only; quota 4).
 2026-12-12 10h Pacific: first-run driving tips (once each, saved, pause toggle G, garage hint), readme. 3 commits (syntax-checked only; quota 4, stopped short: remaining roadmap items need a real browser).
 2026-12-12 11h Pacific: speed limit sign on the hud by road class, gentle speeding warning (amber/red speedo, soft chime), pause toggle L, readme. 4 commits (syntax-checked only; quota 4).
+2026-12-12 12h Pacific: law-abiding daily challenge (fares with no speeding warning), photo mode (backtick hides the hud), controls page and readme. 4 commits (syntax-checked only; quota 4).
