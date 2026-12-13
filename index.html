@@ -1146,6 +1146,8 @@ const BADGES = [
   { id: 'close25', n: 'cool nerves', d: 'pull off 25 close calls with traffic', f: () => (ST.close || 0) >= 25 },
   { id: 'ped0', n: 'gentle driver', d: 'finish 25 rides without hitting anyone', f: () => ST.fares >= 25 && !ST.ped },
   { id: 'clean15', n: 'squeaky clean', d: 'finish 15 fares in a row with no ticket, red light or pedestrian hit', f: () => (ST.bestClean || 0) >= 15 },
+  { id: 'variety8', n: 'jack of all trades', d: 'finish 8 different kinds of special fare', f: () => Object.keys(SAVE.kinds || {}).filter(k => k !== 'standard' && SAVE.kinds[k] > 0).length >= 8 },
+  { id: 'long10', n: 'long haul hero', d: 'finish 10 long haul fares', f: () => ((SAVE.kinds || {})['long haul'] || 0) >= 10 },
   { id: 'miles100', n: 'road warrior', d: 'drive 100 miles', f: () => ST.meters >= 160934 },
 ];
 function badgeCheck() { const have = SAVE.badges || (SAVE.badges = {}); let n = 0; for (const b of BADGES) if (!have[b.id] && b.f()) { have[b.id] = dayKey(); money += 25; ST.earned += 25; shiftEarn += 25; setTimeout(() => toast('badge: ' + b.n + '  +$25', '#ffd24a'), 4200 + n * 3400); n++; } }
