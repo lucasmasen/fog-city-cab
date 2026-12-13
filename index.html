@@ -1151,6 +1151,10 @@ const BADGES = [
   { id: 'five5', n: 'five star run', d: 'get five stars on 5 rides in a row', f: () => (ST.bestFive || 0) >= 5 },
   { id: 'night20', n: 'night shift', d: 'finish 20 fares after dark', f: () => (ST.nightFares || 0) >= 20 },
   { id: 'miles100', n: 'road warrior', d: 'drive 100 miles', f: () => ST.meters >= 160934 },
+  { id: 'fares250', n: 'taxi legend', d: 'finish 250 rides', f: () => ST.fares >= 250 },
+  { id: 'k50', n: 'fog city tycoon', d: 'earn $50,000 in total', f: () => ST.earned >= 50000 },
+  { id: 'tips1000', n: 'tip jar', d: 'collect $1,000 in tips', f: () => (ST.tips || 0) >= 1000 },
+  { id: 'wet25', n: 'storm chaser', d: 'finish 25 fares in rain or a storm', f: () => (ST.wetFares || 0) >= 25 },
 ];
 function badgeCheck() { const have = SAVE.badges || (SAVE.badges = {}); let n = 0; for (const b of BADGES) if (!have[b.id] && b.f()) { have[b.id] = dayKey(); money += 25; ST.earned += 25; shiftEarn += 25; setTimeout(() => toast('badge: ' + b.n + '  +$25', '#ffd24a'), 4200 + n * 3400); n++; } }
 // daily play streak: the first fare of each day pays $10 per day in a row (up to 7 days); skipping a day starts over
