@@ -1117,7 +1117,7 @@ function stepHints(dt) {
   if (!H.fuel && fuel < 0.45 * tankCap() && ST.fares >= 1) return say1('fuel', 'orange F pins on the minimap are fuel pumps: park beside one to refill');
 }
 if (typeof SAVE.rest !== 'number') SAVE.rest = 0;            // seconds of driving left on the "rested" bonus
-const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank and the pump crew fixes the body overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }];
+const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank and the pump crew fixes the body overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }, { k: 'wax', n: 'wax and hose kit', d: 'the cab picks up dirt 40% slower, so riders tip well for longer', cost: 450 }];
 const hasFlat = k => !!(SAVE.flat && SAVE.flat[k]);
 const TODB = [0, 0.2, 0.1], TODN = ['', 'rush hour', 'night owls'];            // the sunset preset is rush hour: commuters pay more; night riders tip the late shift a little extra
 const todBonus = () => TODB[timeIdx] || 0;
@@ -1726,7 +1726,7 @@ const dirtTip = () => dirt > 40 ? 1 - 0.3 * (dirt - 40) / 60 : 1;            // 
 const WASH_PRICE = 0.15;            // dollars a percent, done by the pump crew while you wait
 function stepDirt(dt) {
   if (testBack >= 0) return; const sp = Math.hypot(P.vx, P.vz);
-  dirt = Math.min(100, dirt + sp * dt * 0.005 * (weather === 4 ? 3 : weather === 3 ? 2 : 1));
+  dirt = Math.min(100, dirt + sp * dt * 0.005 * (hasFlat('wax') ? 0.6 : 1) * (weather === 4 ? 3 : weather === 3 ? 2 : 1));
   if (dirt > 75 && dirtWarn < 2) { dirtWarn = 2; toast('the cab is filthy: riders tip less. wash it at the pumps', '#ffd872'); } else if (dirt > 40 && dirtWarn < 1) { dirtWarn = 1; toast('the cab is getting grubby: a wash at the pumps helps tips', '#ffd872'); }
 }
 let hull = typeof SAVE.hull === 'number' ? clamp(SAVE.hull, 0, 100) : 100, hullWarn = 0;            // body condition, 100 = like new
