@@ -2655,6 +2655,7 @@ function drawPhone() {
   }
   if (pTab === 'you') {
   h += `<h3>daily challenges</h3><div class="grid">`; for (const q of SAVE.dc.q) h += `<div class="card${q.done ? ' on' : ''}">${q.done ? '\u2713 ' : ''}${dcDef(q).t(dcGoal(q))}<small>${q.done ? 'done, paid $' + dcPay(q) : q.p + ' of ' + dcGoal(q) + '  \u00b7  pays $' + dcPay(q)}</small></div>`; h += `</div>`;
+  h += `<h3>save backup</h3><div class="grid"><button class="card" data-a="bkcopy">copy save<small>puts your whole save on the clipboard</small></button><button class="card" data-a="bkload">load save<small>paste a copied save to restore it</small></button></div>`;
   }
   if (pTab === 'offers') h += offersTab();
   if (pTab === 'city') h += cityGuide();
@@ -2676,6 +2677,8 @@ gEl.addEventListener('click', e => {
   if (a === 'close') return closeGarage();
   if (a === 'ptab') { pTab = i; drawGarage(); return; }
   if (a === 'takeoffer') { const o = offers[+i]; if (!o) return; if (job && job.stage !== 'pickup') { toast('finish the fare you are on first', '#ffd872'); return; } if (job) clearJob(); newPickup(o); offers = []; closeGarage(); return; }
+  if (a === 'bkcopy') { saveGame(); const t = JSON.stringify(SAVE); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('save copied: keep it somewhere safe', '#7df0a0'), () => { prompt('Copy your save text (ctrl+c):', t); }); chime(540); return; }
+  if (a === 'bkload') { const t = prompt('Paste a copied save here. This replaces your current save.'); if (!t) return; let o = null; try { o = JSON.parse(t); } catch (err) {} if (!o || !Array.isArray(o.owned) || typeof o.money !== 'number') { toast('that is not a Fog City Cab save', '#ff9a8a'); chime(220); return; } try { localStorage.setItem('fogcab-save', JSON.stringify(o)); } catch (err) { return; } location.reload(); return; }
   if (a === 'refoffers') { rollOffers(); drawGarage(); return; }
   if (a === 'sleep') { sleepNow(); closeGarage(); return; }
   if (a === 'flat') { const q = FLAT.find(f => f.k === i); if (!q || hasFlat(i) || money < q.cost) return; money -= q.cost; (SAVE.flat || (SAVE.flat = {}))[i] = 1; chime(620); }
