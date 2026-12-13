@@ -1690,7 +1690,7 @@ function resetComfort() { SAVE.hudS = 0; SAVE.camD = 0; SAVE.steerS = 0; SAVE.no
 const STEERS = [{ n: 'normal', m: 1 }, { n: 'sharp', m: 1.6 }, { n: 'soft', m: 0.65 }]; function cycleSteer() { SAVE.steerS = ((SAVE.steerS || 0) + 1) % STEERS.length; saveGame(); chime(500); }
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
-let pauseHelp = false, pauseBind = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['`', 'photo mode: hide the hud (then Enter saves a picture)'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['comma  period', 'turn signal left, right (again to cancel)'], ['slash', 'hazard lights (both signals, stay on)'], ['semicolon', 'speed limiter: gas stops at the posted limit'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['I', 'turn down a rider before boarding (rating -0.04)'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause (there: T steering, Y camera distance, X reset comfort)']];
+let pauseHelp = false, pauseBind = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['`', 'photo mode: hide the hud (then [ ] zoom, Enter saves a picture)'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['comma  period', 'turn signal left, right (again to cancel)'], ['slash', 'hazard lights (both signals, stay on)'], ['semicolon', 'speed limiter: gas stops at the posted limit'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['I', 'turn down a rider before boarding (rating -0.04)'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause (there: T steering, Y camera distance, X reset comfort)']];
 let meterD = 0; let summ = null; let money = 0, trips = 0, job = null, mode = 'menu', cam = (SAVE.cam >= 0 && SAVE.cam < 5) ? SAVE.cam : 0, shake = 0, rideT = 0, band = 5;
 const toastQ = [], pax = peds[PAX], leaver = peds[LEAVER];
 const mark = (() => {
@@ -2127,7 +2127,8 @@ function press(code) {
   if (mode === 'play' && code === 'Semicolon') { limiterOn = !limiterOn; chime(limiterOn ? 900 : 600); toast(limiterOn ? 'speed limiter on: the gas stops at the posted limit' : 'speed limiter off', '#9fd0ff'); return; }
   if (mode === 'play' && code === 'Slash') { setSig(sig === 3 ? 0 : 3); chime(sig ? 900 : 600); toast(sig ? 'hazard lights on' : 'hazard lights off', '#ffb020'); return; }
   if (mode === 'play' && (code === 'Comma' || code === 'Period')) { const v = code === 'Comma' ? 1 : 2; setSig(sig === v ? 0 : v); chime(sig ? 900 : 600); return; }
-  if (mode === 'play' && code === 'Backquote') { photo = !photo; photoT = 0; chime(photo ? 820 : 600); return; }
+  if (mode === 'play' && code === 'Backquote') { photo = !photo; photoT = 0; photoZoom = 1; chime(photo ? 820 : 600); return; }
+  if (mode === 'play' && photo && (code === 'BracketLeft' || code === 'BracketRight')) { photoZoom = clamp(photoZoom * (code === 'BracketLeft' ? 0.85 : 1.18), 0.3, 1.4); photoT = 0; return; }
   if (mode === 'play' && photo && code === 'Enter') { shotReq = true; chime(1200); return; }
   if (code === 'KeyZ') { ambIdx = (ambIdx + 1) % AMB.length; try { localStorage.setItem('fogcab-amb', ambIdx); } catch (err) {} toast('traffic noise: ' + AMB[ambIdx].name, '#9fd0ff'); }
   if (code === 'KeyG') { weather = (weather + 1) % WEATHER.length; setTime(timeIdx); toast('weather: ' + WEATHER[weather] + (mode === 'play' && wxBonus() > 0 ? '  (' + wxName() + ': fares +' + Math.round(wxBonus() * 100) + '%)' : ''), '#9fd0ff'); }
@@ -2278,7 +2279,7 @@ const camPos = new THREE.Vector3(), look = new THREE.Vector3(), CAMS = ['chase',
 let camLead = 0; const fly0 = () => P.air > 0.05;
 function stepCamera(dt, snap) {
   const fx = Math.sin(P.th), fz = Math.cos(P.th), back = keys.KeyQ ? -1 : 1;
-  camera.near = cam === 3 || cam === 2 ? 0.12 : 0.6; camera.fov = 66 + Math.min(22, Math.hypot(P.vx, P.vz) * 0.45) - P.brake * clamp(Math.hypot(P.vx, P.vz) / 30, 0, 1) * 3; camera.updateProjectionMatrix();
+  camera.near = cam === 3 || cam === 2 ? 0.12 : 0.6; camera.fov = (66 + Math.min(22, Math.hypot(P.vx, P.vz) * 0.45) - P.brake * clamp(Math.hypot(P.vx, P.vz) / 30, 0, 1) * 3) * (photo ? photoZoom : 1); camera.updateProjectionMatrix();
   if (mode === 'menu') { const a = performance.now() / 12000; camera.position.set(P.x + Math.cos(a) * 900, P.y + 520, P.z + Math.sin(a) * 900); camera.lookAt(P.x, P.y + 40, P.z); return; }
   if (cam === 3) { const v = new THREE.Vector3(0.4, 1.17, -0.02); car.localToWorld(v); camera.position.copy(v); const t = new THREE.Vector3(0.4, 1.1, back > 0 ? 30 : -30); car.localToWorld(t); camera.up.set(0, 1, 0); camera.lookAt(t); return; }
   camera.up.set(0, 1, 0);
@@ -2360,7 +2361,7 @@ function limitWatch(dt) { const m = limitMph(), v = Math.hypot(P.vx, P.vz) * 2.2
 function limitShown() { const m = limitMph(); return KPH() ? Math.round(m * 1.609 / 5) * 5 : m; }
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 function compassDir() { const deg = (Math.atan2(Math.sin(P.th), -Math.cos(P.th)) * 180 / Math.PI + 360) % 360; return COMPASS[Math.round(deg / 45) % 8]; }            // the map is north-up with north at -z
-let photo = false, photoT = 0, shotReq = false;
+let photo = false, photoT = 0, shotReq = false, photoZoom = 1;
 function saveShot() {            // photo mode: Enter downloads the frame just drawn as a png (called right after drawScene so the buffer is still full)
   try { const d = new Date(), pad = n => String(n).padStart(2, '0'), name = 'fog-city-cab-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + '.png';
     const a = document.createElement('a'); a.href = glc.toDataURL('image/png'); a.download = name; document.body.appendChild(a); a.click(); a.remove(); photoMsg = 'saved ' + name; photoSpot(); }
@@ -2374,7 +2375,7 @@ function hud(dt) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W0, H0); g.setTransform(k, 0, 0, k, 0, 0);
   { const sv = mode === 'play' && !photo ? 'visible' : 'hidden'; if (touchEl.style.visibility !== sv) touchEl.style.visibility = sv; }            // touch buttons only while driving
   if (photo && mode !== 'play') photo = false;
-  if (photo) { photoT += dt; if (photoT < 3) { g.globalAlpha = Math.min(1, 3 - photoT); text('photo mode: Enter saves a picture, ` brings the hud back', W / 2, H - 30, 14, INK, 'center', 700); g.globalAlpha = 1; } if (photoMsgT > 0) { photoMsgT -= dt; g.globalAlpha = Math.min(1, photoMsgT); text(photoMsg, W / 2, H - 56, 13, '#9fd0ff', 'center', 700); g.globalAlpha = 1; } return; }            // photo mode: nothing on screen but the city
+  if (photo) { photoT += dt; if (photoT < 3) { g.globalAlpha = Math.min(1, 3 - photoT); text('photo mode: [ ] zoom, Enter saves a picture, ` brings the hud back', W / 2, H - 30, 14, INK, 'center', 700); g.globalAlpha = 1; } if (photoMsgT > 0) { photoMsgT -= dt; g.globalAlpha = Math.min(1, photoMsgT); text(photoMsg, W / 2, H - 56, 13, '#9fd0ff', 'center', 700); g.globalAlpha = 1; } return; }            // photo mode: nothing on screen but the city
   if (mode === 'menu') {
     g.fillStyle = 'rgba(12,18,26,.35)'; g.fillRect(0, 0, W, H);
     g.lineJoin = 'round'; g.font = `800 92px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(15,20,28,.8)'; g.lineWidth = 10; g.strokeText('fog city cab', W / 2, H / 2 - 110); g.fillStyle = INK; g.fillText('fog city cab', W / 2, H / 2 - 110);
