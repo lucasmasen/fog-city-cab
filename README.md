@@ -73,6 +73,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Passengers have personalities (chatty, quiet, hurried, tourist, grumpy, cheery): they greet you, react to crashes and hard braking, say goodbye, and tip differently.
 - - Landmark photos: take a photo mode picture (` then Enter) within about 140 m of a landmark for $20, once per landmark. The city guide on the phone shows which ones you have photographed.
 - Shutterbug badge: photograph five different landmarks (see landmark photos above) to earn it.
+- Photo count: the phone career tab shows how many pictures you have saved and how many landmarks they cover.
 - Horn styles: the garage sells five horn sounds (city beep, bright toot, deep bellow, bike bell, ferry blast). You keep the horn you pick for every car.
 Tourist tours: about one rider in six is a tourist who wants a landmark stop first. Park at the stop, they snap photos for a few seconds, then you drive on to their final destination. The whole tour pays 25% more.
 - In-a-hurry fares: some riders are late. The par time is about 28% shorter and the fare pays 35% more.
