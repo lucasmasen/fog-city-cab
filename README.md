@@ -30,7 +30,7 @@ Drive to the person waving, stop next to them, then take them where they want to
 | T | mode: taxi, sprint, free roam |
 | Esc | pause: career stats, volume, graphics quality, units mph or km/h with I (H on the pause screen lists every key) |
 | N | mute |
-| ` (backtick) | photo mode: hide the hud |
+| ` (backtick) | photo mode: hide the hud; Enter then saves a png of the view |
 | R | radio: next station, then off |
 | U | put the cab back on the road |
 
