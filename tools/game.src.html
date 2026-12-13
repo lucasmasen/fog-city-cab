@@ -1202,6 +1202,8 @@ function stepPump(dt) {            // park by the pumps and the tank fills by it
   else if (repPct > 0.5) { toast('repaired ' + Math.round(repPct) + '%  -$' + Math.round(repCost), '#9fd0ff'); chime(600); saveGame(); repPct = repCost = 0; }
   else if (fillL > 0.2) { toast('filled ' + Math.round(fillL) + ' L  -$' + Math.round(fillCost), '#9fd0ff'); chime(560); saveGame(); fillL = fillCost = 0; }
   if (at && dirt > 0.5 && money >= WASH_PRICE) { const w = Math.min(dirt, 14 * dt, money / WASH_PRICE); dirt -= w; money -= w * WASH_PRICE; washL += w; washCost += w * WASH_PRICE; if (Math.floor(washL * 2) !== Math.floor((washL - w) * 2)) tone(700 + 3 * (100 - dirt), 0.04, 'sine', 0.015); if (dirt < 40) dirtWarn = Math.min(dirtWarn, 0); }
+  if (at && tread < 99.9 && money >= TYRE_PRICE) { const t = Math.min(100 - tread, 10 * dt, money / TYRE_PRICE); tread += t; money -= t * TYRE_PRICE; tyreN += t; tyreCost += t * TYRE_PRICE; if (Math.floor(tyreN * 2) !== Math.floor((tyreN - t) * 2)) tone(240 + 2 * tread, 0.04, 'square', 0.015); if (tread > 40) treadWarn = Math.min(treadWarn, 0); }
+  else if (tyreN > 0.5) { toast('new tyres ' + Math.round(tyreN) + '%  -$' + Math.round(tyreCost), '#9fd0ff'); chime(640); saveGame(); tyreN = tyreCost = 0; }
   else if (washL > 0.5) { toast('washed the cab  -$' + Math.round(washCost), '#9fd0ff'); chime(660); saveGame(); washL = washCost = 0; }
 }
 
@@ -1723,12 +1725,13 @@ function fine(n, why) { if (!/pedestrian|cyclist/.test(why)) return;            
   money -= n; toast(why + '  -$' + n, '#ff6b61'); }
 let dirt = typeof SAVE.dirt === 'number' ? clamp(SAVE.dirt, 0, 100) : 0, dirtWarn = 0, washL = 0, washCost = 0;            // grime on the paint, 0 = clean: builds up with distance, faster in the wet
 const dirtTip = () => dirt > 40 ? 1 - 0.3 * (dirt - 40) / 60 : 1;            // a grubby cab costs up to 30% of the tip
-const WASH_PRICE = 0.15;            // dollars a percent, done by the pump crew while you wait
+const WASH_PRICE = 0.15, TYRE_PRICE = 0.9;            // dollars a percent, done by the pump crew while you wait
 function stepDirt(dt) {
   if (testBack >= 0) return; const sp = Math.hypot(P.vx, P.vz);
   dirt = Math.min(100, dirt + sp * dt * 0.005 * (hasFlat('wax') ? 0.6 : 1) * (weather === 4 ? 3 : weather === 3 ? 2 : 1));
   if (dirt > 75 && dirtWarn < 2) { dirtWarn = 2; toast('the cab is filthy: riders tip less. wash it at the pumps', '#ffd872'); } else if (dirt > 40 && dirtWarn < 1) { dirtWarn = 1; toast('the cab is getting grubby: a wash at the pumps helps tips', '#ffd872'); }
 }
+let tyreN = 0, tyreCost = 0;
 let tread = typeof SAVE.tread === 'number' ? clamp(SAVE.tread, 0, 100) : 100, treadWarn = 0;            // tyre tread, 100 = new: wears with distance, drifting and hard stops
 const tireGrip = () => tread > 40 ? 1 : 0.8 + 0.2 * tread / 40;            // bald tyres lose up to 20% grip
 function stepTread(dt) {
