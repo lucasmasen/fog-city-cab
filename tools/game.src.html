@@ -2647,7 +2647,7 @@ function cityGuide() {
   const v = SAVE.vis || {}, seen = PLACES.filter(q => v[q.name]).length, tot = PLACES.length;
   let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">photographed<small>${Object.keys(SAVE.photos || {}).length} of ${tot} (photo mode, then Enter, near a landmark)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
   const list = PLACES.slice().sort((a, b) => (v[b.name] ? 1 : 0) - (v[a.name] ? 1 : 0) || a.name.localeCompare(b.name));
-  for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}${(SAVE.photos || {})[q.name] ? ' \u00b7 photographed' : ''}</small></div></div>`; }
+  for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}${(SAVE.photos || {})[q.name] ? ' \u00b7 photographed' : ''}${hot && hot.place === q ? ' \u00b7 hot spot now (+20% pickups, ' + Math.ceil(hot.t / 60) + ' min left)' : ''}</small></div></div>`; }
   return h;
 }
 const RGUIDE = [   // what each special rider type means: name, pay bonus, how to earn the tip
