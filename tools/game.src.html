@@ -1143,6 +1143,7 @@ const BADGES = [
   { id: 'city10', n: 'local guide', d: 'visit 10 landmarks', f: () => Object.keys(SAVE.vis || {}).length >= 10 },
   { id: 'garage3', n: 'small fleet', d: 'own 3 cars', f: () => SAVE.owned.length >= 3 },
   { id: 'fast100', n: 'lead foot', d: 'reach 100 mph (160 km/h)', f: () => (ST.top || 0) >= 44.7 },
+  { id: 'close25', n: 'cool nerves', d: 'pull off 25 close calls with traffic', f: () => (ST.close || 0) >= 25 },
   { id: 'ped0', n: 'gentle driver', d: 'finish 25 rides without hitting anyone', f: () => ST.fares >= 25 && !ST.ped },
   { id: 'miles100', n: 'road warrior', d: 'drive 100 miles', f: () => ST.meters >= 160934 },
 ];
@@ -1362,7 +1363,7 @@ function stepTraffic(dt) {
   }
 }
 let closeCd = 0;          // seconds before another close call can count
-function closeCall(sp) { closeCd = 4; const pay = 5 + Math.round((sp - 15) * 0.5); money += pay; ST.close = (ST.close || 0) + 1; chime(1100); toast('close call!  +$' + pay, '#ffd24a'); }   // slipping past traffic at speed without touching it
+function closeCall(sp) { closeCd = 4; const pay = 5 + Math.round((sp - 15) * 0.5); money += pay; ST.close = (ST.close || 0) + 1; chime(1100); toast('close call!  +$' + pay, '#ffd24a'); badgeCheck(); }   // slipping past traffic at speed without touching it
 
 // ---------------------------------------------------------------- Market Street streetcars (the F line): rails in the road and old streetcars in their real colours
 const tramPaths = [], trams = [];
