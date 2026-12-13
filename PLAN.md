@@ -101,3 +101,4 @@ none
 2026-12-12 13h Pacific: speeding tickets ($25, $40 far over, after ~7s), career ticket card, pause label, readme. 3 commits (syntax-checked only; quota 3).
 2026-12-12 14h Pacific: drive key rebinding page (controls, then B), controls list no longer overlaps the buttons, readme. 3 commits (syntax-checked only; quota 3).
 2026-12-12 15h Pacific: cab dirt (builds with distance, faster in rain), wash at the pumps, dirty label on hud, tip penalty up to 30%, readme. 3 commits (syntax-checked only; quota 3).
+2026-12-12 16h Pacific: speed limiter toggle (semicolon) that holds the cab at the posted limit, hud tag, controls page, readme. 1 commit (syntax-checked only; quota 3, stopped short: other roadmap items need a real browser).
