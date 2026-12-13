@@ -1358,8 +1358,11 @@ function stepTraffic(dt) {
     if (dist < 260) { const d0 = c.dir > 0 ? c.s : e.len - c.s, ya = posOn(e, d0 + 2).y, yb = posOn(e, d0 - 2).y; c.mesh.rotation.x += (-Math.atan((ya - yb) / 4 * c.dir) - c.mesh.rotation.x) * Math.min(1, dt * 6);
       for (const w of c.mesh.userData.wheels) { w.mesh.rotation.x += c.v * dt / c.mesh.userData.r; if (w.front) w.pivot.rotation.y += (clamp(dth * 2.5, -0.5, 0.5) - w.pivot.rotation.y) * Math.min(1, dt * 7); } }
     if (Math.abs(pal) < c.L / 2 + 2.1 && pla < c.W / 2 + 0.98 && P.y - y > -3 && mode === 'play') { if (P.y - y > (c.L > 8 ? 3.3 : 1.65)) overCar(c); else { const hit = bumpOff(x, z, tx, tz, c.L / 2 + 2.1, c.W / 2 + 0.98, c.v); if (hit > 2.5 && P.crashCd <= 0) { c.wait = 1.4 + hit / 14; c.kvx = tx * clamp(-hit * 0.3 * (pal > 0 ? 1 : -1), -2.5, 2.5) * (pla < c.W / 2 ? 1 : 0); c.kvz = tz * clamp(-hit * 0.3 * (pal > 0 ? 1 : -1), -2.5, 2.5) * (pla < c.W / 2 ? 1 : 0); c.kx = c.kx || 0.001; c.kv = 0; P.crashCd = 1.5; fine(15 + Math.round(hit), 'hit a ' + (c.L > 8 ? 'bus' : 'car')); bump(0.6 + hit / 40); shake = Math.min(1, 0.4 + hit / 40); thud(); } if (hit > 0.5) c.v = 0; } }
+    else if (mode === 'play' && closeCd <= 0 && Math.abs(pal) < c.L / 2 + 1.5 && pla > c.W / 2 + 0.98 && pla < c.W / 2 + 1.9 && Math.abs(P.y - y) < 2 && P.air < 0.05) { const psp = Math.hypot(P.vx, P.vz); if (psp > 15) closeCall(psp); }
   }
 }
+let closeCd = 0;          // seconds before another close call can count
+function closeCall(sp) { closeCd = 4; const pay = 5 + Math.round((sp - 15) * 0.5); money += pay; ST.close = (ST.close || 0) + 1; chime(1100); toast('close call!  +$' + pay, '#ffd24a'); }   // slipping past traffic at speed without touching it
 
 // ---------------------------------------------------------------- Market Street streetcars (the F line): rails in the road and old streetcars in their real colours
 const tramPaths = [], trams = [];
@@ -2171,7 +2174,7 @@ function stepCar(dt) {
     if (P.y <= h1) { P.shv = (P.shv || 0) + clamp(P.yv * 0.28, -4.5, 0); if (P.yv < -9) { shake = Math.min(1, -P.yv / 30); thud(); } if (P.jmp) { if (P.over) { const pay = 40 * P.over; money += pay; toast('jumped ' + (P.over > 1 ? P.over + ' cars' : 'a car') + '  +$' + pay, '#9fd0ff'); } } else if (P.air > 0.8) { const pay = Math.round(P.air * 30); money += pay; toast('air time  ' + P.air.toFixed(1) + ' s  +$' + pay, '#9fd0ff'); bump(0.6); } P.jmp = false; P.over = 0; P.y = h1; P.air = 0; P.gv = 0; P.yv = 0; }
   } else if (h1 < P.y - 0.8) { P.air = 0.01; P.yv = Math.min(P.gv, 0); }
   else { const lim = Math.abs(vf) * 0.4 + 1, gv = clamp((h1 - P.y) / dt, -lim, lim); if (P.gv - 21 * dt - gv > (onDk ? 10 : 3.2) && Math.abs(vf) > 12) { P.air = 0.01; P.yv = clamp(P.gv, -20, Math.min(Math.abs(vf) * 0.3, 13)); } else { P.y = onDk ? P.y + (h1 - P.y) * Math.min(1, dt * 20) : h1; P.gv += (gv - P.gv) * Math.min(1, dt * 10); } }            // the climb rate is smoothed and capped, so a step in the ground can't fire the cab into the sky
-  P.x = nx; P.z = nz; P.crashCd -= dt;
+  P.x = nx; P.z = nz; P.crashCd -= dt; closeCd -= dt;
   if (P.air === 0 && !onDeckOrRoad && groundH(nx, nz) < -0.5 && P.y < 0.5) { fine(10, 'went for a swim'); bump(1.5); respawn(); return; }
   P.safeT -= dt; if (P.safeT <= 0 && onDeckOrRoad && P.air === 0 && Math.abs(vf) > 3) { P.safeT = 2; P.safe = { x: P.x, z: P.z, th: P.th, y: P.y }; }
   // red lights
