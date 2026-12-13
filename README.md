@@ -105,6 +105,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Close calls: slip past another car at over about 35 mph without touching it and you get a "close call" toast and a few dollars (more the faster you go, at most one every four seconds). The phone career tab counts them. Crashing is still expensive, so this is a small reward for confident driving. 25 close calls earn the cool nerves badge.
 - Red lights: driving through a red light at speed shows a "ran a red light!" warning, bumps the cab, counts on the phone career tab and counts as a violation for the law-abiding challenge.
 - Clean record: the phone career tab counts fares in a row with no speeding ticket, red light or pedestrian hit (and your best run). Fifteen in a row earns the squeaky clean badge.
+- Rider variety: the phone career tab counts how many of the special fare kinds you have finished at least once. Two more badges use the fare tally: jack of all trades (8 different kinds) and long haul hero (10 long hauls).
 - Photo mode: press ` (backtick) while driving to hide the whole hud and just see the city; press it again to bring the hud back. Opening any menu also brings it back.
 - Selling cars: in the garage, any car you own except the one you are driving can be sold back for half its price.
 - Hourly pace: the fare card shows what the ride paid, tip included, as dollars per hour of driving.

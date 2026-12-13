@@ -105,3 +105,4 @@ none
 2026-12-12 17h Pacific: close calls (slip past traffic at speed for a small bonus, phone career card, cool nerves badge), readme. 4 commits (syntax-checked only; quota 4).
 2026-12-12 18h Pacific: red light run warning, career red light card, spoils law-abiding fares, readme. 3 commits (syntax-checked only; quota 3).
 2026-12-12 19h Pacific: clean record streak (resets on ticket, red light, pedestrian hit), phone career card, squeaky clean badge (19 total), readme. 3 commits (syntax-checked only; quota 3).
+2026-12-12 20h Pacific: two badges from the fare tally (jack of all trades, long haul hero; 21 total), phone career rider variety card, readme. 3 commits (syntax-checked only; quota 3).
