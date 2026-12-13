@@ -2362,9 +2362,12 @@ function compassDir() { const deg = (Math.atan2(Math.sin(P.th), -Math.cos(P.th))
 let photo = false, photoT = 0, shotReq = false;
 function saveShot() {            // photo mode: Enter downloads the frame just drawn as a png (called right after drawScene so the buffer is still full)
   try { const d = new Date(), pad = n => String(n).padStart(2, '0'), name = 'fog-city-cab-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + '.png';
-    const a = document.createElement('a'); a.href = glc.toDataURL('image/png'); a.download = name; document.body.appendChild(a); a.click(); a.remove(); photoMsg = 'saved ' + name; }
+    const a = document.createElement('a'); a.href = glc.toDataURL('image/png'); a.download = name; document.body.appendChild(a); a.click(); a.remove(); photoMsg = 'saved ' + name; photoSpot(); }
   catch (err) { photoMsg = 'could not save the photo'; } photoMsgT = 3; }
 let photoMsg = '', photoMsgT = 0;
+function photoSpot() {            // a picture taken within 140 m of a landmark: first one per landmark pays $20 and ticks the city guide
+  let best = null, bd = 140; for (const q of PLACES) { const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < bd) { bd = d; best = q; } } if (!best) return;
+  const ph = SAVE.photos || (SAVE.photos = {}); if (ph[best.name]) { photoMsg += '  (' + best.name + ' again)'; return; } ph[best.name] = 1; money += 20; ST.earned += 20; photoMsg += '  ' + best.name + ': first photo, +$20'; saveGame(); }
 function hud(dt) {
   const W0 = hudC.width, H0 = hudC.height, k = clamp(Math.min(W0 / 1100, H0 / 760) * HUDS[SAVE.hudS || 0].m, 0.5, 1.5), W = W0 / k, H = H0 / k; hudK = k; hits = [];
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W0, H0); g.setTransform(k, 0, 0, k, 0, 0);
@@ -2607,9 +2610,9 @@ let pTab = 'you';
 const PTABS = [['you', 'you'], ['offers', 'fare offers'], ['trips', 'trips and messages'], ['city', 'city guide'], ['career', 'career'], ['guide', 'rider guide']];
 function cityGuide() {
   const v = SAVE.vis || {}, seen = PLACES.filter(q => v[q.name]).length, tot = PLACES.length;
-  let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
+  let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">photographed<small>${Object.keys(SAVE.photos || {}).length} of ${tot} (photo mode, then Enter, near a landmark)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
   const list = PLACES.slice().sort((a, b) => (v[b.name] ? 1 : 0) - (v[a.name] ? 1 : 0) || a.name.localeCompare(b.name));
-  for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}</small></div></div>`; }
+  for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}${(SAVE.photos || {})[q.name] ? ' \u00b7 photographed' : ''}</small></div></div>`; }
   return h;
 }
 const RGUIDE = [   // what each special rider type means: name, pay bonus, how to earn the tip
