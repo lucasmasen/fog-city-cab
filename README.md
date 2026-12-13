@@ -125,6 +125,7 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Save backup: the phone's you tab (L) has copy save and load save. Copy puts your whole save text on the clipboard; load asks you to paste one back and replaces your current save (a bad paste is refused). Handy for moving to another browser.
 - Wax and hose kit: a $450 furniture item on the home screen that makes the cab pick up dirt 40% slower.
 - Tyre wear: tread wears with distance, faster when you drift or brake hard. Below 40% the tyres lose grip (up to 20% when bald), the hud shows a tyres line, and a toast warns at 30% and 12%. Park at a pump and the crew fits new tyres for $0.90 a percent. The comfy bed also fits fresh tyres overnight, a $500 tyre rack on the home screen slows wear by 30%, and the phone career tab shows a cab condition card.
+- Driver energy: you tire as you drive (about 35 minutes from fresh to worn out, a little slower while rested). A bar shows on the hud below 60%, warnings come at 25% and 10%, and below 25% tips shrink by up to 20%. Park at a pump for coffee and a snack (12 cents a percent), or sleep at home (O). The phone cab condition card shows your energy.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
 ## Edit
