@@ -1194,7 +1194,7 @@ const STATIONS = [['soma pumps', 37.7770, -122.4050], ['richmond pumps', 37.7800
 function fuelHint() { const n = nearestStation(); return n ? ': ' + n.st.name + ' is ' + (n.d > 1000 ? longDist(n.d) : Math.round(n.d) + ' m') + ' away' : ''; }            // the low fuel toast says where the closest pump is
 function nearestStation() { let b = null, bd = 1e9; for (const t of STATIONS) { const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < bd) { bd = d; b = t; } } return b && { st: b, d: bd }; }
 const fuelPrice = () => hasFlat('card') ? 1.7 : 2;            // dollars a litre (a fuel card takes 15% off)
-let fillL = 0, fillCost = 0, repPct = 0, repCost = 0;
+let coffeeN = 0, coffeeCost = 0, fillL = 0, fillCost = 0, repPct = 0, repCost = 0;
 const REPAIR_PRICE = 3;            // dollars a percent of body, done by the pump crew while you wait
 function stepPump(dt) {            // park by the pumps and the tank fills by itself, a few litres a second
   const n = nearestStation(), cap = tankCap(), at = n && n.d < 32 && Math.hypot(P.vx, P.vz) < 2 && P.air < 0.05;
@@ -1203,6 +1203,8 @@ function stepPump(dt) {            // park by the pumps and the tank fills by it
   else if (repPct > 0.5) { toast('repaired ' + Math.round(repPct) + '%  -$' + Math.round(repCost), '#9fd0ff'); chime(600); saveGame(); repPct = repCost = 0; }
   else if (fillL > 0.2) { toast('filled ' + Math.round(fillL) + ' L  -$' + Math.round(fillCost), '#9fd0ff'); chime(560); saveGame(); fillL = fillCost = 0; }
   if (at && dirt > 0.5 && money >= WASH_PRICE) { const w = Math.min(dirt, 14 * dt, money / WASH_PRICE); dirt -= w; money -= w * WASH_PRICE; washL += w; washCost += w * WASH_PRICE; if (Math.floor(washL * 2) !== Math.floor((washL - w) * 2)) tone(700 + 3 * (100 - dirt), 0.04, 'sine', 0.015); if (dirt < 40) dirtWarn = Math.min(dirtWarn, 0); }
+  if (at && energy < 99.9 && money >= COFFEE_PRICE) { const c = Math.min(100 - energy, 12 * dt, money / COFFEE_PRICE); energy += c; money -= c * COFFEE_PRICE; coffeeN += c; coffeeCost += c * COFFEE_PRICE; if (Math.floor(coffeeN * 2) !== Math.floor((coffeeN - c) * 2)) tone(900 + 4 * energy, 0.03, 'sine', 0.012); if (energy > 25) energyWarn = Math.min(energyWarn, 0); }
+  else if (coffeeN > 0.5) { toast('coffee and a snack: energy +' + Math.round(coffeeN) + '%  -$' + Math.round(coffeeCost), '#9fd0ff'); chime(700); saveGame(); coffeeN = coffeeCost = 0; }
   if (at && tread < 99.9 && money >= TYRE_PRICE) { const t = Math.min(100 - tread, 10 * dt, money / TYRE_PRICE); tread += t; money -= t * TYRE_PRICE; tyreN += t; tyreCost += t * TYRE_PRICE; if (Math.floor(tyreN * 2) !== Math.floor((tyreN - t) * 2)) tone(240 + 2 * tread, 0.04, 'square', 0.015); if (tread > 40) treadWarn = Math.min(treadWarn, 0); }
   else if (tyreN > 0.5) { toast('new tyres ' + Math.round(tyreN) + '%  -$' + Math.round(tyreCost), '#9fd0ff'); chime(640); SAVE.tyreFit = (SAVE.tyreFit || 0) + tyreN; saveGame(); tyreN = tyreCost = 0; }
   else if (washL > 0.5) { toast('washed the cab  -$' + Math.round(washCost), '#9fd0ff'); chime(660); saveGame(); washL = washCost = 0; }
@@ -1726,7 +1728,7 @@ function fine(n, why) { if (!/pedestrian|cyclist/.test(why)) return;            
   money -= n; toast(why + '  -$' + n, '#ff6b61'); }
 let dirt = typeof SAVE.dirt === 'number' ? clamp(SAVE.dirt, 0, 100) : 0, dirtWarn = 0, washL = 0, washCost = 0;            // grime on the paint, 0 = clean: builds up with distance, faster in the wet
 const dirtTip = () => dirt > 40 ? 1 - 0.3 * (dirt - 40) / 60 : 1;            // a grubby cab costs up to 30% of the tip
-const WASH_PRICE = 0.15, TYRE_PRICE = 0.9;            // dollars a percent, done by the pump crew while you wait
+const COFFEE_PRICE = 0.12, WASH_PRICE = 0.15, TYRE_PRICE = 0.9;            // dollars a percent, done by the pump crew while you wait
 function stepDirt(dt) {
   if (testBack >= 0) return; const sp = Math.hypot(P.vx, P.vz);
   dirt = Math.min(100, dirt + sp * dt * 0.005 * (hasFlat('wax') ? 0.6 : 1) * (weather === 4 ? 3 : weather === 3 ? 2 : 1));
