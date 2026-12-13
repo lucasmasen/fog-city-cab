@@ -119,6 +119,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Key rebinding: on the pause screen open controls (H), then drive keys (B). Click a row or press 1 to 5, then the key you want for gas, brake, steer left, steer right or handbrake. A key already used by another drive action swaps with it, keys the game already uses are refused, the arrow keys always work, and D puts the defaults back. Saved with your game.
 - Save backup: the phone's you tab (L) has copy save and load save. Copy puts your whole save text on the clipboard; load asks you to paste one back and replaces your current save (a bad paste is refused). Handy for moving to another browser.
 - Wax and hose kit: a $450 furniture item on the home screen that makes the cab pick up dirt 40% slower.
+- Tyre wear: tread wears with distance, faster when you drift or brake hard. Below 40% the tyres lose grip (up to 20% when bald), the hud shows a tyres line, and a toast warns at 30% and 12%. Park at a pump and the crew fits new tyres for $0.90 a percent. The comfy bed also fits fresh tyres overnight, a $500 tyre rack on the home screen slows wear by 30%, and the phone career tab shows a cab condition card.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
 ## Edit

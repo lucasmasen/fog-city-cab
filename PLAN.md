@@ -111,3 +111,4 @@ none
 2026-12-12 23h Pacific: longest ride career card, cross town badge (29 total), readme. 3 commits (syntax-checked only; quota 3).
 2026-12-13 08h Pacific: fourth radio station (midnight run, night-drive synthwave), fuel economy tracking and mileage card on the phone career tab, readme. 4 commits (syntax-checked only; quota 6, stopped short: remaining roadmap items need a real browser).
 2026-12-13 09h Pacific: phone save backup (copy save, load save from pasted text), wax and hose kit furniture (dirt 40% slower), readme. 3 commits (syntax-checked only; quota 6, stopped short: remaining roadmap items need a real browser).
+2026-12-13 10h Pacific: tyre wear (grip loss, hud line, saved), new tyres at the pumps, bed refits tyres, tyre rack furniture, cab condition card on the phone, readme. 6 commits (syntax-checked only; quota 6).
