@@ -2604,7 +2604,7 @@ function careerTab() {
   h += weekChart() + `<h3>fares by type</h3>`;
   const rows = Object.entries(kd).sort((a, b) => b[1] - a[1]); if (!rows.length) h += `<div class="row"><div>nothing logged yet<small>every fare you finish is counted by type</small></div></div>`;
   for (const [k, n] of rows) h += `<div class="row"><div>${k}<small>${tot ? Math.round(n / tot * 100) : 0}% of logged fares</small></div><em>${n}</em></div>`;
-  { const have = SAVE.badges || {}, got = BADGES.filter(b => have[b.id]).length; h += `<h3>badges (${got} of ${BADGES.length})</h3>`; for (const b of BADGES) h += `<div class="row"><div>${have[b.id] ? b.n : '???'}<small>${b.d}</small></div><em>${have[b.id] ? 'done' : '-'}</em></div>`; }
+  { const have = SAVE.badges || {}, got = BADGES.filter(b => have[b.id]).length; h += `<h3>badges (${got} of ${BADGES.length})</h3>`; { const nx = BADGES.find(b => !have[b.id]); if (nx) h += `<div class="grid"><div class="card on">next badge<small>${nx.n}: ${nx.d}</small></div></div>`; } for (const b of BADGES) h += `<div class="row"><div>${have[b.id] ? b.n : '???'}<small>${b.d}</small></div><em>${have[b.id] ? 'done' : '-'}</em></div>`; }
   return h;
 }
 let offers = [];
