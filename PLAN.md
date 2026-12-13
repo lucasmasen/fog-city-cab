@@ -104,3 +104,4 @@ none
 2026-12-12 16h Pacific: speed limiter toggle (semicolon) that holds the cab at the posted limit, hud tag, controls page, readme. 1 commit (syntax-checked only; quota 3, stopped short: other roadmap items need a real browser).
 2026-12-12 17h Pacific: close calls (slip past traffic at speed for a small bonus, phone career card, cool nerves badge), readme. 4 commits (syntax-checked only; quota 4).
 2026-12-12 18h Pacific: red light run warning, career red light card, spoils law-abiding fares, readme. 3 commits (syntax-checked only; quota 3).
+2026-12-12 19h Pacific: clean record streak (resets on ticket, red light, pedestrian hit), phone career card, squeaky clean badge (19 total), readme. 3 commits (syntax-checked only; quota 3).
