@@ -1195,7 +1195,11 @@ const STATIONS = [['soma pumps', 37.7770, -122.4050], ['richmond pumps', 37.7800
 ].map(([name, la, lo]) => { const [x, z] = XZ(la, lo), k = nearestNode(x, z); return { name, x: nodes[k][0], z: nodes[k][1] }; });
 STATIONS.forEach((t, i) => { t.pf = [1.0, 0.92, 0.95, 1.05, 1.18, 0.9, 0.88, 1.12, 1.15, 1.08, 0.97, 1.2][i % 12]; });            // each pump station has its own price: wharf and marina cost more, bayview and excelsior less
 const pinCol = t => t.pf < 0.96 ? '#7be08a' : t.pf > 1.1 ? '#ff6b61' : '#ff8a3a', base0 = () => hasFlat('card') ? 1.7 : 2;            // minimap pump pins: green cheap, orange normal, red pricey
-function fuelHint() { const n = nearestStation(); return n ? ': ' + n.st.name + ' is ' + (n.d > 1000 ? longDist(n.d) : Math.round(n.d) + ' m') + ' away' : ''; }            // the low fuel toast says where the closest pump is
+function fuelHint() {
+  const n = nearestStation(); if (!n) return '';
+  let c = null; for (const t of STATIONS) { if (t === n.st || t.pf > n.st.pf - 0.08) continue; const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < 1500 && (!c || t.pf < c.pf)) c = t; }            // a clearly cheaper pump within 1.5 km gets a mention
+  return ': ' + n.st.name + ' is ' + (n.d > 1000 ? longDist(n.d) : Math.round(n.d) + ' m') + ' away' + (c ? ' (' + c.name + ' is cheaper)' : '');
+}            // the low fuel toast says where the closest pump is
 function nearestStation() { let b = null, bd = 1e9; for (const t of STATIONS) { const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < bd) { bd = d; b = t; } } return b && { st: b, d: bd }; }
 const fuelPrice = () => (hasFlat('card') ? 1.7 : 2) * ((nearestStation() || { st: { pf: 1 } }).st.pf || 1);            // dollars a litre at the nearest pump (a fuel card takes 15% off)
 let coffeeN = 0, coffeeCost = 0, fillL = 0, fillCost = 0, repPct = 0, repCost = 0;
