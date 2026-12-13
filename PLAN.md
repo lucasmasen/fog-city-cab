@@ -29,7 +29,7 @@ roadmap:
 - [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
 - [ ] performance pass: keep 60fps on a normal laptop (done: fps readout on pause screen, auto-lower graphics when slow with toggle; left: profile draw calls and traffic/ped counts in a real browser)
 - [x] first-run driving tips (done 12/12: hints once each, G toggle on pause screen)
-- [ ] ideas next: speed limits with a gentle warning (done 12/12 11h: limit sign, warning, pause toggle; done 12/12 12h: law-abiding daily challenge, photo mode on backtick; done 12/12 13h: speeding tickets; done 12/12 14h: drive key rebinding page), airport run job (needs real browser check)
+- [ ] ideas next: speed limits with a gentle warning (done 12/12 11h: limit sign, warning, pause toggle; done 12/12 12h: law-abiding daily challenge, photo mode on backtick; done 12/12 13h: speeding tickets; done 12/12 14h: drive key rebinding page; done 12/12 17h: close calls), airport run job (needs real browser check)
 - [x] readme: what it is, how to play, controls, feature list, credits
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
@@ -102,3 +102,4 @@ none
 2026-12-12 14h Pacific: drive key rebinding page (controls, then B), controls list no longer overlaps the buttons, readme. 3 commits (syntax-checked only; quota 3).
 2026-12-12 15h Pacific: cab dirt (builds with distance, faster in rain), wash at the pumps, dirty label on hud, tip penalty up to 30%, readme. 3 commits (syntax-checked only; quota 3).
 2026-12-12 16h Pacific: speed limiter toggle (semicolon) that holds the cab at the posted limit, hud tag, controls page, readme. 1 commit (syntax-checked only; quota 3, stopped short: other roadmap items need a real browser).
+2026-12-12 17h Pacific: close calls (slip past traffic at speed for a small bonus, phone career card, cool nerves badge), readme. 4 commits (syntax-checked only; quota 4).
