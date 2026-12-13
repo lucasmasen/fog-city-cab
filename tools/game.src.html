@@ -1991,7 +1991,14 @@ const chime = f => { tone(f, 0.18, 'triangle', 0.07); setTimeout(() => tone(f * 
 function crunch(f, dur, vol) { if (!snd) return; try { const t = ac.currentTime, ns = ac.createBufferSource(); ns.buffer = snd.nb; ns.playbackRate.value = 0.8 + Math.random() * 0.5; const b = snd.filt('bandpass', f, 2.5), v = ac.createGain(); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0001, t + dur); ns.connect(b).connect(v).connect(snd.out); ns.start(t, Math.random()); ns.stop(t + dur); } catch (_) {} }
 const thud = () => { radDuck = 1.6; tone(52, 0.34, 'sine', 0.32); burst(700, 0.7, 0.24, 0.35); crunch(2300, 0.09, 0.22); crunch(4800, 0.06, 0.12); setTimeout(() => { crunch(1300, 0.14, 0.12); crunch(6200, 0.22, 0.05); }, 45); };
 const door = () => { tone(90, 0.12, 'sine', 0.2); burst(420, 1, 0.09, 0.3); };
-const horn = () => { radDuck = 1; tone(415, 0.45, 'square', 0.035); tone(520, 0.45, 'square', 0.035); tone(830, 0.45, 'sawtooth', 0.012); };
+const HORNS = [{ name: 'city beep', cost: 0 }, { name: 'bright toot', cost: 120 }, { name: 'deep bellow', cost: 180 }, { name: 'bike bell', cost: 90 }, { name: 'ferry blast', cost: 260 }];
+const hornIdx = () => { const h = SAVE.horn | 0; return h === 0 || (SAVE.hornOwn || []).includes(h) ? h : 0; };
+const horn = () => { radDuck = 1; switch (hornIdx()) {
+  case 1: tone(660, 0.3, 'square', 0.03); tone(880, 0.3, 'square', 0.03); tone(1320, 0.3, 'sawtooth', 0.01); break;
+  case 2: tone(150, 0.7, 'sawtooth', 0.05); tone(225, 0.7, 'square', 0.03); tone(75, 0.7, 'sine', 0.05); break;
+  case 3: tone(2093, 0.5, 'sine', 0.03); tone(3136, 0.4, 'sine', 0.018); setTimeout(() => { tone(2093, 0.4, 'sine', 0.03); tone(3136, 0.3, 'sine', 0.018); }, 140); break;
+  case 4: tone(98, 1.1, 'sawtooth', 0.05); tone(147, 1.1, 'sawtooth', 0.035); tone(196, 1.1, 'square', 0.02); break;
+  default: tone(415, 0.45, 'square', 0.035); tone(520, 0.45, 'square', 0.035); tone(830, 0.45, 'sawtooth', 0.012); } };
 // ---------------------------------------------------------------- radio (R): original music made live with web audio, no samples
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 const RAD = [
@@ -2578,6 +2585,7 @@ function drawGarage() {
   if (GARAGE[garI].tag === 'me') { h += `<h3>roof sign · free</h3><div class="grid">`; SIGNS.forEach((q, i) => { h += `<button class="card${i === ((SAVE.sign | 0)) ? ' on' : ''}" data-a="sign" data-i="${i}">${q.n}</button>`; }); h += `</div>`; }
   h += `<h3>tuning shop</h3><div class="stats" id="tstats">${tstats()}</div>`;
   for (const g of TGROUPS) { const own = (SAVE.tnOwn && SAVE.tnOwn[garI] || {})[g.k]; h += `<div class="row"><div>${g.n}<small>${g.d}</small></div>${own ? '' : `<button class="buy" data-a="tpart" data-i="${g.k}" ${money < g.cost ? 'disabled' : ''}>$${g.cost}</button>`}</div>`; if (own) for (const q of g.ps) { const v = carTn(garI)[q.k]; h += `<div class="sl"><span>${q.n}</span><small>${q.a}</small><input type="range" min="${q.lo}" max="${q.hi}" step="1" value="${v}" data-k="${q.k}"><small>${q.b}</small><em id="tv-${q.k}">${v > 0 ? '+' : ''}${v}</em></div>`; } }
+  h += `<h3>horn (E)</h3><div class="grid">`; { const cur = hornIdx(); HORNS.forEach((q, i) => { const has = i === 0 || (SAVE.hornOwn || []).includes(i); h += `<button class="card${i === cur ? ' on' : ''}" data-a="horn" data-i="${i}">${q.name}<small>${i === cur ? 'fitted' : has ? 'owned · click to fit' : money >= q.cost ? 'buy for $' + q.cost : '$' + q.cost + ' · need $' + (q.cost - money) + ' more'}</small></button>`; }); } h += `</div>`;
   h += `<h3>exhaust sound</h3><div class="grid">`; { const own = exOwned(garI), cur = exFor(garI); EXH.forEach((q, i) => { const has = own.includes(i); h += `<button class="card${i === cur ? ' on' : ''}" data-a="exh" data-i="${i}">${q.name}<small>${i === cur ? 'fitted' : has ? 'owned · click to fit' : money >= EXCOST[i] ? 'buy for $' + EXCOST[i] : '$' + EXCOST[i] + ' · need $' + (EXCOST[i] - money) + ' more'}</small></button>`; }); } h += `</div>`;
   h += `<button class="wipe" data-a="treset">reset sliders to stock</button><h3>tune presets · free</h3><div class="grid">`; TUNES.forEach((t, i) => { h += `<button class="card${i === tn ? ' on' : ''}" data-a="tune" data-i="${i}">${t.n}<small>${t.d}</small></button>`; });
   h += `</div><h3>graphics (K)</h3><div class="grid">`; GFX.forEach((q, i) => { h += `<button class="card${i === (SAVE.gfx === undefined ? 1 : SAVE.gfx) ? ' on' : ''}" data-a="gfx" data-i="${i}">${q.n}<small>${q.d}</small></button>`; });
@@ -2717,10 +2725,11 @@ gEl.addEventListener('click', e => {
   if (a === 'gfx') setGfx(+i);
   if (a === 'tune') { SAVE.tune[garI] = +i; const pre = TUNES[+i].tn, own = SAVE.tnOwn && SAVE.tnOwn[garI] || {}, cur = Object.assign({}, carTn(garI)); for (const g of TGROUPS) if (own[g.k]) for (const q of g.ps) cur[q.k] = Math.max(q.lo, Math.min(q.hi, (pre && pre[q.k]) || 0)); (SAVE.tn || (SAVE.tn = {}))[garI] = cur; applyTune(); }
   if (a === 'tpart') { const g = TGROUPS.find(q => q.k === i); if (!g || money < g.cost) return; const o = SAVE.tnOwn || (SAVE.tnOwn = {}), l = o[garI] || (o[garI] = {}); if (l[i]) return; money -= g.cost; l[i] = 1; chime(600); }
+  if (a === 'horn') { const n = +i, own = SAVE.hornOwn || (SAVE.hornOwn = []); if (n && !own.includes(n)) { if (money < HORNS[n].cost) return; money -= HORNS[n].cost; own.push(n); chime(560); } SAVE.horn = n; horn(); }
   if (a === 'exh') { const n = +i, own = exOwned(garI); if (!own.includes(n)) { if (money < EXCOST[n]) return; money -= EXCOST[n]; (SAVE.exOwn || (SAVE.exOwn = {}))[garI] = [...(SAVE.exOwn[garI] || []), n]; chime(560); } (SAVE.ex || (SAVE.ex = {}))[garI] = n; applyTune(); }
   if (a === 'treset') { (SAVE.tn || (SAVE.tn = {}))[garI] = {}; applyTune(); }
   if (a === 'debt') { if (money < 0) { money = 0; chime(700); toast('debt cleared', '#7df0a0'); } }
-  if (a === 'wipe') { if (!confirm('Reset your cars, upgrades and money?')) return; SAVE.money = money = 1500; SAVE.car = 1; SAVE.owned = [1]; SAVE.col = {}; SAVE.up = {}; SAVE.tune = {}; SAVE.tn = {}; SAVE.tnOwn = {}; SAVE.ex = {}; SAVE.exOwn = {}; SAVE.rim = {}; SAVE.rimOwn = {}; SAVE.tint = {}; SAVE.tintOwn = {}; SAVE.liv = {}; SAVE.livOwn = {}; SAVE.car = 1; setCar(1); }
+  if (a === 'wipe') { if (!confirm('Reset your cars, upgrades and money?')) return; SAVE.money = money = 1500; SAVE.car = 1; SAVE.owned = [1]; SAVE.col = {}; SAVE.up = {}; SAVE.tune = {}; SAVE.tn = {}; SAVE.tnOwn = {}; SAVE.ex = {}; SAVE.exOwn = {}; SAVE.horn = 0; SAVE.hornOwn = []; SAVE.rim = {}; SAVE.rimOwn = {}; SAVE.tint = {}; SAVE.tintOwn = {}; SAVE.liv = {}; SAVE.livOwn = {}; SAVE.car = 1; setCar(1); }
   saveGame(); drawGarage();
 });
 if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
