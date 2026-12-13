@@ -63,7 +63,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Cab wash: the paint gets dirty as you drive (twice as fast in rain, three times in a storm). A 'dirty' label shows on the hud past 25%, riders tip up to 30% less in a grubby cab, and parking beside any pump washes it for $0.15 a percent. Saved with your game.
 - Tuning shop in the garage: buy parts per car (gearing, brake balance, camber kit, coilovers, tire pressure, turbocharger with boost gauge, rear wing, steering rack, exhaust sounds) and tune them with sliders that change how the car drives and looks, with live stat bars and one-click presets.
 - Career stats (rides, earnings, best fare, miles, time at the wheel) saved in your browser, shown on the pause screen. The fare card says "new best fare!" when a ride beats your record.
-- In-car radio (R): three original stations made live with Web Audio (lo-fi beats, synth pop, swing jazz), each with a DJ intro. Its own volume slider is on the pause screen and your last station is remembered.
+- In-car radio (R): four original stations made live with Web Audio (lo-fi beats, synth pop, swing jazz, night-drive synthwave), each with a DJ intro. Its own volume slider is on the pause screen and your last station is remembered.
 - Calm rides earn a tip: no crashes and no hard braking while you have a passenger pays up to 30% extra.
 - Live fare: while a rider is on board the hud shows what the fare is worth right now in dollars, next to the speed multiplier. It drops if you dawdle and climbs when you hurry, and includes every bonus on the ride (before tip).
 - Riders sometimes comment on the weather a few seconds into a ride when it is foggy, raining or stormy.
