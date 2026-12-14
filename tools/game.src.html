@@ -1149,6 +1149,7 @@ const BADGES = [
   { id: 'city10', n: 'local guide', d: 'visit 10 landmarks', f: () => Object.keys(SAVE.vis || {}).length >= 10 },
   { id: 'garage3', n: 'small fleet', d: 'own 3 cars', f: () => SAVE.owned.length >= 3 },
   { id: 'fast100', n: 'lead foot', d: 'reach 100 mph (160 km/h)', f: () => (ST.top || 0) >= 44.7 },
+  { id: 'kerb20', n: 'kerb crawler', d: 'stop right on the marker at 20 drop-offs', f: () => (ST.kerb || 0) >= 20 },
   { id: 'close25', n: 'cool nerves', d: 'pull off 25 close calls with traffic', f: () => (ST.close || 0) >= 25 },
   { id: 'ped0', n: 'gentle driver', d: 'finish 25 rides without hitting anyone', f: () => ST.fares >= 25 && !ST.ped },
   { id: 'clean15', n: 'squeaky clean', d: 'finish 15 fares in a row with no ticket, red light or pedestrian hit', f: () => (ST.bestClean || 0) >= 15 },
