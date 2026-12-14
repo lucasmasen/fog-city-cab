@@ -135,6 +135,7 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Java junkie: the phone career tab counts how much energy you have bought at the pumps; 100% in total earns the java junkie badge (30 in all).
 - Pump prices: every pump station charges its own price per litre (about 12% under to 20% over the base). A toast shows the price when you park, minimap pins are green when cheap, orange when normal and red when pricey, and the big map prints each price. The phone career tab shows the cheapest and priciest stations, how much fuel you have bought and your average price. Filling 100 litres at green stations earns the penny pincher badge (31 in all).
 - Fullscreen: press \ (backslash) to go fullscreen, again to leave it.
+- Ride ratings: the phone career tab shows how many of your rides earned 5, 4, 3, 2 and 1 stars as a small bar chart (counted from now on).
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
 ## Edit
