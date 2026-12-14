@@ -2429,6 +2429,7 @@ let overT = 0, overBeepT = 0, overFined = false;
 function limitWatch(dt) { const m = limitMph(), v = Math.hypot(P.vx, P.vz) * 2.237; if (SAVE.noLimit || !m || mode !== 'play' || v < m * 1.15 + 3) { overT = Math.max(0, overT - dt * 2); if (overT <= 0) overFined = false; return 0; } overT += dt; overBeepT -= dt; if (overT > 7 && !overFined) { overFined = true; ST.clean = 0; const fine = Math.min(Math.round(money), v > m * 1.4 ? 40 : 25); if (fine > 0) { money -= fine; shiftEarn -= fine; ST.fines = (ST.fines || 0) + 1; ST.fined = (ST.fined || 0) + fine; toast('speeding ticket  -$' + fine + '  (ease off, or turn the warning off with L on pause)', '#ff8a7a'); tone(300, 0.2, 'square', 0.04); } } if (overT > 3 && job && job.stage === 'drop') job.sped = true; if (overT > 3 && overBeepT <= 0) { overBeepT = 12; tone(880, 0.07, 'sine', 0.03); setTimeout(() => tone(740, 0.09, 'sine', 0.03), 110); } return v > m * 1.4 ? 2 : 1; }            // over the limit by 15% or more: the number warms up, and a soft chime after three seconds, at most every 12
 function limitShown() { const m = limitMph(); return KPH() ? Math.round(m * 1.609 / 5) * 5 : m; }
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function areaName() { let b = null, bd = 650 * 650; for (const q of PLACES) { const d = (q.x - P.x) ** 2 + (q.z - P.z) ** 2; if (d < bd) { bd = d; b = q; } } return b ? b.name.replace(/^the /, '').replace(/ plaza$/, '').slice(0, 20) : ''; }            // nearest landmark within 650 m names the area you are in
 function compassDir() { const deg = (Math.atan2(Math.sin(P.th), -Math.cos(P.th)) * 180 / Math.PI + 360) % 360; return COMPASS[Math.round(deg / 45) % 8]; }            // the map is north-up with north at -z
 let photo = false, photoT = 0, shotReq = false, photoZoom = 1;
 function saveShot() {            // photo mode: Enter downloads the frame just drawn as a png (called right after drawScene so the buffer is still full)
@@ -2461,7 +2462,7 @@ function hud(dt) {
     return;
   }
   panel(22, 22, 290, 124); text((money < 0 ? '-$' : '$') + Math.abs(money), 40, 50, 30, money < 0 ? '#ff6b61' : '#7df0a0', 'left', 800);
-  text(((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road') + '  \u00b7  ' + compassDir(), 40, 82, 14, DIM);
+  { const ar = areaName(); text(((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road') + '  \u00b7  ' + compassDir() + (ar ? '  \u00b7  near ' + ar : ''), 40, 82, 14, DIM); }
   text('cab lvl ' + cabLevel(), 296, 82, 13, '#ffcc4d', 'right', 700);
   text('\u2605 ' + SAVE.rate.v.toFixed(1) + '  ' + rateTier().n, 40, 100, 12, '#ffd24a', 'left', 700);
   text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn) + (SAVE.goalDay === dayKey() ? '  ✓ goal' : ' / $' + goalAmt()), 296, 50, 13, SAVE.goalDay === dayKey() ? '#7df0a0' : DIM, 'right', 700);
