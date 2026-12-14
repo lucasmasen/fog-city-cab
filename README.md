@@ -150,6 +150,7 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Average fare: after three rides the phone career tab shows what a ride pays on average and what share of your earnings is tips.
 - Holiday season: from December 10 to January 2 (your computer's date) every fare pays 5% more, shown on the hud, riders sometimes greet you with holiday cheer, the phone career tab counts holiday fares, 10 of them earn the season's greetings badge, and a daily challenge can ask for holiday fares.
 - Hills: the game counts the height you climb. The phone career tab shows total climbing and the highest point you have reached, rides that climb pay $2 for every 10 m up (a toast shows it), 1,000 m in total earns the hill climber badge, and a daily challenge can ask for a set height of climbing.
+- Bridges: drive end to end over the golden gate or the bay bridge and a toast counts the crossing. The phone career tab lists crossings per bridge, a daily challenge asks for them, and crossing both earns the both bridges badge.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
 ## Edit
