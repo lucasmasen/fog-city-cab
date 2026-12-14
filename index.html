@@ -1125,7 +1125,7 @@ function stepHints(dt) {
   if (!H.fuel && fuel < 0.45 * tankCap() && ST.fares >= 1) return say1('fuel', 'orange F pins on the minimap are fuel pumps: park beside one to refill');
 }
 if (typeof SAVE.rest !== 'number') SAVE.rest = 0;            // seconds of driving left on the "rested" bonus
-const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank, fixes the body and fits fresh tyres overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }, { k: 'wax', n: 'wax and hose kit', d: 'the cab picks up dirt 40% slower, so riders tip well for longer', cost: 450 }, { k: 'ins', n: 'cab insurance', d: 'body repairs at the pumps cost 40% less', cost: 450 }, { k: 'rack', n: 'tyre rack', d: 'good tyres on hand: tread wears 30% slower', cost: 500 }];
+const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank, fixes the body and fits fresh tyres overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }, { k: 'wax', n: 'wax and hose kit', d: 'the cab picks up dirt 40% slower, so riders tip well for longer', cost: 450 }, { k: 'ins', n: 'cab insurance', d: 'body repairs at the pumps cost 40% less', cost: 450 }, { k: 'rack', n: 'tyre rack', d: 'good tyres on hand: tread wears 30% slower', cost: 500 }, { k: 'seat', n: 'lumbar seat cushion', d: 'a comfier seat: you tire 25% slower while driving', cost: 380 }];
 const hasFlat = k => !!(SAVE.flat && SAVE.flat[k]);
 const TODB = [0, 0.2, 0.1], TODN = ['', 'rush hour', 'night owls'];            // the sunset preset is rush hour: commuters pay more; night riders tip the late shift a little extra
 const todBonus = () => TODB[timeIdx] || 0;
@@ -1780,7 +1780,7 @@ function stepTread(dt) {
 }
 let energy = typeof SAVE.energy === 'number' ? clamp(SAVE.energy, 0, 100) : 100, energyWarn = 0;            // driver energy, 100 = fresh: drains while you drive, coffee and sleep bring it back
 function stepEnergy(dt) {
-  if (testBack >= 0) return; energy = Math.max(0, energy - dt * (SAVE.rest > 0 ? 0.03 : 0.045));
+  if (testBack >= 0) return; energy = Math.max(0, energy - dt * (SAVE.rest > 0 ? 0.03 : 0.045) * (hasFlat('seat') ? 0.75 : 1));
   if (energy < 10 && energyWarn < 2) { energyWarn = 2; toast('you are exhausted: tips suffer. sleep at home (O) or grab a coffee at the pumps', '#ff6b61'); } else if (energy < 25 && energyWarn < 1) { energyWarn = 1; toast('getting tired: a coffee at the pumps would help', '#ffd872'); }
 }
 let hull = typeof SAVE.hull === 'number' ? clamp(SAVE.hull, 0, 100) : 100, hullWarn = 0;            // body condition, 100 = like new
