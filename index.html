@@ -1144,6 +1144,7 @@ const BADGES = [
   { id: 'rated', n: 'top rated', d: 'reach a 4.6 driver rating', f: () => SAVE.rate.v >= 4.6 },
   { id: 'tips200', n: 'generous crowd', d: 'collect $200 in tips', f: () => (ST.tips || 0) >= 200 },
   { id: 'wet5', n: 'rain or shine', d: 'finish 5 fares in rain or a storm', f: () => (ST.wetFares || 0) >= 5 },
+  { id: 'courier5', n: 'special delivery', d: 'deliver 5 courier parcels', f: () => (ST.parcels || 0) >= 5 },
   { id: 'lost3', n: 'finders keepers, not', d: 'return 3 lost items', f: () => (ST.lostRet || 0) >= 3 },
   { id: 'penny', n: 'penny pincher', d: 'fill 100 litres at the cheap (green) pump stations', f: () => (SAVE.cheapL || 0) >= 100 },
   { id: 'java', n: 'java junkie', d: 'buy 100% of coffee at the pumps in total', f: () => (SAVE.coffeeBought || 0) >= 100 },
