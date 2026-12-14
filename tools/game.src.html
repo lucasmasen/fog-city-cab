@@ -1063,6 +1063,7 @@ const DCH = [
   { k: 'parcel', t: n => 'deliver ' + n + ' courier parcel' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [100, 160, 250], on: (q, f) => f.parcel ? 1 : 0 },
   { k: 'explore', t: n => 'discover ' + n + ' new area' + (n > 1 ? 's' : '') + ' of the city', v: [1, 2, 3], r: [80, 140, 220], on: (q, f) => 0 },
   { k: 'climb', t: n => 'climb ' + climbStr(n) + ' of hills', v: [60, 120, 220], r: [90, 150, 240], on: (q, f) => 0 },
+  { k: 'bridge', t: n => 'cross a big bridge ' + n + ' time' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [90, 150, 240], on: (q, f) => 0 },
   { k: 'five', t: n => 'get ' + n + ' five-star ride' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [110, 170, 260], on: (q, f) => f.stars >= 5 ? 1 : 0 },
 ];
 const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
@@ -2683,7 +2684,7 @@ function stepBridges() {
     const dx = br.b[0] - br.a[0], dz = br.b[1] - br.a[1], L = Math.hypot(dx, dz), f = ((P.x - br.a[0]) * dx + (P.z - br.a[1]) * dz) / (L * L), lat = Math.abs((P.x - br.a[0]) * dz - (P.z - br.a[1]) * dx) / L;
     if (lat > 35 || f < -0.03 || f > 1.03) { br.last = null; continue; }
     const e = f < 0.03 ? 0 : f > 0.97 ? 1 : -1; if (e < 0) continue;
-    if (br.last === 1 - e) { const bc = ST.bridges || (ST.bridges = {}); bc[br.n] = (bc[br.n] || 0) + 1; toast(br.n + ' crossed  (' + bc[br.n] + ' time' + (bc[br.n] === 1 ? '' : 's') + ')', '#ff9a5a'); }
+    if (br.last === 1 - e) { const bc = ST.bridges || (ST.bridges = {}); bc[br.n] = (bc[br.n] || 0) + 1; dcBump('bridge', 1); toast(br.n + ' crossed  (' + bc[br.n] + ' time' + (bc[br.n] === 1 ? '' : 's') + ')', '#ff9a5a'); }
     br.last = e;
   }
 }
