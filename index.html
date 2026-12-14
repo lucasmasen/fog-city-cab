@@ -1125,7 +1125,7 @@ const hasFlat = k => !!(SAVE.flat && SAVE.flat[k]);
 const TODB = [0, 0.2, 0.1], TODN = ['', 'rush hour', 'night owls'];            // the sunset preset is rush hour: commuters pay more; night riders tip the late shift a little extra
 const todBonus = () => TODB[timeIdx] || 0;
 // bad weather pay: rain and storms scare off other cabs, so the riders left in the wet pay extra (weather is declared further down, read at call time)
-const wxBonus = () => weather === 4 ? 0.2 : weather === 3 ? 0.1 : 0, wxName = () => weather === 4 ? 'storm pay' : weather === 3 ? 'rain pay' : '';
+const wxBonus = () => weather === 4 ? 0.2 : weather === 3 ? 0.1 : weather === 2 ? 0.08 : 0, wxName = () => weather === 4 ? 'storm pay' : weather === 3 ? 'rain pay' : weather === 2 ? 'fog pay' : '';
 function restBonus() { return SAVE.rest > 0 ? (hasFlat('cof') ? 0.12 : 0.08) : 0; }            // a good night makes the first minutes of the next shift pay a little more
 function cabLevel() { const u = carUp(garI); return 1 + u.pow + u.brk + u.chs + u.int + u.tnk + SAVE.owned.length - 1; }
 // shift goal: a cash target for the shift that grows with the cab level; reaching it pays a bonus once per real day
