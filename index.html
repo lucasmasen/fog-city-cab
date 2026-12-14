@@ -1153,6 +1153,7 @@ const BADGES = [
   { id: 'penny', n: 'penny pincher', d: 'fill 100 litres at the cheap (green) pump stations', f: () => (SAVE.cheapL || 0) >= 100 },
   { id: 'java', n: 'java junkie', d: 'buy 100% of coffee at the pumps in total', f: () => (SAVE.coffeeBought || 0) >= 100 },
   { id: 'snap5', n: 'shutterbug', d: 'photograph 5 landmarks', f: () => Object.keys(SAVE.photos || {}).length >= 5 },
+  { id: 'wander', n: 'wanderer', d: 'drive through 15 different areas', f: () => Object.keys(SAVE.areas || {}).length >= 15 },
   { id: 'city10', n: 'local guide', d: 'visit 10 landmarks', f: () => Object.keys(SAVE.vis || {}).length >= 10 },
   { id: 'garage3', n: 'small fleet', d: 'own 3 cars', f: () => SAVE.owned.length >= 3 },
   { id: 'fast100', n: 'lead foot', d: 'reach 100 mph (160 km/h)', f: () => (ST.top || 0) >= 44.7 },
@@ -2706,7 +2707,7 @@ let pTab = 'you';
 const PTABS = [['you', 'you'], ['offers', 'fare offers'], ['trips', 'trips and messages'], ['city', 'city guide'], ['career', 'career'], ['guide', 'rider guide']];
 function cityGuide() {
   const v = SAVE.vis || {}, seen = PLACES.filter(q => v[q.name]).length, tot = PLACES.length;
-  let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">photographed<small>${Object.keys(SAVE.photos || {}).length} of ${tot} (photo mode, then Enter, near a landmark)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
+  let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">areas driven through<small>${Object.keys(SAVE.areas || {}).length} of ${tot} (+$8 for each new one)</small></div><div class="card">photographed<small>${Object.keys(SAVE.photos || {}).length} of ${tot} (photo mode, then Enter, near a landmark)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
   const list = PLACES.slice().sort((a, b) => (v[b.name] ? 1 : 0) - (v[a.name] ? 1 : 0) || a.name.localeCompare(b.name));
   for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}${(SAVE.photos || {})[q.name] ? ' \u00b7 photographed' : ''}${hot && hot.place === q ? ' \u00b7 hot spot now (+20% pickups, ' + Math.ceil(hot.t / 60) + ' min left)' : ''}</small></div></div>`; }
   return h;
