@@ -1,5 +1,7 @@
 # Fog City Cab
 
+**▶ [Play it in your browser](https://lucasmasen.github.io/fog-city-cab/)** (desktop or phone, no install)
+
 A 3D San Francisco taxi driving game that runs in the browser. Single HTML file, three.js.
 
 ## Play
