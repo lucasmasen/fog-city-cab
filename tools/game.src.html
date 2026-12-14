@@ -1066,7 +1066,9 @@ const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d
 function dcRoll() { const dk = dayKey(); if (SAVE.dc && SAVE.dc.d === dk) return; const r = mulberry(dk * 7 + 13), pool = DCH.filter(c => (c.k !== 'vip' || SAVE.rate.v >= 4.6) && (c.k !== 'regular' || regulars().length)), q = []; for (let i = 0; i < 3; i++) { const c = pool.splice(Math.floor(r() * pool.length), 1)[0]; q.push({ k: c.k, lv: Math.min(2, i + (r() < 0.4 ? 1 : 0)), p: 0, done: false }); } SAVE.dc = { d: dk, q }; }
 dcRoll();
 const dcDef = q => DCH.find(c => c.k === q.k), dcGoal = q => dcDef(q).v[q.lv], dcPay = q => dcDef(q).r[q.lv];
-function dcFare(f) { dcRoll(); for (const q of SAVE.dc.q) { if (q.done) continue; q.p = Math.min(dcGoal(q), q.p + dcDef(q).on(q, f)); if (q.p >= dcGoal(q)) { q.done = true; money += dcPay(q); const t = dcDef(q).t(dcGoal(q)); setTimeout(() => { chime(880); toast('daily challenge done: ' + t + '  +$' + dcPay(q), '#ffd24a'); }, 4200); } } }
+function dcAdd(q, n) { if (q.done || n <= 0) return; q.p = Math.min(dcGoal(q), q.p + n); if (q.p >= dcGoal(q)) { q.done = true; money += dcPay(q); const t = dcDef(q).t(dcGoal(q)); setTimeout(() => { chime(880); toast('daily challenge done: ' + t + '  +$' + dcPay(q), '#ffd24a'); }, 4200); } }            // one place to add progress and pay out
+function dcFare(f) { dcRoll(); for (const q of SAVE.dc.q) dcAdd(q, dcDef(q).on(q, f)); }
+function dcBump(k, n) { dcRoll(); for (const q of SAVE.dc.q) if (q.k === k) dcAdd(q, n); }            // progress from something that is not a fare, like finding a new area
 const UPS = [{ k: 'pow', n: 'power', d: '+10% pull per stage', cost: [300, 600, 1000] }, { k: 'brk', n: 'brakes', d: '+12% stopping per stage', cost: [200, 400, 700] }, { k: 'chs', n: 'chassis', d: '+8% grip per stage', cost: [250, 500, 800] }, { k: 'int', n: 'interior', d: 'nicer seats: riders tip 15% more per stage', cost: [350, 700, 1100] }, { k: 'tnk', n: 'fuel tank', d: '+12 L per stage: fewer stops at the pumps', cost: [250, 450, 700] }];
 const TN0 = { gear: 0, bias: 0, lock: 0, camF: 0, camR: 0, stf: 0, hgt: 0, dmp: 0, prs: 0, trb: 0, down: 0 };
 const TGROUPS = [
