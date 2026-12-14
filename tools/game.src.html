@@ -2212,7 +2212,8 @@ function press(code) {
   if (code === 'KeyI') declineFare();
 }
 function declineFare() {           // turn down a pickup you have not boarded yet: costs a little rating, a new rider appears
-  if (mode !== 'play' || activity !== 0 || !job || job.stage !== 'pickup') { if (mode === 'play') toast('nothing to turn down: I only works while heading to a pickup', '#9fd0ff'); return; }
+  if (mode === 'play' && activity === 0 && !job && parcel && parcel.stage === 'pick') { toast('you turned down the courier job at ' + parcel.from.name, '#ffd872'); parcel = null; parcelWait = 90; return; }            // a parcel not yet collected can be refused for free
+  if (mode !== 'play' || activity !== 0 || !job || job.stage !== 'pickup') { if (mode === 'play') toast('nothing to turn down: I works while heading to a pickup or a parcel', '#9fd0ff'); return; }
   SAVE.rate.v = clamp(SAVE.rate.v - 0.04, 1, 5); const w = job.who; clearJob(); toast('you passed on ' + w + ' (rating -0.04), finding another rider', '#ffd872');
 }
 const TOW_FEE = 60; let stuckT = 0;
