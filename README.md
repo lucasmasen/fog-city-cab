@@ -136,6 +136,7 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Pump prices: every pump station charges its own price per litre (about 12% under to 20% over the base). A toast shows the price when you park, minimap pins are green when cheap, orange when normal and red when pricey, and the big map prints each price. The phone career tab shows the cheapest and priciest stations, how much fuel you have bought and your average price. Filling 100 litres at green stations earns the penny pincher badge (31 in all).
 - Fullscreen: press \ (backslash) to go fullscreen, again to leave it.
 - Ride ratings: the phone career tab shows how many of your rides earned 5, 4, 3, 2 and 1 stars as a small bar chart (counted from now on).
+- Average fare: after three rides the phone career tab shows what a ride pays on average and what share of your earnings is tips.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
 ## Edit
