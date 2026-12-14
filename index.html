@@ -1130,6 +1130,7 @@ const hasFlat = k => !!(SAVE.flat && SAVE.flat[k]);
 const TODB = [0, 0.2, 0.1], TODN = ['', 'rush hour', 'night owls'];            // the sunset preset is rush hour: commuters pay more; night riders tip the late shift a little extra
 const todBonus = () => TODB[timeIdx] || 0;
 // bad weather pay: rain and storms scare off other cabs, so the riders left in the wet pay extra (weather is declared further down, read at call time)
+const holiday = () => { const d = new Date(), m = d.getMonth(), n = d.getDate(); return (m === 11 && n >= 10) || (m === 0 && n <= 2); }, HOLI_PAY = 0.05;   // festive season: Dec 10 to Jan 2, riders pay a little more
 const wxBonus = () => weather === 4 ? 0.2 : weather === 3 ? 0.1 : weather === 2 ? 0.08 : 0, wxName = () => weather === 4 ? 'storm pay' : weather === 3 ? 'rain pay' : weather === 2 ? 'fog pay' : '';
 function restBonus() { return SAVE.rest > 0 ? (hasFlat('cof') ? 0.12 : 0.08) : 0; }            // a good night makes the first minutes of the next shift pay a little more
 function cabLevel() { const u = carUp(garI); return 1 + u.pow + u.brk + u.chs + u.int + u.tnk + SAVE.owned.length - 1; }
@@ -1815,7 +1816,7 @@ function regulars() { return Object.entries(SAVE.reg || {}).filter(([, r]) => r.
 function noteVisit(place) { if (!place) return; const v = SAVE.vis || (SAVE.vis = {}); const first = !v[place.name]; v[place.name] = (v[place.name] || 0) + 1; if (first) { const n = PLACES.filter(q => v[q.name]).length, bonus = n === PLACES.length ? 250 : 15; money += bonus; ST.earned += bonus; shiftEarn += bonus; setTimeout(() => toast('new landmark: ' + place.name + ' (' + n + ' of ' + PLACES.length + ')  +$' + bonus + (n === PLACES.length ? '  you have seen the whole city!' : ''), '#7fe0ff'), 1800); } }
 function workOn(j) { return !!j.work && j.hush >= Math.max(8, rideT * 0.7); }            // a business rider wants quiet: the radio was off for at least 70% of the ride
 function musicOn(j) { return !!j.music && j.tune >= Math.max(8, rideT * 0.6); }            // the rider's station was playing for at least 60% of the ride
-function fareFor(j, mult, strk) { return Math.round((6 + j.dist * 0.012) * mult * Math.max(1, strk) * (1 + rateTier().bonus) * (1 + restBonus()) * (1 + todBonus()) * (1 + wxBonus()) * (j.long ? 1.3 : 1) * (j.tourFare ? 1.25 : 1) * (j.hurry ? 1.35 : 1) * (j.vip ? 1.6 : 1) * (j.group ? 1.2 : 1) * (j.quiet ? 1.15 : 1) * (j.bags ? 1.18 : 1) * (j.pet ? 1.12 : 1) * (j.music && musicOn(j) ? 1.12 : 1) * (j.work ? 1.14 : 1) * (j.sleepy ? 1.1 : 1) * (j.carsick ? 1.1 : 1) * (j.regular ? 1.15 : 1) * (j.booked ? 1.1 : 1) * (j.hot ? HOT_PAY : 1)); }            // the fare before tip, from the speed multiplier and every bonus on the ride
+function fareFor(j, mult, strk) { return Math.round((6 + j.dist * 0.012) * mult * Math.max(1, strk) * (1 + rateTier().bonus) * (1 + restBonus()) * (1 + todBonus()) * (1 + wxBonus()) * (holiday() ? 1 + HOLI_PAY : 1) * (j.long ? 1.3 : 1) * (j.tourFare ? 1.25 : 1) * (j.hurry ? 1.35 : 1) * (j.vip ? 1.6 : 1) * (j.group ? 1.2 : 1) * (j.quiet ? 1.15 : 1) * (j.bags ? 1.18 : 1) * (j.pet ? 1.12 : 1) * (j.music && musicOn(j) ? 1.12 : 1) * (j.work ? 1.14 : 1) * (j.sleepy ? 1.1 : 1) * (j.carsick ? 1.1 : 1) * (j.regular ? 1.15 : 1) * (j.booked ? 1.1 : 1) * (j.hot ? HOT_PAY : 1)); }            // the fare before tip, from the speed multiplier and every bonus on the ride
 function kindOf(j) { return j.regular ? 'regular' : j.vip ? 'VIP' : j.group ? 'group' : j.long ? 'long haul' : j.hurry ? 'hurry' : j.gentle ? 'gentle' : j.quiet ? 'quiet' : j.bags ? 'heavy bags' : j.pet ? 'dog' : j.music ? 'music' : j.work ? 'business' : j.sleepy ? 'sleepy' : j.carsick ? 'carsick' : j.tourFare ? 'tour' : ''; }   // short name of a fare's special type, '' for a plain ride
 let hot = null, hotLast = null;            // the hot spot: { place, t } a landmark where pickups pay +20% for a few minutes
 const HOT_PAY = 1.2, HOT_LIFE = 240;
@@ -2488,6 +2489,7 @@ function hud(dt) {
     g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(40, 140, 256, 2); g.fillRect(40, 143, 256, 2);
     g.fillStyle = sf >= 1 ? '#7df0a0' : '#ffcc4d'; g.fillRect(40, 140, 256 * sf, 2); g.fillStyle = wf >= 1 ? '#7df0a0' : '#9fd0ff'; g.fillRect(40, 143, 256 * wf, 2); }
   if (todBonus() > 0) text(TODN[timeIdx] + ' +' + Math.round(todBonus() * 100) + '%', 40, 118, 12, '#ffd872', 'left', 700);
+  if (holiday()) text('holiday +' + Math.round(HOLI_PAY * 100) + '%', todBonus() > 0 && wxBonus() > 0 ? 250 : todBonus() > 0 || wxBonus() > 0 ? 150 : 40, 118, 12, '#ff8f8f', 'left', 700);
   if (wxBonus() > 0) text(wxName() + ' +' + Math.round(wxBonus() * 100) + '%', todBonus() > 0 ? 150 : 40, 118, 12, '#9fd0ff', 'left', 700);
   { const m = Math.ceil(Math.max(0, SAVE.rentT) / 60); text('rent $' + rentDue() + ' in ' + m + 'm', 296, 100, 12, SAVE.rentT < 90 ? '#ffd872' : DIM, 'right', 700); }
   if (hot && !(job && job.stage === 'drop')) { const dh = Math.hypot(hot.place.x - P.x, hot.place.z - P.z); text('hot: ' + hot.place.name + ' +20%  ' + (KPH() ? Math.round(dh / 100) / 10 + ' km' : Math.round(dh / 160.9) / 10 + ' mi') + '  ' + fmtT(hot.t), 296, lost ? 150 : 134, 12, '#ff9d5c', 'right', 700); }
@@ -2785,7 +2787,7 @@ function rollOffers() {            // three riders near enough to reach, each wi
   const near = PLACES.filter(p => { const d = Math.hypot(p.x - P.x, p.z - P.z); return d > 250 && d < 3000; }), pool = (near.length >= 3 ? near : PLACES).slice(), rg = regulars(); offers = [];
   for (let k = 0; k < 3 && pool.length; k++) { const p = pool.splice(Math.floor(rnd() * pool.length), 1)[0], d = Math.hypot(p.x - P.x, p.z - P.z); let o;
     if (k === 0 && rg.length && rnd() < 0.5) { const [nm, r] = rg[Math.floor(rnd() * rg.length)]; o = { who: nm, seed: r.seed, regular: true }; } else { const i = Math.floor(rnd() * NAMES.length); o = { who: NAMES[i], seed: Math.floor(rnd() * 5e5) * 2 + (i % 2) }; }
-    offers.push(Object.assign(o, { place: p, away: d, est: Math.round((10 + d * 0.012 * 2.2) * 1.1 * (1 + wxBonus())) })); }
+    offers.push(Object.assign(o, { place: p, away: d, est: Math.round((10 + d * 0.012 * 2.2) * 1.1 * (1 + wxBonus()) * (holiday() ? 1 + HOLI_PAY : 1)) })); }
 }
 function offersTab() {
   let h = `<h3>fare offers</h3>`; if (activity !== 0) return h + `<div class="row"><div>offers are for taxi mode<small>switch the activity to taxi to get fare offers</small></div></div>`;
