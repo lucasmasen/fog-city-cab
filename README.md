@@ -134,6 +134,7 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Driver energy: you tire as you drive (about 35 minutes from fresh to worn out, a little slower while rested). A bar shows on the hud below 60%, warnings come at 25% and 10%, and below 25% tips shrink by up to 20%. Park at a pump for coffee and a snack (12 cents a percent), or sleep at home (O). The phone cab condition card shows your energy.
 - Java junkie: the phone career tab counts how much energy you have bought at the pumps; 100% in total earns the java junkie badge (30 in all).
 - Pump prices: every pump station charges its own price per litre (about 12% under to 20% over the base). A toast shows the price when you park, minimap pins are green when cheap, orange when normal and red when pricey, and the big map prints each price. The phone career tab shows the cheapest and priciest stations, how much fuel you have bought and your average price. Filling 100 litres at green stations earns the penny pincher badge (31 in all).
+- Fullscreen: press \ (backslash) to go fullscreen, again to leave it.
 - Day, sunset and night, plus clear, cloudy, fog, rain and storm weather.
 
 ## Edit
