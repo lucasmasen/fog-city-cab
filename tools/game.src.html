@@ -2437,7 +2437,7 @@ function stepArea(dt) {            // driving through a landmark's neighbourhood
   const ar = areaName(); if (!ar) return;
   const a = SAVE.areas || (SAVE.areas = {}); if (a[ar]) return;
   a[ar] = dayKey(); money += 8; ST.earned += 8; shiftEarn += 8; chime(960);
-  toast('new area: ' + ar + '  +$8  (' + Object.keys(a).length + ' of ' + PLACES.length + ')', '#9fd0ff'); saveGame();
+  toast('new area: ' + ar + '  +$8  (' + Object.keys(a).length + ' of ' + PLACES.length + ')', '#9fd0ff'); badgeCheck(); saveGame();
 }
 function compassDir() { const deg = (Math.atan2(Math.sin(P.th), -Math.cos(P.th)) * 180 / Math.PI + 360) % 360; return COMPASS[Math.round(deg / 45) % 8]; }            // the map is north-up with north at -z
 let photo = false, photoT = 0, shotReq = false, photoZoom = 1;
