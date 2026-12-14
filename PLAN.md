@@ -123,3 +123,4 @@ none
 2026-12-13 18h Pacific: weekly goal hud line, shift/week progress bars, saved weekly totals with a six-week history chart on the phone, almost-there nudge, readme. 6 commits (syntax-checked only; quota 6, stopped short: remaining roadmap items need a real browser).
 2026-12-13 19h Pacific: business rider fares (radio off for +14% pay and a bigger tip, hud tag, rider guide, daily challenge), quiet company badge, readme. 7 commits (syntax-checked only; quota 7).
 2026-12-13 20h Pacific: fullscreen toggle (backslash), ride rating star tally and average fare cards on the phone career tab, readme. 3 commits (syntax-checked only; quota 9, stopped short: remaining roadmap items need a real browser, no padding).
+2026-12-13 21h Pacific: pause screen volume label is clickable to mute (shares toggleMute with N). 1 commit (syntax-checked only; quota 11, stopped short: remaining roadmap items need a real browser, no padding).
