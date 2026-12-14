@@ -1828,6 +1828,7 @@ function stepHot(dt) {
   hotGap -= dt; if (hotGap > 0) return;
   const opts = PLACES.filter(p => p !== hotLast && Math.hypot(p.x - P.x, p.z - P.z) > 400); if (!opts.length) { hotGap = 10; return; }
   hot = { place: pick(opts), t: HOT_LIFE }; toast('hot spot: crowds at ' + hot.place.name + '  (pickups there pay +20% for ' + Math.round(HOT_LIFE / 60) + ' min)', '#ff9d5c');
+  if (radIdx > 0 && RAD[radIdx].dj) toastQ.push({ s: 'dj: "traffic report: big crowds at ' + hot.place.name + ', cabs welcome."', color: '#ffd872', t: 5 });            // the radio mentions it too
 }
 let hotGap = 45;
 let lost = null;            // an item a rider left in the cab: { who, item, place, t } until it is returned or the time runs out
