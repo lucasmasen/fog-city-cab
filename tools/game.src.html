@@ -2710,9 +2710,15 @@ function drawHome() {
 }
 let pTab = 'you';
 const PTABS = [['you', 'you'], ['offers', 'fare offers'], ['trips', 'trips and messages'], ['city', 'city guide'], ['career', 'career'], ['guide', 'rider guide']];
+function nextAreaCard() {            // points at the closest area you have not driven through yet
+  const ad = SAVE.areas || {}; let b = null, bd = Infinity; for (const q of PLACES) { if (ad[areaKey(q)]) continue; const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < bd) { bd = d; b = q; } }
+  if (!b) return '<div class="card on">next new area<small>you have driven through every area</small></div>';
+  const deg = (Math.atan2(b.x - P.x, -(b.z - P.z)) * 180 / Math.PI + 360) % 360;
+  return `<div class="card">next new area<small>${areaKey(b)}, ${longDist(bd)} ${COMPASS[Math.round(deg / 45) % 8]} of you (+$8)</small></div>`;
+}
 function cityGuide() {
   const v = SAVE.vis || {}, seen = PLACES.filter(q => v[q.name]).length, tot = PLACES.length;
-  let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">areas driven through<small>${Object.keys(SAVE.areas || {}).length} of ${tot} (+$8 for each new one)</small></div><div class="card">photographed<small>${Object.keys(SAVE.photos || {}).length} of ${tot} (photo mode, then Enter, near a landmark)</small></div><div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
+  let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">areas driven through<small>${Object.keys(SAVE.areas || {}).length} of ${tot} (+$8 for each new one)</small></div><div class="card">photographed<small>${Object.keys(SAVE.photos || {}).length} of ${tot} (photo mode, then Enter, near a landmark)</small></div>${nextAreaCard()}<div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
   const list = PLACES.slice().sort((a, b) => (v[b.name] ? 1 : 0) - (v[a.name] ? 1 : 0) || a.name.localeCompare(b.name));
   for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}${(SAVE.photos || {})[q.name] ? ' \u00b7 photographed' : ''}${hot && hot.place === q ? ' \u00b7 hot spot now (+20% pickups, ' + Math.ceil(hot.t / 60) + ' min left)' : ''}</small></div></div>`; }
   return h;
