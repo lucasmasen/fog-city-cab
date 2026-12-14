@@ -29,7 +29,7 @@ roadmap:
 - [x] stats screen: total miles, fares, best tips, money earned (on the pause screen)
 - [ ] performance pass: keep 60fps on a normal laptop (done: fps readout on pause screen, auto-lower graphics when slow with toggle; left: profile draw calls and traffic/ped counts in a real browser)
 - [x] first-run driving tips (done 12/12: hints once each, G toggle on pause screen)
-- [ ] weekly goal (done 12/13 17h: Monday to Sunday target, bonus, phone and home cards, badge; left: hud line for the week)
+- [x] weekly goal (done 12/13 17h: Monday to Sunday target, bonus, phone and home cards, badge; done 12/13 18h: hud line and progress bars, six-week history chart)
 - [ ] ideas next: speed limits with a gentle warning (done 12/12 11h: limit sign, warning, pause toggle; done 12/12 12h: law-abiding daily challenge, photo mode on backtick; done 12/12 13h: speeding tickets; done 12/12 14h: drive key rebinding page; done 12/12 17h: close calls; done 12/12 18h: red light warning + career count), airport run job (needs real browser check)
 - [x] readme: what it is, how to play, controls, feature list, credits
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
@@ -120,3 +120,4 @@ none
 2026-12-13 15h Pacific: hot spots (a landmark with crowds, pickups there +20% for four minutes, rings on both maps, hud countdown, career card, badge, daily challenge, city guide tag), readme. 6 commits (syntax-checked only; quota 6).
 2026-12-13 16h Pacific: kerb stops (stop within 3 m of the drop-off marker, +$4), phone career card, kerb crawler badge, kerb daily challenge, readme. 5 commits (syntax-checked only; quota 5).
 2026-12-13 17h Pacific: weekly goal (Monday to Sunday cash target, once-a-week bonus, phone bank and home cards, weekly winner badge, career card), readme. 5 commits (syntax-checked only; quota 5).
+2026-12-13 18h Pacific: weekly goal hud line, shift/week progress bars, saved weekly totals with a six-week history chart on the phone, readme. 4 commits (syntax-checked only; quota 6, stopped short: remaining roadmap items need a real browser).
