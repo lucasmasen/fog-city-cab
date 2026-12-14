@@ -120,4 +120,4 @@ none
 2026-12-13 15h Pacific: hot spots (a landmark with crowds, pickups there +20% for four minutes, rings on both maps, hud countdown, career card, badge, daily challenge, city guide tag), readme. 6 commits (syntax-checked only; quota 6).
 2026-12-13 16h Pacific: kerb stops (stop within 3 m of the drop-off marker, +$4), phone career card, kerb crawler badge, kerb daily challenge, readme. 5 commits (syntax-checked only; quota 5).
 2026-12-13 17h Pacific: weekly goal (Monday to Sunday cash target, once-a-week bonus, phone bank and home cards, weekly winner badge, career card), readme. 5 commits (syntax-checked only; quota 5).
-2026-12-13 18h Pacific: weekly goal hud line, shift/week progress bars, saved weekly totals with a six-week history chart on the phone, readme. 4 commits (syntax-checked only; quota 6, stopped short: remaining roadmap items need a real browser).
+2026-12-13 18h Pacific: weekly goal hud line, shift/week progress bars, saved weekly totals with a six-week history chart on the phone, almost-there nudge, readme. 6 commits (syntax-checked only; quota 6, stopped short: remaining roadmap items need a real browser).
