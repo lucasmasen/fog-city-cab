@@ -2595,9 +2595,16 @@ function applyWeather() {            // runs after every time-of-day change, on 
 const WX = { hemi: 1, bg: 0, fogNear: 500, fogFar: 5200, flash: 0, next: 5 }, wxC = new THREE.Color();
 const SPN = 420, spP = new Float32Array(SPN * 3), spG = new THREE.BufferGeometry(); spG.setAttribute('position', new THREE.BufferAttribute(spP, 3));
 const rainSplash = new THREE.Points(spG, new THREE.PointsMaterial({ color: 0xdfe9f2, size: 0.1, transparent: true, opacity: 0.5, depthWrite: false })); rainSplash.frustumCulled = false; rainSplash.visible = false; scene.add(rainSplash); let spK = 0;
+function foghorn() {            // two long low notes from across the bay, soft because they are far away
+  if (!ac || !snd) return;
+  const base = 62 + Math.random() * 6, vol = 0.05 + Math.random() * 0.03;
+  tone(base, 2.2, 'sawtooth', vol * 0.6); tone(base * 1.5, 2.2, 'sine', vol * 0.5); tone(base * 2, 1.8, 'triangle', vol * 0.25);
+  setTimeout(() => { tone(base * 0.94, 2.6, 'sawtooth', vol * 0.6); tone(base * 1.41, 2.6, 'sine', vol * 0.5); tone(base * 1.88, 2, 'triangle', vol * 0.25); }, 3200);
+}
 function stepWeather(dt) {
   lampStreaks();
   if (weather === 2) { const roll = Math.sin(clock * 0.13) * 0.28 + Math.sin(clock * 0.31 + 1.3) * 0.12; scene.fog.far = WX.fogFar * (1 + roll); scene.fog.near = WX.fogNear * (1 + roll * 0.9); }            // fog banks roll in and thin out
+  if (weather === 2 && mode === 'play' && snd) { WX.horn = (WX.horn === undefined ? 6 : WX.horn) - dt; if (WX.horn <= 0) { WX.horn = 22 + Math.random() * 20; foghorn(); } }            // a far-off bay foghorn every half minute or so in the fog
   if (weather >= 3) { const n = Math.ceil(SPN * Math.min(1, dt * 7)), fx = Math.sin(P.th), fz = Math.cos(P.th);            // drops hitting the road around the car
     for (let q = 0; q < n; q++) { const k = spK++ % SPN, a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 34, x = P.x + fx * 14 + Math.cos(a) * r, z = P.z + fz * 14 + Math.sin(a) * r; spP[k * 3] = x; spP[k * 3 + 1] = Math.hypot(x - camera.position.x, z - camera.position.z) < 7 ? -9999 : (r < 16 ? surfaceAt(x, z, P.y + 1) : P.y) + 0.34; spP[k * 3 + 2] = z; } spG.attributes.position.needsUpdate = true; }
   if (weather === 4) { WX.next -= dt;
