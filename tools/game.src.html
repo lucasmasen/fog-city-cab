@@ -2430,6 +2430,14 @@ function limitWatch(dt) { const m = limitMph(), v = Math.hypot(P.vx, P.vz) * 2.2
 function limitShown() { const m = limitMph(); return KPH() ? Math.round(m * 1.609 / 5) * 5 : m; }
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 function areaName() { let b = null, bd = 650 * 650; for (const q of PLACES) { const d = (q.x - P.x) ** 2 + (q.z - P.z) ** 2; if (d < bd) { bd = d; b = q; } } return b ? b.name.replace(/^the /, '').replace(/ plaza$/, '').slice(0, 20) : ''; }            // nearest landmark within 650 m names the area you are in
+let areaT = 0;
+function stepArea(dt) {            // driving through a landmark's neighbourhood for the first time pays a small discovery bonus
+  areaT -= dt; if (areaT > 0) return; areaT = 1;
+  const ar = areaName(); if (!ar) return;
+  const a = SAVE.areas || (SAVE.areas = {}); if (a[ar]) return;
+  a[ar] = dayKey(); money += 8; ST.earned += 8; shiftEarn += 8; chime(960);
+  toast('new area: ' + ar + '  +$8  (' + Object.keys(a).length + ' of ' + PLACES.length + ')', '#9fd0ff'); saveGame();
+}
 function compassDir() { const deg = (Math.atan2(Math.sin(P.th), -Math.cos(P.th)) * 180 / Math.PI + 360) % 360; return COMPASS[Math.round(deg / 45) % 8]; }            // the map is north-up with north at -z
 let photo = false, photoT = 0, shotReq = false, photoZoom = 1;
 function saveShot() {            // photo mode: Enter downloads the frame just drawn as a png (called right after drawScene so the buffer is still full)
@@ -2618,7 +2626,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { pollPad(); stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepDirt(dt); stepTread(dt); stepEnergy(dt); stepTow(dt); stepRent(dt); stepHints(dt); stepLost(dt); stepParcel(dt); stepHot(dt); stepJob(dt); { const sp = Math.hypot(P.vx, P.vz); ST.meters += sp * dt; if (sp > (ST.top || 0)) ST.top = sp; } ST.secs += dt; shiftSecs += dt; if (SAVE.rest > 0) SAVE.rest = Math.max(0, SAVE.rest - dt); } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { pollPad(); stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepDirt(dt); stepTread(dt); stepEnergy(dt); stepTow(dt); stepRent(dt); stepHints(dt); stepLost(dt); stepParcel(dt); stepHot(dt); stepArea(dt); stepJob(dt); { const sp = Math.hypot(P.vx, P.vz); ST.meters += sp * dt; if (sp > (ST.top || 0)) ST.top = sp; } ST.secs += dt; shiftSecs += dt; if (SAVE.rest > 0) SAVE.rest = Math.max(0, SAVE.rest - dt); } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
