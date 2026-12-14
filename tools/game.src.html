@@ -1156,6 +1156,7 @@ const BADGES = [
   { id: 'java', n: 'java junkie', d: 'buy 100% of coffee at the pumps in total', f: () => (SAVE.coffeeBought || 0) >= 100 },
   { id: 'snap5', n: 'shutterbug', d: 'photograph 5 landmarks', f: () => Object.keys(SAVE.photos || {}).length >= 5 },
   { id: 'wander', n: 'wanderer', d: 'drive through 15 different areas', f: () => Object.keys(SAVE.areas || {}).length >= 15 },
+  { id: 'cartog', n: 'city cartographer', d: 'drive through every area in the city', f: () => PLACES.every(q => (SAVE.areas || {})[areaKey(q)]) },
   { id: 'city10', n: 'local guide', d: 'visit 10 landmarks', f: () => Object.keys(SAVE.vis || {}).length >= 10 },
   { id: 'garage3', n: 'small fleet', d: 'own 3 cars', f: () => SAVE.owned.length >= 3 },
   { id: 'fast100', n: 'lead foot', d: 'reach 100 mph (160 km/h)', f: () => (ST.top || 0) >= 44.7 },
