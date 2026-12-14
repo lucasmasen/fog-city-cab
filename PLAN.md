@@ -121,3 +121,4 @@ none
 2026-12-13 16h Pacific: kerb stops (stop within 3 m of the drop-off marker, +$4), phone career card, kerb crawler badge, kerb daily challenge, readme. 5 commits (syntax-checked only; quota 5).
 2026-12-13 17h Pacific: weekly goal (Monday to Sunday cash target, once-a-week bonus, phone bank and home cards, weekly winner badge, career card), readme. 5 commits (syntax-checked only; quota 5).
 2026-12-13 18h Pacific: weekly goal hud line, shift/week progress bars, saved weekly totals with a six-week history chart on the phone, almost-there nudge, readme. 6 commits (syntax-checked only; quota 6, stopped short: remaining roadmap items need a real browser).
+2026-12-13 19h Pacific: business rider fares (radio off for +14% pay and a bigger tip, hud tag, rider guide, daily challenge), quiet company badge, readme. 7 commits (syntax-checked only; quota 7).
