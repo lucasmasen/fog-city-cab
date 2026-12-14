@@ -1180,6 +1180,7 @@ const BADGES = [
   { id: 'weeks3', n: 'weekly winner', d: 'reach the weekly goal in 3 different weeks', f: () => (SAVE.weeksWon || 0) >= 3 },
   { id: 'wet25', n: 'storm chaser', d: 'finish 25 fares in rain or a storm', f: () => (ST.wetFares || 0) >= 25 },
   { id: 'holi10', n: 'season\'s greetings', d: 'finish 10 fares in the holiday season', f: () => (ST.holiFares || 0) >= 10 },
+  { id: 'hill1k', n: 'hill climber', d: 'climb 1,000 m (3,280 ft) of hills in total', f: () => (ST.climb || 0) >= 1000 },
   { id: 'fog10', n: 'fog city local', d: 'finish 10 fares in thick fog', f: () => (ST.fogFares || 0) >= 10 },
 ];
 function badgeCheck() { const have = SAVE.badges || (SAVE.badges = {}); let n = 0; for (const b of BADGES) if (!have[b.id] && b.f()) { have[b.id] = dayKey(); money += 25; ST.earned += 25; shiftEarn += 25; setTimeout(() => toast('badge: ' + b.n + '  +$25', '#ffd24a'), 4200 + n * 3400); n++; } }
