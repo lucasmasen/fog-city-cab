@@ -31,7 +31,7 @@ roadmap:
 - [x] first-run driving tips (done 12/12: hints once each, G toggle on pause screen)
 - [x] weekly goal (done 12/13 17h: Monday to Sunday target, bonus, phone and home cards, badge; done 12/13 18h: hud line and progress bars, six-week history chart)
 - [ ] ideas next: speed limits with a gentle warning (done 12/12 11h: limit sign, warning, pause toggle; done 12/12 12h: law-abiding daily challenge, photo mode on backtick; done 12/12 13h: speeding tickets; done 12/12 14h: drive key rebinding page; done 12/12 17h: close calls; done 12/12 18h: red light warning + career count), airport run job (needs real browser check)
-- [ ] area exploring (started 12/14 10h: hud names the area, first-visit bonus $8, city guide card, wanderer badge; left: explore daily challenge, show driven areas on the big map)
+- [x] area exploring (done 12/14: hud names the area, first-visit bonus $8, city guide card, wanderer badge; done 12/14 11h: explore daily challenge, driven areas glow on the big map, nearest new area card)
 - [x] readme: what it is, how to play, controls, feature list, credits
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
@@ -130,3 +130,4 @@ none
 2026-12-14 08h Pacific: fog weather: distant bay foghorn, fog pay (+8%), foggy fare tally, fog city local badge, career card, daily challenge, first-run tip, readme. 6 commits plus this log (syntax-checked only; quota 7, remaining roadmap items need a real browser).
 2026-12-14 09h Pacific: courier follow-ups: badges now unlock right at delivery or item return, parcel daily challenge, express courier badge, I refuses an uncollected parcel, parcel earnings on the career card, readme. 6 commits plus this log (syntax-checked only; quota 7, remaining roadmap items need a real browser).
 2026-12-14 10h Pacific: area names on the hud street line, first drive through an area pays $8 (city guide card, wanderer badge), cab insurance furniture (pump repairs 40% off), readme. 6 commits plus this log (syntax-checked only; quota 7, remaining roadmap items need a real browser).
+2026-12-14 11h Pacific: dcAdd/dcBump refactor of daily challenge progress, explore daily challenge, driven areas glow on the big map, city guide nearest-new-area card, readme. 4 commits plus this log (syntax-checked only; quota 6, area exploring item done).
