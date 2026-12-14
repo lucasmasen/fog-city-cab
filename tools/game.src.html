@@ -1211,6 +1211,7 @@ const PLACES = [
   ['treasure island', 37.8235, -122.3706], ['chase center', 37.7680, -122.3877], ['city hall', 37.7793, -122.4193], ['japantown', 37.7854, -122.4294], ['salesforce tower', 37.7897, -122.3972],
   ['pier 39', 37.8087, -122.4098], ['the zoo', 37.7330, -122.5030], ['lake merced', 37.7280, -122.4930], ['sutro baths', 37.7804, -122.5130], ['bernal heights', 37.7430, -122.4140],
   ['potrero hill', 37.7605, -122.4009], ['the mission', 37.7524, -122.4183], ['north beach', 37.8005, -122.4102], ['nob hill', 37.7925, -122.4130],
+  ['ghirardelli square', 37.8058, -122.4227], ['lands end', 37.7845, -122.5050], ['the exploratorium', 37.8008, -122.3973], ['mount davidson', 37.7385, -122.4545], ['glen park', 37.7330, -122.4337],
 ].map(([name, la, lo]) => { const [x, z] = XZ(la, lo), k = nearestNode(x, z); return { name, k, x: nodes[k][0], z: nodes[k][1] }; });
 const SPAWN = PLACES[Math.floor(Math.random() * PLACES.length)];
 const STATIONS = [['soma pumps', 37.7770, -122.4050], ['richmond pumps', 37.7800, -122.4650], ['sunset pumps', 37.7560, -122.4900], ['mission pumps', 37.7600, -122.4150], ['wharf pumps', 37.8050, -122.4130],
