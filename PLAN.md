@@ -117,3 +117,4 @@ none
 2026-12-13 13h Pacific: driver energy (drains while driving, hud bar, warnings, coffee at the pumps, sleep restores, tip penalty when worn out, phone card), java junkie badge and coffee career card, readme. 6 commits (syntax-checked only; quota 6).
 2026-12-13 14h Pacific: per-station pump prices (toast on arrival, green/orange/red pins, prices on the big map, phone pump prices and fuel bought cards, penny pincher badge, cheaper-pump low fuel hint), readme. 6 commits (syntax-checked only; quota 6).
 2026-12-13 15h Pacific: hot spots (a landmark with crowds, pickups there +20% for four minutes, rings on both maps, hud countdown, career card, badge, daily challenge, city guide tag), readme. 6 commits (syntax-checked only; quota 6).
+2026-12-13 16h Pacific: kerb stops (stop within 3 m of the drop-off marker, +$4), phone career card, kerb crawler badge, kerb daily challenge, readme. 5 commits (syntax-checked only; quota 5).
