@@ -1059,6 +1059,7 @@ const DCH = [
   { k: 'owl', t: n => 'finish ' + n + ' night fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [100, 160, 250], on: (q, f) => f.tod === 2 ? 1 : 0 },
   { k: 'tips', t: n => 'collect $' + n + ' in tips', v: [30, 60, 100], r: [90, 150, 240], on: (q, f) => f.tip },
   { k: 'kerb', t: n => 'stop right on the marker at ' + n + ' drop-off' + (n > 1 ? 's' : ''), v: [1, 3, 5], r: [90, 150, 240], on: (q, f) => f.kerb ? 1 : 0 },
+  { k: 'parcel', t: n => 'deliver ' + n + ' courier parcel' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [100, 160, 250], on: (q, f) => f.parcel ? 1 : 0 },
   { k: 'five', t: n => 'get ' + n + ' five-star ride' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [110, 170, 260], on: (q, f) => f.stars >= 5 ? 1 : 0 },
 ];
 const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
@@ -1832,7 +1833,7 @@ function stepParcel(dt) {
   const tgt = parcel.stage === 'pick' ? parcel.from : parcel.to; if (Math.hypot(tgt.x - P.x, tgt.z - P.z) > 30 || Math.hypot(P.vx, P.vz) > 2.5) return;
   if (parcel.stage === 'pick') { parcel.stage = 'drop'; chime(620); toast('parcel on the back seat: now take it to ' + parcel.to.name, '#9fd0ff'); return; }
   const fast = parcel.t > parcel.t0 * 0.4, pay = fast ? Math.round(parcel.pay * 1.25) : parcel.pay; if (fast) ST.parcelFast = (ST.parcelFast || 0) + 1;
-  money += pay; ST.earned += pay; shiftEarn += pay; ST.parcels = (ST.parcels || 0) + 1; chime(760); toast('parcel delivered to ' + parcel.to.name + '  +$' + pay + (fast ? '  (fast delivery +25%)' : ''), '#7df0a0'); parcel = null; badgeCheck(); saveGame();
+  money += pay; ST.earned += pay; shiftEarn += pay; ST.parcels = (ST.parcels || 0) + 1; chime(760); toast('parcel delivered to ' + parcel.to.name + '  +$' + pay + (fast ? '  (fast delivery +25%)' : ''), '#7df0a0'); parcel = null; dcFare({ parcel: 1, tip: 0 }); badgeCheck(); saveGame();
 }
 function addTrip(j, stars, paid, secs) { const kd = SAVE.kinds || (SAVE.kinds = {}), bk = kindOf(j), kk = bk || (j.booked ? 'booked' : 'standard'); kd[kk] = (kd[kk] || 0) + 1; const tl = SAVE.trips || (SAVE.trips = []); tl.unshift({ w: j.who, to: j.place ? j.place.name : '?', s: stars, m: paid, t: Math.round(secs), k: bk }); if (tl.length > 10) tl.length = 10; }
 function addMsg(who, pers, stars, paid) { if (stars > 2 && stars < 4) return; const L = MSGS[pers]; if (!L) return; const good = stars >= 4, ms = SAVE.msgs || (SAVE.msgs = []); ms.unshift({ w: who, p: pers, s: stars, t: pick(good ? L.good : L.bad), m: paid, new: 1 }); if (ms.length > 12) ms.length = 12; }
