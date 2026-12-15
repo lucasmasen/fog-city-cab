@@ -1923,7 +1923,9 @@ let tread = typeof SAVE.tread === 'number' ? clamp(SAVE.tread, 0, 100) : 100, tr
 // lateral grip rate: C++ compiled to wasm (src/physics/car.cpp) when it loads, the same formula in js otherwise
 const latRateJS = (slip, grip, down, vf, wx, tg, fly) => fly ? 0.2 : lerp(7.5, 0.9, slip) * grip * (1 + down * 0.03 * clamp(Math.abs(vf) / 35, 0, 1)) * wx * tg;
 let latRate = latRateJS;
-try { WebAssembly.instantiateStreaming(fetch('src/physics/car.wasm'), {}).then(w => { latRate = (a, b, c, d, e, f, g) => w.instance.exports.lat_rate(a, b, c, d, e, f, g ? 1 : 0); }).catch(() => {}); } catch (e) {}
+const springVJS = (x, v, tg, k, c, ext, dt) => v + (k * (tg - x) - c * v + ext) * dt;            // damped spring step: new velocity (same formula as spring_v in car.cpp)
+let springV = springVJS;
+try { WebAssembly.instantiateStreaming(fetch('src/physics/car.wasm'), {}).then(w => { latRate = (a, b, c, d, e, f, g) => w.instance.exports.lat_rate(a, b, c, d, e, f, g ? 1 : 0); springV = w.instance.exports.spring_v; }).catch(() => {}); } catch (e) {}
 const tireGrip = () => tread > 40 ? 1 : 0.8 + 0.2 * tread / 40;            // bald tyres lose up to 20% grip
 function stepTread(dt) {
   if (testBack >= 0) return; const sp = Math.hypot(P.vx, P.vz); if (sp < 1 || P.air > 0.05) return;
@@ -2520,10 +2522,10 @@ function stepCar(dt) {
   car.rotation.x += ((fly ? clamp(-P.yv * 0.012, -0.3, 0.3) : -Math.atan(slope) + P.brake * 0.05 * clamp(vf / 8, -1, 1)) - car.rotation.x) * Math.min(1, dt * 9);
   car.rotation.z += (-P.steer * clamp(vf / 30, -1, 1) * 0.07 * (P.tf ? P.tf.roll : 1) - car.rotation.z) * Math.min(1, dt * 8);
   { const aL = clamp((vf - (P.pvf ?? vf)) / Math.max(dt, 1e-3), -16, 12); P.pvf = vf; const tp = fly ? 0 : clamp(-aL * 0.0052, -0.05, 0.075), tr = fly ? 0 : clamp(-P.steer * vf * Math.abs(vf) / 900, -1, 1) * 0.06 * (P.tf ? P.tf.roll : 1) + (P.slip || 0) * -P.steer * 0.03;
-    P.spxv = (P.spxv || 0) + (70 * (tp - (P.spx || 0)) - 9 * (P.spxv || 0)) * dt; P.spx = clamp((P.spx || 0) + P.spxv * dt, -0.12, 0.12);
-    P.spzv = (P.spzv || 0) + (60 * (tr - (P.spz || 0)) - 8 * (P.spzv || 0)) * dt; P.spz = clamp((P.spz || 0) + P.spzv * dt, -0.12, 0.12);
+    P.spxv = springV(P.spx || 0, P.spxv || 0, tp, 70, 9, 0, dt); P.spx = clamp((P.spx || 0) + P.spxv * dt, -0.12, 0.12);
+    P.spzv = springV(P.spz || 0, P.spzv || 0, tr, 60, 8, 0, dt); P.spz = clamp((P.spz || 0) + P.spzv * dt, -0.12, 0.12);
     const rough = fly ? 0 : (P.onRoad ? 0.25 : 1.6) * Math.min(1, Math.abs(vf) / 25) * (Math.sin(clock * 31 + P.x * 0.7) + Math.sin(clock * 17.3 + P.z * 0.9));
-    P.shv = (P.shv || 0) + (-95 * (P.tf ? P.tf.stiff : 1) * (P.sh || 0) - 10 * (P.tf ? P.tf.damp : 1) * (P.shv || 0) + rough * 6 * (P.tf ? P.tf.harsh : 1)) * dt; P.sh = clamp((P.sh || 0) + P.shv * dt, -0.17, 0.12);
+    P.shv = springV(P.sh || 0, P.shv || 0, 0, 95 * (P.tf ? P.tf.stiff : 1), 10 * (P.tf ? P.tf.damp : 1), rough * 6 * (P.tf ? P.tf.harsh : 1), dt); P.sh = clamp((P.sh || 0) + P.shv * dt, -0.17, 0.12);
     car.rotation.x += P.spx; car.rotation.z += P.spz; }
   car.userData.tl.color.set(P.brake > 0.1 || hb ? 0xff4033 : P.rev ? 0xf2f2f2 : 0x8a1f1b);
   if (P.rev && vf < -0.6 && !muted) { revBeepT -= dt; if (revBeepT <= 0) { revBeepT = 0.85; beep(); } } else revBeepT = 0;            // backing up: a soft beep-beep like a delivery truck

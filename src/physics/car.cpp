@@ -12,4 +12,10 @@ double lat_rate(double slip, double grip, double down, double vf, double wx, dou
   double base = 7.5 + (0.9 - 7.5) * slip;
   return base * grip * (1.0 + down * 0.03 * clampd(absd(vf) / 35.0, 0.0, 1.0)) * wx * tg;
 }
+
+// one semi-implicit Euler step of a damped spring: returns the new velocity.
+// x = position, v = velocity, target = rest position, k = spring, c = damper, ext = outside force (bumps)
+double spring_v(double x, double v, double target, double k, double c, double ext, double dt) {
+  return v + (k * (target - x) - c * v + ext) * dt;
+}
 }
