@@ -1129,7 +1129,7 @@ function stepHints(dt) {
   if (!H.fuel && fuel < 0.45 * tankCap() && ST.fares >= 1) return say1('fuel', 'orange F pins on the minimap are fuel pumps: park beside one to refill');
 }
 if (typeof SAVE.rest !== 'number') SAVE.rest = 0;            // seconds of driving left on the "rested" bonus
-const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank, fixes the body and fits fresh tyres overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }, { k: 'wax', n: 'wax and hose kit', d: 'the cab picks up dirt 40% slower, so riders tip well for longer', cost: 450 }, { k: 'ins', n: 'cab insurance', d: 'body repairs at the pumps cost 40% less', cost: 450 }, { k: 'rack', n: 'tyre rack', d: 'good tyres on hand: tread wears 30% slower', cost: 500 }, { k: 'seat', n: 'lumbar seat cushion', d: 'a comfier seat: you tire 25% slower while driving', cost: 380 }, { k: 'flask', n: 'steel flask', d: 'coffee from home: pump coffee costs 40% less', cost: 250 }, { k: 'club', n: 'roadside club card', d: 'a tow (Y) costs $25 instead of $60', cost: 220 }];
+const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank, fixes the body and fits fresh tyres overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }, { k: 'wax', n: 'wax and hose kit', d: 'the cab picks up dirt 40% slower, so riders tip well for longer', cost: 450 }, { k: 'ins', n: 'cab insurance', d: 'body repairs at the pumps cost 40% less', cost: 450 }, { k: 'rack', n: 'tyre rack', d: 'good tyres on hand: tread wears 30% slower', cost: 500 }, { k: 'seat', n: 'lumbar seat cushion', d: 'a comfier seat: you tire 25% slower while driving', cost: 380 }, { k: 'flask', n: 'steel flask', d: 'coffee from home: pump coffee costs 40% less', cost: 250 }, { k: 'club', n: 'roadside club card', d: 'a tow (Y) costs $25 instead of $60', cost: 220 }, { k: 'scan', n: 'radio scanner', d: 'you hear the crowds early: hot spots stay open 6 minutes instead of 4', cost: 320 }];
 const hasFlat = k => !!(SAVE.flat && SAVE.flat[k]);
 const TODB = [0, 0.2, 0.1], TODN = ['', 'rush hour', 'night owls'];            // the sunset preset is rush hour: commuters pay more; night riders tip the late shift a little extra
 const todBonus = () => TODB[timeIdx] || 0;
@@ -1827,12 +1827,12 @@ function fareFor(j, mult, strk) { return Math.round((6 + j.dist * 0.012) * mult 
 function kindOf(j) { return j.regular ? 'regular' : j.vip ? 'VIP' : j.group ? 'group' : j.long ? 'long haul' : j.hurry ? 'hurry' : j.gentle ? 'gentle' : j.quiet ? 'quiet' : j.bags ? 'heavy bags' : j.pet ? 'dog' : j.music ? 'music' : j.work ? 'business' : j.sleepy ? 'sleepy' : j.carsick ? 'carsick' : j.tourFare ? 'tour' : ''; }   // short name of a fare's special type, '' for a plain ride
 let hot = null, hotLast = null;            // the hot spot: { place, t } a landmark where pickups pay +20% for a few minutes
 const HOLI_HI = ['happy holidays!', 'love the lights this year', 'late gift shopping, wish me luck', 'is it me or is the city extra pretty tonight?', 'home for the holidays, finally'];
-const HOT_PAY = 1.2, HOT_LIFE = 240;
+const HOT_PAY = 1.2, hotLife = () => hasFlat('scan') ? 360 : 240;            // a radio scanner on the shelf keeps hot spots open half as long again
 function stepHot(dt) {
   if (hot) { hot.t -= dt; if (hot.t > 0) return; toast('the crowd at ' + hot.place.name + ' has gone home', '#9fb0c8'); hotLast = hot.place; hot = null; hotGap = 20 + rnd() * 40; return; }
   hotGap -= dt; if (hotGap > 0) return;
   const opts = PLACES.filter(p => p !== hotLast && Math.hypot(p.x - P.x, p.z - P.z) > 400); if (!opts.length) { hotGap = 10; return; }
-  hot = { place: pick(opts), t: HOT_LIFE }; toast('hot spot: crowds at ' + hot.place.name + '  (pickups there pay +20% for ' + Math.round(HOT_LIFE / 60) + ' min)', '#ff9d5c');
+  hot = { place: pick(opts), t: hotLife() }; toast('hot spot: crowds at ' + hot.place.name + '  (pickups there pay +20% for ' + Math.round(hotLife() / 60) + ' min)', '#ff9d5c');
   if (radIdx > 0 && RAD[radIdx].dj) toastQ.push({ s: 'dj: "traffic report: big crowds at ' + hot.place.name + ', cabs welcome."', color: '#ffd872', t: 5 });            // the radio mentions it too
 }
 let hotGap = 45;
