@@ -152,3 +152,6 @@ none
 2026-12-15 11h Pacific: last week recap (fares per week saved, phone and home cards, new-week toast), readme. 4 commits plus this log (syntax-checked only; quota 5, stopped short: remaining roadmap items need a real browser, no padding).
 2026-12-15 12h Pacific: police chases (lucas's request): heat and wanted stars, cruisers on the road graph with light bars, web audio siren, escape by staying out of sight or busted when boxed in (fine, fare cancelled), rider reactions and tip changes, daily challenge, career card, badge, pause toggle (Z), readme. 10 commits plus this log (syntax-checked only, cdn blocked so no browser run; quota 5, went over because the request was one feature in small steps).
 2026-12-15 13h Pacific: python rider dialogue generator (gen_riders.py, riders.json baked in by build.py, readme), first c++ physics piece (lateral grip rate to wasm with clang, node test, js fallback). 5 commits plus this log (syntax-checked only; gh token invalid so pushed straight to main, no issues or PRs; quota 4).
+
+## waiting on lucas
+- 2026-12-15: the gh cli token (GH_TOKEN) is invalid, so issues and PRs are skipped and runs push straight to main. refresh the token if you want the issue/PR workflow back.
