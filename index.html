@@ -2230,6 +2230,7 @@ function press(code) {
   if (mode === 'pause' && code === 'KeyB') { SAVE.noMeter = !SAVE.noMeter; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyV') { SAVE.noShake = !SAVE.noShake; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyF') { SAVE.noAuto = !SAVE.noAuto; perfBadWindows = 0; saveGame(); chime(500); return; }
+  if (mode === 'pause' && code === 'KeyN') { toggleMute(); return; }
   if (mode === 'pause' && code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); return; }
   if (mode === 'pause') { if (code === 'Escape' || code === 'Space' || code === 'Enter') resumeDrive(); return; }
   if (code === 'Escape' && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); chime(330); return; }

@@ -142,3 +142,4 @@ none
 2026-12-14 20h Pacific: phone options: vibrate on crashes, tilt steering (wheel-style, recentres on resume), readme. 3 commits plus this log (syntax-checked only; quota 12, stopped short: remaining roadmap items need a real browser, no padding).
 2026-12-14 21h Pacific: pause screen volume keys now share setVol (same behaviour, one copy). 1 commit plus this log (syntax-checked only; quota 12, stopped short: remaining roadmap items need a real browser, no padding).
 2026-12-14 22h Pacific: hud tag when sound is muted. 1 commit plus this log (syntax-checked only; quota 12, stopped short: remaining roadmap items need a real browser, no padding).
+2026-12-14 23h Pacific: N now mutes from the pause screen too (it was ignored there). 1 commit plus this log (syntax-checked only; quota 12, stopped short: remaining roadmap items need a real browser, no padding).
