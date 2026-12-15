@@ -76,7 +76,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Live fare: while a rider is on board the hud shows what the fare is worth right now in dollars, next to the speed multiplier. It drops if you dawdle and climbs when you hurry, and includes every bonus on the ride (before tip).
 - Riders sometimes comment on the weather a few seconds into a ride when it is foggy, raining or stormy.
 - Wipers swish while it rains, faster in a storm.
-- Passengers have personalities (chatty, quiet, hurried, tourist, grumpy, cheery): they greet you, react to crashes and hard braking, say goodbye, and tip differently.
+- Passengers have personalities (chatty, quiet, hurried, tourist, grumpy, cheery): they greet you, react to crashes and hard braking, say goodbye in their own voice, make a little small talk half way through the ride, point out landmarks you pass (tourist, chatty and cheery riders) or comment on a sunset or night ride, and tip differently.
 - - Landmark photos: take a photo mode picture (` then Enter) within about 140 m of a landmark for $20, once per landmark. The city guide on the phone shows which ones you have photographed.
 - Shutterbug badge: photograph five different landmarks (see landmark photos above) to earn it.
 - Photo count: the phone career tab shows how many pictures you have saved and how many landmarks they cover.
