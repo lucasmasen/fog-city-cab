@@ -33,7 +33,7 @@ roadmap:
 - [ ] ideas next: speed limits with a gentle warning (done 12/12 11h: limit sign, warning, pause toggle; done 12/12 12h: law-abiding daily challenge, photo mode on backtick; done 12/12 13h: speeding tickets; done 12/12 14h: drive key rebinding page; done 12/12 17h: close calls; done 12/12 18h: red light warning + career count), airport run job (needs real browser check)
 - [x] area exploring (done 12/14: hud names the area, first-visit bonus $8, city guide card, wanderer badge; done 12/14 11h: explore daily challenge, driven areas glow on the big map, nearest new area card)
 - [x] readme: what it is, how to play, controls, feature list, credits
-- [ ] ideas queue (added 12/15): rider small talk replies (a key to answer, pays a tiny tip bump), driver profile page with a chosen cab nickname, accessibility pass (high contrast hud, text size for toasts), an end-of-week recap screen, passenger tips jar upgrade in the garage
+- [ ] ideas queue (added 12/15; done 12/15 9h: cab nickname, high contrast hud, message text size, tips jar furniture; left: rider small talk replies (a key to answer, pays a tiny tip bump), an end-of-week recap screen)
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
 ## today's request
@@ -145,3 +145,4 @@ none
 2026-12-14 22h Pacific: hud tag when sound is muted. 1 commit plus this log (syntax-checked only; quota 12, stopped short: remaining roadmap items need a real browser, no padding).
 2026-12-14 23h Pacific: N now mutes from the pause screen too (it was ignored there). 1 commit plus this log (syntax-checked only; quota 12, stopped short: remaining roadmap items need a real browser, no padding).
 2026-12-15 08h Pacific: passenger voices: per-personality farewells, mid-ride small talk, landmark call-outs from tourist/chatty/cheery riders, sunset and night comments, readme, new ideas queue on the roadmap. 4 commits plus this log (syntax-checked only; quota 5, stopped short: remaining roadmap items need a real browser, no padding).
+2026-12-15 09h Pacific: accessibility (message text size O, high contrast J), cab nickname (home, hud, phone), tips jar furniture (+10% tips), readme. 5 commits plus this log (syntax-checked only; quota 5).
