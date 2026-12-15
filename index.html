@@ -2096,6 +2096,9 @@ const RAD = [
   { name: 'velvet bridge jazz', freq: '94.7', bpm: 104, dj: 'velvet bridge jazz. pour something warm, we have the whole night.', step: (n, t, b) => jazzStep(n, t, b) },
   { name: 'midnight run', freq: '106.9', bpm: 96, dj: 'midnight run. empty streets, long lights, and nowhere to be until sunrise.', step: (n, t, b) => driveStep(n, t, b) }];
 let radAcc = 0;
+const DJWX = [['clear skies over the bay, plenty of stars for the night shift.', 'sunshine on the hills, sunglasses on, windows down.'], ['clouds sitting low over the city, but dry roads ahead.', 'a grey blanket over the bay, nothing a good song cannot fix.'], ['fog is rolling through the gate. low beams, easy on the gas, folks.', 'the fog horns are out tonight. you can hear the bay before you see it.'], ['rain on the roofs. wipers on, and give the car ahead some room.', 'wet streets, shiny lights. take the hills slow.'], ['storm warning: the wind is up and the rain is sideways. stay safe out there.', 'big storm over the bay. cabs are scarce, so the fares pay well.']];
+let djT = 150;
+function djWx(dt) { if ((djT -= dt) > 0) return; djT = 240 + Math.random() * 120; const L = DJWX[weather] || DJWX[0], d = TIMES[timeIdx].night > 0.5 && weather === 0 ? L[0] : L[Math.random() < 0.5 ? 0 : 1]; toastQ.push({ s: 'dj: "' + d + '"', color: '#ffd872', t: 6 }); }            // every four to six minutes the DJ mentions the weather
 let radIdx = Math.min(RAD.length - 1, Math.max(0, SAVE.radio | 0)), radBus = null, radMaster = null, radT = 0, radN = 0, radLevel = 0, radDuck = 0;
 function radNote(type, m, t, dur, v, bus, lpf, att) {            // one pitched note with a soft attack and release, optionally through a lowpass
   try { const o = ac.createOscillator(), e = ac.createGain(); o.type = type; o.frequency.value = mtof(m); att = att || 0.01;
@@ -2170,7 +2173,7 @@ function stepRadio(dt) {
   if (!radMaster) { radMaster = ac.createGain(); radMaster.gain.value = 0; radMaster.connect(snd.out); }
   radLevel += ((mode === 'menu' ? 0 : mode === 'pause' ? 0.5 : 1) - radLevel) * Math.min(1, dt * 4); radDuck = Math.max(0, radDuck - dt * 1.2); radMaster.gain.value = 0.6 * SAVE.rvol * radLevel * (1 - 0.65 * Math.min(1, radDuck));            // the music dips under a horn or a crash
   if (!radIdx) return; const R = RAD[radIdx], now = ac.currentTime;
-  if (mode === 'play' && !muted) { const rt = SAVE.radT || (SAVE.radT = {}); rt[R.name] = (rt[R.name] || 0) + dt; radAcc += dt; if (radAcc >= 60) { radAcc -= 60; dcBump('tunes', 1); } }            // listening time per station, for the phone card
+  if (mode === 'play' && !muted) { const rt = SAVE.radT || (SAVE.radT = {}); rt[R.name] = (rt[R.name] || 0) + dt; djWx(dt); radAcc += dt; if (radAcc >= 60) { radAcc -= 60; dcBump('tunes', 1); } }            // listening time per station, for the phone card
   if (!radBus) { radBus = ac.createGain(); radBus.gain.value = 1; radBus.connect(radMaster); radT = now + 0.15; radN = 0; }
   if (radT < now - 0.4) radT = now + 0.05;            // the tab slept: skip ahead instead of playing a burst
   while (radT < now + 0.3) { R.step(radN, radT, radBus); radT += 60 / R.bpm / 4; radN++; }
