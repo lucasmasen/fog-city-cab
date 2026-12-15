@@ -27,4 +27,20 @@ double wt_grip(double aLong, double roll) {
   double b = clampd(-aLong / 14.0, 0.0, 1.0), a = clampd(aLong / 8.0, 0.0, 1.0);
   return 1.0 - 0.14 * b * r + 0.04 * a;
 }
+
+// drift: how fast the slip amount (0 planted .. 1 sliding) changes per second.
+// hb = handbrake with speed, rearLock = rear-biased brakes in a turn (bias = brake bias setting, 2 = rear),
+// power = gas plus full lock, grab = gas held while sliding sideways (the car straightens out)
+double slip_rate(int hb, int rearLock, double bias, int power, int grab) {
+  if (hb) return 4.5;
+  if (rearLock) return 1.3 * bias / 2.0;
+  if (power) return 1.5;
+  if (grab) return -0.2;
+  return -1.8;
+}
+
+// drift payout in dollars for a slide held t seconds (only slides longer than 1.2 s pay), no cap
+double drift_pay(double t) {
+  return t > 1.2 ? (double)(long)(t * 14.0 + 0.5) : 0.0;
+}
 }

@@ -18,3 +18,11 @@ const wj = (al, roll) => 1 - 0.14 * cl(-al / 14, 0, 1) * cl(roll, 0.5, 1.5) + 0.
 let w3 = 0;
 for (let i = 0; i < 2000; i++) { const a = [(Math.random() - 0.5) * 40, 0.4 + Math.random() * 1.3]; w3 = Math.max(w3, Math.abs(instance.exports.wt_grip(...a) - wj(...a))); }
 console.log('weight transfer max difference', w3); if (w3 > 1e-9) process.exit(1);
+
+const sr = (hb, rl, bias, pw, gr) => hb ? 4.5 : rl ? 1.3 * bias / 2 : pw ? 1.5 : gr ? -0.2 : -1.8;
+let w4 = 0;
+for (let i = 0; i < 400; i++) { const a = [i & 1, (i >> 1) & 1, 1 + Math.random() * 2, (i >> 2) & 1, (i >> 3) & 1]; w4 = Math.max(w4, Math.abs(instance.exports.slip_rate(...a) - sr(...a))); }
+console.log('slip rate max difference', w4); if (w4 > 1e-9) process.exit(1);
+let w5 = 0;
+for (let i = 0; i < 2000; i++) { const t = Math.random() * 12; w5 = Math.max(w5, Math.abs(instance.exports.drift_pay(t) - (t > 1.2 ? Math.round(t * 14) : 0))); }
+console.log('drift pay max difference', w5); if (w5 > 1e-9) process.exit(1);

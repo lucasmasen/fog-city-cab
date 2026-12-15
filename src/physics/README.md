@@ -3,4 +3,5 @@
 Why c++: the car step runs every frame, and c++ compiled to wasm is fast and gives the same numbers on every machine (deterministic).
 Built with plain `clang --target=wasm32` (no emscripten, no libc): run `./build.sh`. `node test.mjs` checks the wasm against the js formula.
 Lives here so far: the lateral grip rate (`lat_rate`), the damped spring step used for body pitch, roll and ride height (`spring_v`), and braking weight transfer (`wt_grip`: hard braking lightens the rear tyres, softer tunes transfer more). The game loads `car.wasm` and uses the js copies (`latRateJS`, `springVJS`, `wtGripJS`) if loading fails.
-Next: drift and the tuning shop values.
+Also: the drift slip rate (`slip_rate`) and drift payout (`drift_pay`), with js copies `slipRateJS` and `driftPayJS`.
+Next: the tuning shop values.
