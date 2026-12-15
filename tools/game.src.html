@@ -1187,6 +1187,7 @@ const BADGES = [
   { id: 'holi10', n: 'season\'s greetings', d: 'finish 10 fares in the holiday season', f: () => (ST.holiFares || 0) >= 10 },
   { id: 'bridge2', n: 'both bridges', d: 'cross the golden gate and the bay bridge', f: () => { const bc = ST.bridges || {}; return (bc['golden gate'] || 0) > 0 && (bc['bay bridge'] || 0) > 0; } },
   { id: 'hill1k', n: 'hill climber', d: 'climb 1,000 m (3,280 ft) of hills in total', f: () => (ST.climb || 0) >= 1000 },
+  { id: 'dial', n: 'dial surfer', d: 'listen to every radio station for at least 3 minutes each', f: () => RAD.slice(1).every(r => ((SAVE.radT || {})[r.name] || 0) >= 180) },
   { id: 'fog10', n: 'fog city local', d: 'finish 10 fares in thick fog', f: () => (ST.fogFares || 0) >= 10 },
 ];
 function badgeCheck() { const have = SAVE.badges || (SAVE.badges = {}); let n = 0; for (const b of BADGES) if (!have[b.id] && b.f()) { have[b.id] = dayKey(); money += 25; ST.earned += 25; shiftEarn += 25; setTimeout(() => toast('badge: ' + b.n + '  +$25', '#ffd24a'), 4200 + n * 3400); n++; } }
