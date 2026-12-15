@@ -1894,6 +1894,9 @@ const SMALL = {
   grumpy:  ['why is every light red?', 'this city never stops honking'],
   cheery:  ['i love riding in cabs, so cozy', 'the lights look so pretty from in here', 'is it always this lively?'],
 };
+// sightseeing riders point out a landmark when the cab passes close by (once per ride, never the drop-off itself)
+const SIGHT = { tourist: n => 'is that ' + n + '? can we slow down a little?', chatty: n => 'ah, ' + n + '! i have so many stories about that place', cheery: n => 'oh, ' + n + '! how lovely' };
+function sightLine(j) { const f = SIGHT[j.pers]; if (!f) return null; const q = PLACES.find(p => p !== j.place && Math.hypot(p.x - P.x, p.z - P.z) < 110); return q ? f(q.name) : null; }
 const PERS_KEYS = Object.keys(PERS), persOf = seed => PERS_KEYS[Math.floor(seed / 2) % PERS_KEYS.length];
 const pick = a => a[Math.floor(rnd() * a.length)];
 function say(s, color) { if (job && job.who) toast(job.who + ': "' + s + '"', color || '#e8e4ff'); }
@@ -1955,6 +1958,7 @@ function stepJob(dt) {
     if (job.wxTalk > 0 && (job.wxTalk -= dt) <= 0 && weather >= 2) say(pick(WXTALK[weather]), '#bfe3ff');            // some riders comment on the weather a few seconds later
     { const dec = (prevSp - sp) / Math.max(dt, 1e-3); if (dec > 11 && P.air === 0) { harsh += (dec - 11) * dt * 0.35; if (job.sleepy && !job.woke && dec > 16) { job.woke = true; say(pick(['mm? are we there yet?', 'oh! I nodded off...']), '#ffb59e'); job.chat = 12; } if (harsh > 0.4 && job.pers && !(job.chat > 0)) { say(pick(PERS[job.pers].oops), '#ffb59e'); job.chat = 12; } } prevSp = sp; }
     if (job.carsick) { const dth = Math.atan2(Math.sin(P.th - (job.th0 === undefined ? P.th : job.th0)), Math.cos(P.th - (job.th0 === undefined ? P.th : job.th0))); job.th0 = P.th; const lat = sp * Math.abs(dth) / Math.max(dt, 1e-3); if (lat > 7 && P.air === 0) { job.sway += (lat - 7) * dt * 0.08; mood = Math.max(1, mood - (lat - 7) * dt * 0.02); if (job.sway > 0.5 && !(job.chat > 0)) { say(pick(['ooh, my stomach...', 'please, slower around the corners', 'I feel sick, easy on the turns!']), '#ffb59e'); job.chat = 12; } } }
+    if (!job.sight && !(job.chat > 0) && rideT > 6 && job.pers && (job.sightT = (job.sightT || 0) + dt) > 1) { job.sightT = 0; const sl = sightLine(job); if (sl) { job.sight = true; say(sl, '#d9d4f5'); job.chat = 8; } }            // checked once a second
     if (!job.small && job.pers && !(job.chat > 0) && rideT > 12 && d < job.dist * 0.55 && mood > 3) { job.small = true; say(pick(SMALL[job.pers]), '#d9d4f5'); job.chat = 10; }            // one line of small talk when about half way there
     if (job.chat > 0) job.chat -= dt; else if (job.pers && rideT > 20 && rideT < job.par * 0.6 && d < job.dist * 0.5 && mood > 4 && !job.praised) { job.praised = true; say(pick(PERS[job.pers].fast), '#bff5c8'); }            // slamming the brakes scares the person in the back, just like a crash
 
