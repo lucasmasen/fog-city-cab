@@ -2020,6 +2020,9 @@ const SIGHT = { tourist: n => 'is that ' + n + '? can we slow down a little?', c
 function sightLine(j) { const f = SIGHT[j.pers]; if (!f) return null; const q = PLACES.find(p => p !== j.place && Math.hypot(p.x - P.x, p.z - P.z) < 110); return q ? f(q.name) : null; }
 // riders comment on the time of day too (sunset and night), a few seconds after the weather line would be due
 const TODTALK = { 1: ['look at that sky, the whole city is orange', 'sunset already? where did the day go', 'golden hour, the best time to be out'], 2: ['the city looks different at night', 'so many lights, it never really sleeps', 'good thing the streets are quiet now'] };
+// generated rider lines (tools/gen_riders.py -> riders.json, baked in by build.py): merged into the handwritten pools
+const GEN = /*GEN*/{}/*ENDGEN*/;
+for (const p in GEN.hi || {}) { if (PERS[p]) PERS[p].hi.push(...GEN.hi[p]); if (SMALL[p]) SMALL[p].push(...GEN.small[p]); for (const k in GEN.bye[p]) if (BYE_P[p]) BYE_P[p][k].push(...GEN.bye[p][k]); }
 const PERS_KEYS = Object.keys(PERS), persOf = seed => PERS_KEYS[Math.floor(seed / 2) % PERS_KEYS.length];
 const pick = a => a[Math.floor(rnd() * a.length)];
 function say(s, color) { if (job && job.who) toast(job.who + ': "' + s + '"', color || '#e8e4ff'); }
