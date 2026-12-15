@@ -1155,6 +1155,7 @@ const BADGES = [
   { id: 'rated', n: 'top rated', d: 'reach a 4.6 driver rating', f: () => SAVE.rate.v >= 4.6 },
   { id: 'tips200', n: 'generous crowd', d: 'collect $200 in tips', f: () => (ST.tips || 0) >= 200 },
   { id: 'wet5', n: 'rain or shine', d: 'finish 5 fares in rain or a storm', f: () => (ST.wetFares || 0) >= 5 },
+  { id: 'nest', n: 'home sweet home', d: 'own every piece of home furniture', f: () => FLAT.every(q => hasFlat(q.k)) },
   { id: 'courier5', n: 'special delivery', d: 'deliver 5 courier parcels', f: () => (ST.parcels || 0) >= 5 },
   { id: 'courier10f', n: 'express courier', d: 'make 10 fast parcel deliveries', f: () => (ST.parcelFast || 0) >= 10 },
   { id: 'lost3', n: 'finders keepers, not', d: 'return 3 lost items', f: () => (ST.lostRet || 0) >= 3 },
@@ -2865,7 +2866,7 @@ gEl.addEventListener('click', e => {
   if (a === 'bkload') { const t = prompt('Paste a copied save here. This replaces your current save.'); if (!t) return; let o = null; try { o = JSON.parse(t); } catch (err) {} if (!o || !Array.isArray(o.owned) || typeof o.money !== 'number') { toast('that is not a Fog City Cab save', '#ff9a8a'); chime(220); return; } try { localStorage.setItem('fogcab-save', JSON.stringify(o)); } catch (err) { return; } location.reload(); return; }
   if (a === 'refoffers') { rollOffers(); drawGarage(); return; }
   if (a === 'sleep') { sleepNow(); closeGarage(); return; }
-  if (a === 'flat') { const q = FLAT.find(f => f.k === i); if (!q || hasFlat(i) || money < q.cost) return; money -= q.cost; (SAVE.flat || (SAVE.flat = {}))[i] = 1; chime(620); }
+  if (a === 'flat') { const q = FLAT.find(f => f.k === i); if (!q || hasFlat(i) || money < q.cost) return; money -= q.cost; (SAVE.flat || (SAVE.flat = {}))[i] = 1; chime(620); badgeCheck(); }
   if (gView === 'home' || gView === 'phone') { saveGame(); drawGarage(); return; }
   if (a === 'car') { const n = +i, c = GARAGE[n]; if (!SAVE.owned.includes(n)) { if (money < c.cost) return; money -= c.cost; SAVE.owned.push(n); chime(520); } SAVE.car = n; setCar(n); }
   if (a === 'sell') { const n = +i; if (n === garI || !SAVE.owned.includes(n) || GARAGE[n].cost <= 0 || !confirm('Sell the ' + GARAGE[n].n.replace(/ \(.*/, '') + ' for $' + sellPrice(n) + '?')) return; money += sellPrice(n); SAVE.owned = SAVE.owned.filter(q => q !== n); chime(480); }
