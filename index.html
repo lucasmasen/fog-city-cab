@@ -1037,6 +1037,7 @@ const DCH = [
   { k: 'smooth', t: n => 'finish ' + n + ' rides rated 4 stars or more', v: [2, 3, 4], r: [100, 150, 240], on: (q, f) => f.stars >= 4 ? 1 : 0 },
   { k: 'quick', t: n => 'beat the par time on ' + n + ' fares', v: [2, 3, 5], r: [90, 140, 230], on: (q, f) => f.mult > 1 ? 1 : 0 },
   { k: 'haul', t: n => 'finish ' + n + ' long haul fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [120, 180, 270], on: (q, f) => f.long ? 1 : 0 },
+  { k: 'tunes', t: n => 'listen to the radio for ' + n + ' minutes while driving', v: [3, 5, 8], r: [70, 110, 180], on: (q, f) => 0 },
   { k: 'hurry', t: n => 'finish ' + n + ' in-a-hurry fare' + (n > 1 ? 's' : ''), v: [1, 2, 3], r: [110, 170, 260], on: (q, f) => f.hurry ? 1 : 0 },
   { k: 'quiet', t: n => 'finish ' + n + ' quiet ride' + (n > 1 ? 's' : '') + ' without honking', v: [1, 2, 2], r: [110, 170, 260], on: (q, f) => f.quiet ? 1 : 0 },
   { k: 'legal', t: n => 'finish ' + n + ' fare' + (n > 1 ? 's' : '') + ' without a speeding warning', v: [1, 2, 3], r: [100, 160, 250], on: (q, f) => f.legal ? 1 : 0 },
@@ -2094,6 +2095,7 @@ const RAD = [
   { name: 'neon bay', freq: '101.3', bpm: 116, dj: 'neon bay, all night. turn it up, the fog can wait.', step: (n, t, b) => popStep(n, t, b) },
   { name: 'velvet bridge jazz', freq: '94.7', bpm: 104, dj: 'velvet bridge jazz. pour something warm, we have the whole night.', step: (n, t, b) => jazzStep(n, t, b) },
   { name: 'midnight run', freq: '106.9', bpm: 96, dj: 'midnight run. empty streets, long lights, and nowhere to be until sunrise.', step: (n, t, b) => driveStep(n, t, b) }];
+let radAcc = 0;
 let radIdx = Math.min(RAD.length - 1, Math.max(0, SAVE.radio | 0)), radBus = null, radMaster = null, radT = 0, radN = 0, radLevel = 0, radDuck = 0;
 function radNote(type, m, t, dur, v, bus, lpf, att) {            // one pitched note with a soft attack and release, optionally through a lowpass
   try { const o = ac.createOscillator(), e = ac.createGain(); o.type = type; o.frequency.value = mtof(m); att = att || 0.01;
@@ -2168,7 +2170,7 @@ function stepRadio(dt) {
   if (!radMaster) { radMaster = ac.createGain(); radMaster.gain.value = 0; radMaster.connect(snd.out); }
   radLevel += ((mode === 'menu' ? 0 : mode === 'pause' ? 0.5 : 1) - radLevel) * Math.min(1, dt * 4); radDuck = Math.max(0, radDuck - dt * 1.2); radMaster.gain.value = 0.6 * SAVE.rvol * radLevel * (1 - 0.65 * Math.min(1, radDuck));            // the music dips under a horn or a crash
   if (!radIdx) return; const R = RAD[radIdx], now = ac.currentTime;
-  if (mode === 'play' && !muted) { const rt = SAVE.radT || (SAVE.radT = {}); rt[R.name] = (rt[R.name] || 0) + dt; }            // listening time per station, for the phone card
+  if (mode === 'play' && !muted) { const rt = SAVE.radT || (SAVE.radT = {}); rt[R.name] = (rt[R.name] || 0) + dt; radAcc += dt; if (radAcc >= 60) { radAcc -= 60; dcBump('tunes', 1); } }            // listening time per station, for the phone card
   if (!radBus) { radBus = ac.createGain(); radBus.gain.value = 1; radBus.connect(radMaster); radT = now + 0.15; radN = 0; }
   if (radT < now - 0.4) radT = now + 0.05;            // the tab slept: skip ahead instead of playing a burst
   while (radT < now + 0.3) { R.step(radN, radT, radBus); radT += 60 / R.bpm / 4; radN++; }
