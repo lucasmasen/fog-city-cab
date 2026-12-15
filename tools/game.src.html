@@ -1735,11 +1735,11 @@ const HUDS = [{ n: 'normal', m: 1 }, { n: 'large', m: 1.25 }, { n: 'small', m: 0
 const CAMD = [{ n: 'normal', m: 1 }, { n: 'close', m: 0.78 }, { n: 'far', m: 1.3 }]; function cycleCamD() { SAVE.camD = ((SAVE.camD || 0) + 1) % CAMD.length; saveGame(); chime(500); }
 let limiterOn = false;            // semicolon: the gas stops pushing once you reach the posted limit
 function toggleLimit() { SAVE.noLimit = !SAVE.noLimit; overT = 0; saveGame(); chime(500); }
-function resetComfort() { SAVE.hudS = 0; SAVE.camD = 0; SAVE.steerS = 0; SAVE.noShake = false; SAVE.noMeter = false; SAVE.noLimit = false; saveGame(); chime(420); toast('comfort settings back to normal', '#ffd24a'); }
+function resetComfort() { SAVE.hudS = 0; SAVE.camD = 0; SAVE.steerS = 0; SAVE.noShake = false; SAVE.noMeter = false; SAVE.noLimit = false; SAVE.miniZ = 0; SAVE.miniN = false; saveGame(); chime(420); toast('comfort settings back to normal', '#ffd24a'); }
 const STEERS = [{ n: 'normal', m: 1 }, { n: 'sharp', m: 1.6 }, { n: 'soft', m: 0.65 }]; function cycleSteer() { SAVE.steerS = ((SAVE.steerS || 0) + 1) % STEERS.length; saveGame(); chime(500); }
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
-let pauseHelp = false, pauseBind = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['backslash', 'fullscreen on and off'], ['`', 'photo mode: hide the hud (then [ ] zoom, Enter saves a picture)'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['comma  period', 'turn signal left, right (again to cancel)'], ['slash', 'hazard lights (both signals, stay on)'], ['semicolon', 'speed limiter: gas stops at the posted limit'], ['apostrophe', 'minimap zoom: normal, close, wide'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['I', 'turn down a rider before boarding (rating -0.04)'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause (there: T steering, Y camera distance, X reset comfort)']];
+let pauseHelp = false, pauseBind = false; const HELP = [['W / up', 'gas'], ['S / down', 'brake, again when stopped to reverse'], ['A D / left right', 'steer'], ['space', 'handbrake: drift, or hold with W to burn out'], ['E', 'horn'], ['C or V', 'change camera'], ['Q', 'look back'], ['M  (- and +)', 'big map (zoom)'], ['F', 'day, sunset, night'], ['G', 'weather'], ['H', 'high beams'], ['N', 'mute'], ['backslash', 'fullscreen on and off'], ['`', 'photo mode: hide the hud (then [ ] zoom, Enter saves a picture)'], ['B', 'next car you own'], ['P', 'garage'], ['O', 'home: rest and end the shift (stopped)'], ['T', 'mode: taxi, sprint, free roam'], ['comma  period', 'turn signal left, right (again to cancel)'], ['slash', 'hazard lights (both signals, stay on)'], ['semicolon', 'speed limiter: gas stops at the posted limit'], ['apostrophe', 'minimap zoom: normal, close, wide (with shift: north up or heading up)'], ['J', 'jump'], ['K', 'graphics quality'], ['R', 'radio: next station, off'], ['U', 'back on the road'], ['I', 'turn down a rider before boarding (rating -0.04)'], ['Y', 'tow to the pumps when the tank is empty ($60)'], ['esc', 'pause (there: T steering, Y camera distance, X reset comfort)']];
 let meterD = 0; let summ = null; let money = 0, trips = 0, job = null, mode = 'menu', cam = (SAVE.cam >= 0 && SAVE.cam < 5) ? SAVE.cam : 0, shake = 0, rideT = 0, band = 5;
 const toastQ = [], pax = peds[PAX], leaver = peds[LEAVER];
 const mark = (() => {
@@ -1941,7 +1941,7 @@ function stepJob(dt) {
 
 // ---------------------------------------------------------------- input and sound
 const keys = {};
-const USED = ['Comma', 'Period', 'Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyU', 'KeyC', 'KeyF'];
+const USED = ['Comma', 'Period', 'Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyU', 'KeyC', 'KeyF', 'Quote'];
 const ALIAS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
 // drive key rebinding: SAVE.bind maps a drive action (KeyW gas, KeyS brake, KeyA left, KeyD right, Space handbrake) to the key you chose; it only applies while driving
 const BINDABLE = [['KeyW', 'gas'], ['KeyS', 'brake / reverse'], ['KeyA', 'steer left'], ['KeyD', 'steer right'], ['Space', 'handbrake']];
@@ -1956,7 +1956,9 @@ function setBind(a, code) {
   for (const o of BINDABLE) if (o[0] !== a && boundKey(o[0]) === code) b[o[0]] = cur;                // the key was in use by another action: swap
   b[a] = code; for (const k in b) if (b[k] === k) delete b[k]; saveGame();
 }
+let shiftHeld = false;
 addEventListener('keydown', e => {
+  shiftHeld = e.shiftKey;
   if (rebindIdx >= 0 && mode === 'pause') { e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') { rebindIdx = -1; chime(400); } else if (!BIND_TAKEN.includes(e.code) && !ALIAS[e.code]) { setBind(BINDABLE[rebindIdx][0], e.code); rebindIdx = -1; chime(620); } else chime(260); return; }
   const c = mapKey(e.code); if (USED.includes(c) || ALIAS[e.code]) e.preventDefault(); if (!e.repeat) press(c); keys[c] = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); } });            // switching tabs pauses the drive
@@ -2207,6 +2209,7 @@ function press(code) {
   if (code === 'KeyF') { setTime((timeIdx + 1) % 3); if (mode === 'play' && todBonus() > 0) toast(TODN[timeIdx] + ': fares pay +' + Math.round(todBonus() * 100) + '%', '#ffd872'); }
   if (code === 'KeyH') { highBeam = !highBeam; setTime(timeIdx); toast(highBeam ? 'high beams' : 'low beams', '#9fd0ff'); }
   if (code === 'KeyX') { const own = exOwned(garI); if (own.length < 2) { toast('exhaust: ' + EXH[exIdx].name + '  (buy more in the garage)', '#9fd0ff'); } else { exIdx = own[(own.indexOf(exIdx) + 1) % own.length]; (SAVE.ex || (SAVE.ex = {}))[garI] = exIdx; toast('exhaust: ' + EXH[exIdx].name, '#9fd0ff'); } }
+  if (mode === 'play' && code === 'Quote' && shiftHeld) { SAVE.miniN = !SAVE.miniN; saveGame(); chime(620); toast('minimap: ' + (SAVE.miniN ? 'north is up' : 'turns with the cab'), '#9fd0ff'); miniT = 0; return; }
   if (mode === 'play' && code === 'Quote') { SAVE.miniZ = ((SAVE.miniZ || 0) + 1) % MINI_RANGE.length; saveGame(); chime(560 + 80 * SAVE.miniZ); toast('minimap: ' + MINI_RANGE[SAVE.miniZ].n + ' (' + MINI_RANGE[SAVE.miniZ].r + ' m)', '#9fd0ff'); miniT = 0; return; }
   if (mode === 'play' && code === 'Semicolon') { limiterOn = !limiterOn; chime(limiterOn ? 900 : 600); toast(limiterOn ? 'speed limiter on: the gas stops at the posted limit' : 'speed limiter off', '#9fd0ff'); return; }
   if (mode === 'play' && code === 'Slash') { setSig(sig === 3 ? 0 : 3); chime(sig ? 900 : 600); toast(sig ? 'hazard lights on' : 'hazard lights off', '#ffb020'); return; }
@@ -2388,7 +2391,7 @@ function panel(x, y, w, h) { g.fillStyle = 'rgba(15,20,28,.62)'; g.beginPath(); 
 const mini = document.createElement('canvas'); mini.width = mini.height = 220; const mg = mini.getContext('2d'); let miniT = 0;
 const MINI_RANGE = [{ n: 'normal', r: 380 }, { n: 'close', r: 220 }, { n: 'wide', r: 620 }];            // how many metres the round minimap shows from the cab to its rim
 function drawMini() {
-  const R = 110, rg = MINI_RANGE[SAVE.miniZ || 0].r, sc = R / rg, fx = Math.sin(P.th), fz = Math.cos(P.th);
+  const R = 110, rg = MINI_RANGE[SAVE.miniZ || 0].r, sc = R / rg, hx = Math.sin(P.th), hz = Math.cos(P.th), nu = !!SAVE.miniN, fx = nu ? 0 : hx, fz = nu ? -1 : hz;            // north-up keeps the map still and turns the arrow; heading-up turns the map
   const M = (x, z) => { const dx = x - P.x, dz = z - P.z; return [R + (dx * -fz + dz * fx) * sc, R - (dx * fx + dz * fz) * sc]; };
   mg.clearRect(0, 0, 220, 220); mg.save(); mg.beginPath(); mg.arc(R, R, R - 2, 0, 6.283); mg.clip(); mg.fillStyle = 'rgba(15,20,28,.74)'; mg.fillRect(0, 0, 220, 220);
   const seen = new Set(), c0 = Math.floor((P.x - rg - 20) / CELL), c1 = Math.floor((P.x + rg + 20) / CELL), d0 = Math.floor((P.z - rg - 20) / CELL), d1 = Math.floor((P.z + rg + 20) / CELL);
@@ -2401,7 +2404,7 @@ function drawMini() {
   if (parcel) { const tg = parcel.stage === 'pick' ? parcel.from : parcel.to; let [x, y] = M(tg.x, tg.z); const dx = x - R, dy = y - R, d = Math.hypot(dx, dy); if (d > R - 10) { x = R + dx / d * (R - 10); y = R + dy / d * (R - 10); } mg.fillStyle = '#ffb347'; mg.beginPath(); mg.roundRect(x - 5, y - 5, 10, 10, 2); mg.fill(); }
   if (lost) { let [x, y] = M(lost.place.x, lost.place.z); const dx = x - R, dy = y - R, d = Math.hypot(dx, dy); if (d > R - 10) { x = R + dx / d * (R - 10); y = R + dy / d * (R - 10); } mg.fillStyle = '#b48cff'; mg.beginPath(); mg.roundRect(x - 5, y - 5, 10, 10, 2); mg.fill(); }
   if (job) { let [x, y] = M(job.pt.x, job.pt.z); const dx = x - R, dy = y - R, d = Math.hypot(dx, dy); if (d > R - 10) { x = R + dx / d * (R - 10); y = R + dy / d * (R - 10); } mg.fillStyle = (job.stage === 'pickup' || job.stage === 'boarding') ? '#35e06a' : '#ffcc4d'; mg.beginPath(); mg.arc(x, y, 6, 0, 6.283); mg.fill(); }
-  mg.fillStyle = '#ffcc4d'; mg.beginPath(); mg.moveTo(R, R - 9); mg.lineTo(R - 6, R + 6); mg.lineTo(R + 6, R + 6); mg.closePath(); mg.fill(); mg.restore();
+  mg.save(); mg.translate(R, R); if (nu) mg.rotate(Math.atan2(hx, -hz)); mg.fillStyle = '#ffcc4d'; mg.beginPath(); mg.moveTo(0, -9); mg.lineTo(-6, 6); mg.lineTo(6, 6); mg.closePath(); mg.fill(); mg.restore(); mg.restore();
   mg.font = `800 12px ${FONT}`; mg.textAlign = 'center'; mg.textBaseline = 'middle'; mg.fillStyle = 'rgba(15,20,28,.9)'; mg.beginPath(); mg.arc(R - fx * (R - 12), R + fz * (R - 12), 9, 0, 6.283); mg.fill(); mg.fillStyle = '#ff6b5e'; mg.fillText('N', R - fx * (R - 12), R + fz * (R - 12) + 0.5); mg.textBaseline = 'alphabetic';
   mg.strokeStyle = 'rgba(246,243,230,.8)'; mg.lineWidth = 2; mg.beginPath(); mg.arc(R, R, R - 2, 0, 6.283); mg.stroke();
 }
