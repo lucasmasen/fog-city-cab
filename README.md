@@ -140,6 +140,7 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Areas: the hud street line adds `near <landmark>` when you are within 650 m of one. Driving through a landmark's area for the first time pays $8 with a toast, the phone city guide counts areas driven through, and 15 of them unlock the wanderer badge. The big map (M) glows the areas you have driven, the city guide points to the nearest one you have not (compass and distance), and a daily challenge can ask you to discover new areas.
 - Five more landmarks (ghirardelli square, lands end, the exploratorium, mount davidson, glen park) join the city guide, the explore bonus, photos, tours and fares.
 - City cartographer: a badge for driving through every area of the city (all landmark neighbourhoods).
+- Landmark facts: every landmark has a short fact. You get a toast with it the first time you drop a rider there, the phone city guide lists it next to each visited place, and tourists read it from their guidebook at the photo stop.
 - Cab insurance (home furniture, $450): body repairs at the pumps cost 40% less.
 - Lumbar seat cushion (home furniture, $380): driver energy drains 25% slower, so tips stay good for longer between coffees.
 - Steel flask (home furniture, $250): coffee at the pumps costs 40% less.
