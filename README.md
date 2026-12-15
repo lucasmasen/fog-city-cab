@@ -170,6 +170,8 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 
 The source is `tools/game.src.html`. Run `python3 build.py` inside `tools/` to copy it to `index.html`.
 
+Passenger dialogue: `tools/gen_riders.py` builds varied greetings, small talk and farewells for each rider personality from templates (no network, no keys) and writes `tools/riders.json`. `build.py` bakes that file into `index.html`. Edit the templates in the script, run `python3 gen_riders.py`, then `python3 build.py`.
+
 ## Data credits
 
 - Roads and buildings: (c) OpenStreetMap contributors, ODbL.
