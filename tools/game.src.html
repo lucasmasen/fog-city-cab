@@ -1129,7 +1129,7 @@ function stepHints(dt) {
   if (!H.fuel && fuel < 0.45 * tankCap() && ST.fares >= 1) return say1('fuel', 'orange F pins on the minimap are fuel pumps: park beside one to refill');
 }
 if (typeof SAVE.rest !== 'number') SAVE.rest = 0;            // seconds of driving left on the "rested" bonus
-const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank, fixes the body and fits fresh tyres overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }, { k: 'wax', n: 'wax and hose kit', d: 'the cab picks up dirt 40% slower, so riders tip well for longer', cost: 450 }, { k: 'ins', n: 'cab insurance', d: 'body repairs at the pumps cost 40% less', cost: 450 }, { k: 'rack', n: 'tyre rack', d: 'good tyres on hand: tread wears 30% slower', cost: 500 }, { k: 'seat', n: 'lumbar seat cushion', d: 'a comfier seat: you tire 25% slower while driving', cost: 380 }, { k: 'flask', n: 'steel flask', d: 'coffee from home: pump coffee costs 40% less', cost: 250 }];
+const FLAT = [{ k: 'bed', n: 'comfy bed', d: 'sleeping also tops up the tank, fixes the body and fits fresh tyres overnight', cost: 400 }, { k: 'cof', n: 'espresso machine', d: 'a rested start lasts 12 minutes of driving and pays +12% instead of +8%', cost: 300 }, { k: 'lease', n: 'better lease', d: 'rent day costs 15% less', cost: 600 }, { k: 'card', n: 'fuel card', d: 'pump fuel costs $1.70 a litre instead of $2', cost: 350 }, { k: 'wax', n: 'wax and hose kit', d: 'the cab picks up dirt 40% slower, so riders tip well for longer', cost: 450 }, { k: 'ins', n: 'cab insurance', d: 'body repairs at the pumps cost 40% less', cost: 450 }, { k: 'rack', n: 'tyre rack', d: 'good tyres on hand: tread wears 30% slower', cost: 500 }, { k: 'seat', n: 'lumbar seat cushion', d: 'a comfier seat: you tire 25% slower while driving', cost: 380 }, { k: 'flask', n: 'steel flask', d: 'coffee from home: pump coffee costs 40% less', cost: 250 }, { k: 'club', n: 'roadside club card', d: 'a tow (Y) costs $25 instead of $60', cost: 220 }];
 const hasFlat = k => !!(SAVE.flat && SAVE.flat[k]);
 const TODB = [0, 0.2, 0.1], TODN = ['', 'rush hour', 'night owls'];            // the sunset preset is rush hour: commuters pay more; night riders tip the late shift a little extra
 const todBonus = () => TODB[timeIdx] || 0;
@@ -2233,15 +2233,15 @@ function declineFare() {           // turn down a pickup you have not boarded ye
   if (mode !== 'play' || activity !== 0 || !job || job.stage !== 'pickup') { if (mode === 'play') toast('nothing to turn down: I works while heading to a pickup or a parcel', '#9fd0ff'); return; }
   SAVE.rate.v = clamp(SAVE.rate.v - 0.04, 1, 5); const w = job.who; clearJob(); toast('you passed on ' + w + ' (rating -0.04), finding another rider', '#ffd872');
 }
-const TOW_FEE = 60; let stuckT = 0;
+const towFee = () => hasFlat('club') ? 25 : 60; let stuckT = 0;            // a roadside club card takes the tow down to $25
 function stepTow(dt) {            // empty tank and stopped: after a few seconds the game offers a tow to the nearest pumps
   if (fuel <= 0 && Math.hypot(P.vx, P.vz) < 1) stuckT += dt; else stuckT = 0;
-  if (stuckT > 3 && stuckT - dt <= 3) toast('press Y for a tow to the pumps  ($' + TOW_FEE + ')', '#ffd872');
+  if (stuckT > 3 && stuckT - dt <= 3) toast('press Y for a tow to the pumps  ($' + towFee() + ')', '#ffd872');
 }
 function callTow() {
   if (fuel > 0 || stuckT <= 3) { toast('no tow needed while you have fuel', '#9fd0ff'); return; }
-  const n = nearestStation(); if (!n) return; money -= TOW_FEE; fuel = Math.min(tankCap(), 8); stuckT = 0;
-  P.x = n.st.x; P.z = n.st.z; P.y = surfaceAt(P.x, P.z, 9999); P.vx = P.vz = P.yv = P.gv = 0; P.air = 0; P.safe = { x: P.x, z: P.z, th: P.th, y: P.y }; toast('towed to ' + n.st.name + '  -$' + TOW_FEE + '  (8 L to get going)', '#9fd0ff'); chime(500); saveGame();
+  const n = nearestStation(); if (!n) return; money -= towFee(); fuel = Math.min(tankCap(), 8); stuckT = 0;
+  P.x = n.st.x; P.z = n.st.z; P.y = surfaceAt(P.x, P.z, 9999); P.vx = P.vz = P.yv = P.gv = 0; P.air = 0; P.safe = { x: P.x, z: P.z, th: P.th, y: P.y }; toast('towed to ' + n.st.name + '  -$' + towFee() + '  (8 L to get going)', '#9fd0ff'); chime(500); saveGame();
 }
 function respawn(msg) { const s = P.safe; P.x = s.x; P.z = s.z; P.th = s.th; P.y = s.y; P.vx = P.vz = P.yv = P.gv = 0; P.air = 0; if (msg) toast(msg); }
 
