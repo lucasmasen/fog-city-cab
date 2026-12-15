@@ -1189,6 +1189,7 @@ const BADGES = [
   { id: 'holi10', n: 'season\'s greetings', d: 'finish 10 fares in the holiday season', f: () => (ST.holiFares || 0) >= 10 },
   { id: 'bridge2', n: 'both bridges', d: 'cross the golden gate and the bay bridge', f: () => { const bc = ST.bridges || {}; return (bc['golden gate'] || 0) > 0 && (bc['bay bridge'] || 0) > 0; } },
   { id: 'hill1k', n: 'hill climber', d: 'climb 1,000 m (3,280 ft) of hills in total', f: () => (ST.climb || 0) >= 1000 },
+  { id: 'chat', n: 'good listener', d: 'answer riders\' small talk 10 times', f: () => (SAVE.chats || 0) >= 10 },
   { id: 'dial', n: 'dial surfer', d: 'listen to every radio station for at least 3 minutes each', f: () => RAD.slice(1).every(r => ((SAVE.radT || {})[r.name] || 0) >= 180) },
   { id: 'fog10', n: 'fog city local', d: 'finish 10 fares in thick fog', f: () => (ST.fogFares || 0) >= 10 },
 ];
@@ -2297,7 +2298,7 @@ function press(code) {
   if (code === 'KeyO') openHome();
   if (code === 'KeyL') openPhone();
   if (code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); toast('graphics: ' + GFX[SAVE.gfx].n, '#9fd0ff'); }
-  if (code === 'Digit1' && job && job.stage === 'drop' && job.reply > 0 && !job.talked) { job.talked = true; job.reply = 0; toast('you: "' + pick(REPLY) + '"', '#bfe3ff'); mood = Math.min(5, mood + 0.2); job.back = 1.6; }            // answer the rider's small talk
+  if (code === 'Digit1' && job && job.stage === 'drop' && job.reply > 0 && !job.talked) { job.talked = true; job.reply = 0; toast('you: "' + pick(REPLY) + '"', '#bfe3ff'); mood = Math.min(5, mood + 0.2); job.back = 1.6; SAVE.chats = (SAVE.chats || 0) + 1; }            // answer the rider's small talk
   if (code === 'KeyT') { activity = (activity + 1) % ACTS.length; clearJob(); toast('mode: ' + ACTS[activity], '#9fd0ff'); }
   if (code === 'KeyJ' && P.air === 0 && !P.hold && !P.tun) { P.air = 0.01; P.yv = 13.2; P.jmp = true; P.over = 0; P.lastOver = null; }
   if (code === 'KeyE') { horn(); if (job && job.quiet && job.stage === 'drop' && !job.honked) { job.honked = true; say('please, no honking!', '#ffb59e'); mood = Math.max(1, mood - 0.5); } }
