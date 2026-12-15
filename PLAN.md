@@ -154,6 +154,7 @@ none
 2026-12-15 13h Pacific: python rider dialogue generator (gen_riders.py, riders.json baked in by build.py, readme), first c++ physics piece (lateral grip rate to wasm with clang, node test, js fallback). 5 commits plus this log (syntax-checked only; gh token invalid so pushed straight to main, no issues or PRs; quota 4).
 
 2026-12-15 14h Pacific: c++ physics: body spring step (spring_v) and braking weight transfer (wt_grip) in wasm with js fallbacks, tests, readme. 3 commits plus this log (syntax-checked only; quota 3). issue #1, PR opened and merged via gh api (gh auth status says invalid but rest calls work).
+2026-12-15 14h Pacific (second run): c++ physics: drift slip rate and payout (slip_rate, drift_pay) in wasm with js fallbacks, tests, readme. 3 commits plus this log (syntax-checked, page loads without errors; quota 3). issue #3 opened, PR #4 merged.
 
 ## waiting on lucas
 - 2026-12-15: gh auth status reports the token invalid, but `gh api` rest calls work, so issues and PRs are done through gh api. gh pr and gh issue porcelain do not work here.
