@@ -1899,6 +1899,7 @@ const SMALL = {
 };
 // what the driver says back when a rider makes small talk (key 1, within a few seconds)
 const REPLY = ['ha, you said it', 'good question, honestly', 'always something new in this city', 'long nights, good stories', 'I hear that a lot', 'sit back, we are almost there'];
+const BACK = { chatty: ['ha! i like you, driver', 'we should do this more often'], quiet: ['mm. thanks.'], hurried: ['sure, sure, just hurry', 'right, right, keep going'], tourist: ['wonderful, i will remember that!', 'noted, writing it down'], grumpy: ['hm. fair enough.'], cheery: ['oh i love that!', 'you are such good company'] };
 // sightseeing riders point out a landmark when the cab passes close by (once per ride, never the drop-off itself)
 const SIGHT = { tourist: n => 'is that ' + n + '? can we slow down a little?', chatty: n => 'ah, ' + n + '! i have so many stories about that place', cheery: n => 'oh, ' + n + '! how lovely' };
 function sightLine(j) { const f = SIGHT[j.pers]; if (!f) return null; const q = PLACES.find(p => p !== j.place && Math.hypot(p.x - P.x, p.z - P.z) < 110); return q ? f(q.name) : null; }
@@ -1969,6 +1970,7 @@ function stepJob(dt) {
     if (!job.sight && !(job.chat > 0) && rideT > 6 && job.pers && (job.sightT = (job.sightT || 0) + dt) > 1) { job.sightT = 0; const sl = sightLine(job); if (sl) { job.sight = true; say(sl, '#d9d4f5'); job.chat = 8; } }            // checked once a second
     if (!job.small && job.pers && !(job.chat > 0) && rideT > 12 && d < job.dist * 0.55 && mood > 3) { job.small = true; say(pick(SMALL[job.pers]), '#d9d4f5'); job.chat = 10; job.reply = 7; toast('press 1 to answer', '#9fd0ff'); }            // one line of small talk when about half way there
     if (job.reply > 0) job.reply -= dt;
+    if (job.back > 0 && (job.back -= dt) <= 0) { job.back = 0; say(pick(BACK[job.pers] || BACK.quiet), '#d9d4f5'); }            // the rider answers your answer
     if (job.chat > 0) job.chat -= dt; else if (job.pers && rideT > 20 && rideT < job.par * 0.6 && d < job.dist * 0.5 && mood > 4 && !job.praised) { job.praised = true; say(pick(PERS[job.pers].fast), '#bff5c8'); }            // slamming the brakes scares the person in the back, just like a crash
 
     if (job.tour && job.tour.wait > 0) { P.hold = true; job.tour.wait -= dt; if (job.tour.wait <= 0) { const n = job.tour.next; job.tour = null; job.pt = n.pt; job.place = n.place; setBeam(job.pt, 0xffcc4d); chime(560); say('okay, on to ' + n.place.name, '#ffd872'); P.hold = false; } }
@@ -1979,7 +1981,7 @@ function stepJob(dt) {
     if (job.ph === 0) { if (doorA > 0.95) { job.ph = 1; const [x, z] = carPt(0.5, -0.72); dressPed(LEAVER, job.seed); leaver.x = x; leaver.z = z; leaver.yaw = P.th + Math.PI / 2; leaver.amp = 0; leaver.t = 0; leaver.sink = 0.5; leaver.on = true; leaver.path = [carPt(1.8, -1.0)]; } }
     else if (job.ph === 1) { leaver.sink = Math.max(0, leaver.sink - dt * 0.6); if (leaver.path.length === 0) { job.ph = 2; doorT = 0;
         const ratio = job.par / Math.max(rideT, 1), mult = fareMult(ratio); streak = ratio > 1 ? streak + 1 : 0; if (streak > (ST.bestStreak || 0)) ST.bestStreak = streak; const tier0 = rateTier(), fare = fareFor(job, mult, streak); if (mult > bestMult) bestMult = mult;
-        const calm = clamp((mood - 1) / 4 - harsh * 0.25, 0, 1), tip = Math.round(fare * 0.3 * calm * calm * (1 + 0.15 * carUp(garI).int) * (PERS[job.pers] ? PERS[job.pers].tip : 1) * dirtTip() * tiredTip() * (hasFlat('jar') ? 1.1 : 1)) * (job.gentle ? (calm > 0.8 ? 2 : 0) : 1) * (job.vip ? (calm > 0.7 ? 1.5 : 0) : 1) * (job.quiet ? (job.honked ? 0 : 1.5) : 1) * (job.bags ? (calm > 0.75 ? 1.4 : 0.7) : 1) * (job.pet ? (calm > 0.7 ? 1.3 : 0.8) : 1) * (job.music ? (musicOn(job) ? 1.3 : 0.8) : 1) * (job.work ? (workOn(job) ? 1.3 : 0.7) : 1) * (job.sleepy ? (job.woke ? 0.7 : 1.5) : 1) * (job.carsick ? (job.sway < 0.5 ? 1.4 : job.sway < 1.5 ? 0.9 : 0.5) : 1);            // grumpy riders tip less, hurried and cheery ones more
+        const calm = clamp((mood - 1) / 4 - harsh * 0.25, 0, 1), tip = Math.round(fare * 0.3 * calm * calm * (1 + 0.15 * carUp(garI).int) * (PERS[job.pers] ? PERS[job.pers].tip : 1) * dirtTip() * tiredTip() * (hasFlat('jar') ? 1.1 : 1) * (job.talked ? 1.08 : 1)) * (job.gentle ? (calm > 0.8 ? 2 : 0) : 1) * (job.vip ? (calm > 0.7 ? 1.5 : 0) : 1) * (job.quiet ? (job.honked ? 0 : 1.5) : 1) * (job.bags ? (calm > 0.75 ? 1.4 : 0.7) : 1) * (job.pet ? (calm > 0.7 ? 1.3 : 0.8) : 1) * (job.music ? (musicOn(job) ? 1.3 : 0.8) : 1) * (job.work ? (workOn(job) ? 1.3 : 0.7) : 1) * (job.sleepy ? (job.woke ? 0.7 : 1.5) : 1) * (job.carsick ? (job.sway < 0.5 ? 1.4 : job.sway < 1.5 ? 0.9 : 0.5) : 1);            // grumpy riders tip less, hurried and cheery ones more
         if (tip > 0) ST.tips += tip;
         if (job.stopD < KERB_R) { money += KERB_PAY; ST.earned += KERB_PAY; shiftEarn += KERB_PAY; noteDay(KERB_PAY); ST.kerb = (ST.kerb || 0) + 1; toast('right at the kerb  +$' + KERB_PAY, '#7df0a0'); }            // stopping on the marker, not just near it
         { const hill = Math.round(((ST.climb || 0) - (job.c0 || 0)) / 10) * 2; if (hill >= 2) { money += hill; ST.earned += hill; shiftEarn += hill; noteDay(hill); toast('hill climb  +$' + hill + '  (' + climbStr((ST.climb || 0) - (job.c0 || 0)) + ' up)', '#ffb86b'); } }            // steep rides pay $2 for every 10 m climbed
@@ -2295,7 +2297,7 @@ function press(code) {
   if (code === 'KeyO') openHome();
   if (code === 'KeyL') openPhone();
   if (code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); toast('graphics: ' + GFX[SAVE.gfx].n, '#9fd0ff'); }
-  if (code === 'Digit1' && job && job.stage === 'drop' && job.reply > 0 && !job.talked) { job.talked = true; job.reply = 0; toast('you: "' + pick(REPLY) + '"', '#bfe3ff'); mood = Math.min(5, mood + 0.2); }            // answer the rider's small talk
+  if (code === 'Digit1' && job && job.stage === 'drop' && job.reply > 0 && !job.talked) { job.talked = true; job.reply = 0; toast('you: "' + pick(REPLY) + '"', '#bfe3ff'); mood = Math.min(5, mood + 0.2); job.back = 1.6; }            // answer the rider's small talk
   if (code === 'KeyT') { activity = (activity + 1) % ACTS.length; clearJob(); toast('mode: ' + ACTS[activity], '#9fd0ff'); }
   if (code === 'KeyJ' && P.air === 0 && !P.hold && !P.tun) { P.air = 0.01; P.yv = 13.2; P.jmp = true; P.over = 0; P.lastOver = null; }
   if (code === 'KeyE') { horn(); if (job && job.quiet && job.stage === 'drop' && !job.honked) { job.honked = true; say('please, no honking!', '#ffb59e'); mood = Math.max(1, mood - 0.5); } }
