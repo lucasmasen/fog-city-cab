@@ -2216,7 +2216,7 @@ function press(code) {
   if (mode === 'garage') { if (code === 'KeyP' || code === 'KeyO' || code === 'KeyL' || code === 'Escape') closeGarage(); return; }
   if (mode === 'pause' && pauseBind) { const n = +String(code).replace('Digit', ''); if (n >= 1 && n <= BINDABLE.length) { rebindIdx = n - 1; chime(520); } else if (code === 'KeyD') { SAVE.bind = {}; saveGame(); chime(480); } else if (code === 'KeyH' || code === 'KeyB' || code === 'Escape') { pauseBind = false; rebindIdx = -1; chime(480); } return; }
   if (mode === 'pause' && pauseHelp && code === 'KeyB') { pauseBind = true; chime(480); return; }
-  if (mode === 'pause' && (code === 'KeyA' || code === 'KeyD')) { vol = clamp(Math.round((vol + (code === 'KeyD' ? 0.1 : -0.1)) * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); return; }
+  if (mode === 'pause' && (code === 'KeyA' || code === 'KeyD')) { setVol(vol + (code === 'KeyD' ? 0.1 : -0.1)); return; }
   if (mode === 'pause' && (code === 'KeyW' || code === 'KeyS')) { setRvol(SAVE.rvol + (code === 'KeyW' ? 0.1 : -0.1)); return; }
   if (mode === 'pause' && code === 'KeyR') { radSet(radIdx + 1, true); return; }
   if (mode === 'pause' && code === 'KeyI') { SAVE.kph = !SAVE.kph; saveGame(); chime(500); return; }
