@@ -37,7 +37,7 @@ roadmap:
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
 ## today's request
-none
+police chases (lucas asked 12/15): speeding, running red lights and crashing into cars build a wanted level (stars in the hud). police cruisers with lights and sirens (web audio) spawn and chase you through traffic using the road graph. lose them by breaking line of sight long enough, or get boxed in and busted (fine from cash, fare cancelled). add a phone/hud indicator, a daily challenge (escape a 2-star chase), career stats (chases escaped, busted), and make passengers react (some love it, most hate it, tips drop). keep it fun, not punishing: chases off during a fare unless you cause one. split into small real commits.
 <!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
 
 ## log
