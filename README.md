@@ -22,6 +22,7 @@ Drive to the person waving, stop next to them, then take them where they want to
 | C / V | change camera |
 | M | big map (- / + zoom) |
 | E | horn |
+| 1 | answer a rider's small talk (a few seconds after they speak; they tip about 8% more) |
 | comma, period | turn signal left, right (it clicks off after the turn, or press again to cancel) |
 | slash | hazard lights: both signals flash until you press it again |
 | semicolon | speed limiter: the gas stops pushing at the posted limit (off by default) |
