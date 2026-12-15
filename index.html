@@ -1542,6 +1542,8 @@ function sirenSet(vol) {
 function policeHud(W) {            // stars in the top middle, blinking red and blue while you are wanted
   if (!wanted) return; const blink = Math.floor(clock * 3) % 2 === 0;
   text('\u2605'.repeat(wanted) + '\u2606'.repeat(3 - wanted), W / 2, 40, 26, blink ? '#ff6b61' : '#7fb4ff', 'center', 800);
+  const bar = (f, col, label, y) => { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(W / 2 - 70, y, 140, 6); g.fillStyle = col; g.fillRect(W / 2 - 70, y, 140 * clamp(f, 0, 1), 6); text(label, W / 2, y + 20, 11, DIM, 'center', 700); };
+  if (bustT > 0.1) bar(bustT / 3.2, '#ff6b61', 'boxed in: get moving!', 50); else if (lostT > 0.1) bar(lostT / 8, '#7df0a0', 'losing them...', 50); else text('stay out of sight to lose them', W / 2, 62, 11, DIM, 'center', 700);
 }
 
 // ---------------------------------------------------------------- Market Street streetcars (the F line): rails in the road and old streetcars in their real colours
