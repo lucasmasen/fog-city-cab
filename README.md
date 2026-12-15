@@ -43,7 +43,7 @@ A small blue lamp on the dash (between the two turn arrows) lights while the hig
 
 Gamepad (plug in or press a button, the game says "gamepad connected"): right trigger gas, left trigger or B brake and reverse, left stick steers (analog, with a dead zone), A handbrake, X horn, Y camera, left bumper look back, right bumper high beams, start pause, select big map, d-pad up radio, down time of day, left weather, right next car. In the pause menu X cycles graphics, Y shows the controls and the stick left or right sets the volume.
 
-Touch screens: touch the screen once and on-screen buttons appear while you drive (steer left and right, gas, brake, handbrake, horn, camera, map, pause). The speedometer and fuel dials slide to the middle and the minimap to the top right so thumbs never cover them. Tap the title screen to start.
+Touch screens: touch the screen once and on-screen buttons appear while you drive (steer left and right, gas, brake, handbrake, horn, camera, map, pause). The speedometer and fuel dials slide to the middle and the minimap to the top right so thumbs never cover them. Tap the minimap to change its zoom. Tap the title screen to start.
 
 ## Features
 

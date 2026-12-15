@@ -1972,6 +1972,7 @@ const touchEl = document.createElement('div'); touchEl.id = 'touch';
     const up = e => { e.preventDefault(); b.classList.remove('d'); keys[code] = false; }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault()); touchEl.appendChild(b); }
   document.body.appendChild(touchEl); }
 let touchOn = false; addEventListener('touchstart', () => { if (!touchOn) { touchOn = true; touchEl.classList.add('on'); } }, { passive: true });
+addEventListener('touchstart', e => { if (!touchOn || mode !== 'play' || photo) return; const t = e.changedTouches[0], mx = t.clientX / hudK, my = t.clientY / hudK, W = innerWidth / hudK; if (mx >= W - 176 && mx <= W - 22 && my >= 74 && my <= 228) press('Quote'); }, { passive: true });            // tap the minimap to change its zoom
 // gamepad: triggers and buttons feed the same keys as the keyboard, the left stick steers in analog
 const PADMAP = { 0: 'Space', 2: 'KeyE', 3: 'KeyC', 4: 'KeyQ', 5: 'KeyH', 8: 'KeyM', 9: 'Escape', 10: 'KeyU', 11: 'KeyP', 12: 'KeyR', 13: 'KeyF', 14: 'KeyG', 15: 'KeyB' };
 const padPrev = {}; let padSteer = 0, padOn = false;
