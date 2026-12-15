@@ -1753,7 +1753,7 @@ const HUDS = [{ n: 'normal', m: 1 }, { n: 'large', m: 1.25 }, { n: 'small', m: 0
 const CAMD = [{ n: 'normal', m: 1 }, { n: 'close', m: 0.78 }, { n: 'far', m: 1.3 }]; function cycleCamD() { SAVE.camD = ((SAVE.camD || 0) + 1) % CAMD.length; saveGame(); chime(500); }
 let limiterOn = false;            // semicolon: the gas stops pushing once you reach the posted limit
 function toggleLimit() { SAVE.noLimit = !SAVE.noLimit; overT = 0; saveGame(); chime(500); }
-function resetComfort() { SAVE.hudS = 0; SAVE.camD = 0; SAVE.steerS = 0; SAVE.noShake = false; SAVE.noMeter = false; SAVE.noLimit = false; SAVE.miniZ = 0; SAVE.miniN = false; saveGame(); chime(420); toast('comfort settings back to normal', '#ffd24a'); }
+function resetComfort() { SAVE.hudS = 0; SAVE.camD = 0; SAVE.steerS = 0; SAVE.noShake = false; SAVE.noMeter = false; SAVE.noBuzz = false; SAVE.noLimit = false; SAVE.miniZ = 0; SAVE.miniN = false; saveGame(); chime(420); toast('comfort settings back to normal', '#ffd24a'); }
 const STEERS = [{ n: 'normal', m: 1 }, { n: 'sharp', m: 1.6 }, { n: 'soft', m: 0.65 }]; function cycleSteer() { SAVE.steerS = ((SAVE.steerS || 0) + 1) % STEERS.length; saveGame(); chime(500); }
 let shiftSecs = 0, shiftEarn = 0, hudK = 1, hits = []; function btn(x, y, w, h, label, fn, hot) { hits.push({ x, y, w, h, fn }); g.fillStyle = hot ? '#ffcc4d' : 'rgba(246,243,230,.16)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); text(label, x + w / 2, y + h / 2 + 1, 15, hot ? '#1a1f26' : INK, 'center', 800); }
 function setVol(v) { vol = clamp(Math.round(v * 10) / 10, 0, 1); if (muteGain) muteGain.gain.value = muted ? 0 : 0.95 * vol; try { localStorage.setItem('fogcab-vol', vol); } catch (err) {} chime(440 + vol * 440); }
@@ -2093,7 +2093,8 @@ function burst(f, Q, dur, vol) {            // a short filtered noise hit: crash
 }
 const chime = f => { tone(f, 0.18, 'triangle', 0.07); setTimeout(() => tone(f * 1.5, 0.25, 'triangle', 0.07), 110); };
 function crunch(f, dur, vol) { if (!snd) return; try { const t = ac.currentTime, ns = ac.createBufferSource(); ns.buffer = snd.nb; ns.playbackRate.value = 0.8 + Math.random() * 0.5; const b = snd.filt('bandpass', f, 2.5), v = ac.createGain(); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0001, t + dur); ns.connect(b).connect(v).connect(snd.out); ns.start(t, Math.random()); ns.stop(t + dur); } catch (_) {} }
-const thud = () => { radDuck = 1.6; tone(52, 0.34, 'sine', 0.32); burst(700, 0.7, 0.24, 0.35); crunch(2300, 0.09, 0.22); crunch(4800, 0.06, 0.12); setTimeout(() => { crunch(1300, 0.14, 0.12); crunch(6200, 0.22, 0.05); }, 45); };
+const buzz = ms => { try { if (touchOn && !SAVE.noBuzz && navigator.vibrate) navigator.vibrate(ms); } catch (err) {} };            // phone vibration on a crash (touch screens only, pause screen toggle)
+const thud = () => { buzz(70); radDuck = 1.6; tone(52, 0.34, 'sine', 0.32); burst(700, 0.7, 0.24, 0.35); crunch(2300, 0.09, 0.22); crunch(4800, 0.06, 0.12); setTimeout(() => { crunch(1300, 0.14, 0.12); crunch(6200, 0.22, 0.05); }, 45); };
 const door = () => { tone(90, 0.12, 'sine', 0.2); burst(420, 1, 0.09, 0.3); };
 const HORNS = [{ name: 'city beep', cost: 0 }, { name: 'bright toot', cost: 120 }, { name: 'deep bellow', cost: 180 }, { name: 'bike bell', cost: 90 }, { name: 'ferry blast', cost: 260 }];
 const hornIdx = () => { const h = SAVE.horn | 0; return h === 0 || (SAVE.hornOwn || []).includes(h) ? h : 0; };
@@ -2574,7 +2575,7 @@ function hud(dt) {
   routeT -= dt; if (routeT <= 0) { routeT = 1.2; findRoute(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.08; drawMini(); } if (touchOn) g.drawImage(mini, W - 176, 74, 154, 154); else g.drawImage(mini, W - 242, H - 242);
   if (mode === 'pause') {
-    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 310); panel(px, py, pw, 668);
+    g.fillStyle = 'rgba(12,18,26,.62)'; g.fillRect(0, 0, W, H); const pw = Math.min(560, W - 40), px = W / 2 - pw / 2, py = Math.max(10, H / 2 - 310); panel(px, py, pw, touchOn ? 696 : 668);
     text('paused', W / 2, py + 52, 40, INK, 'center', 800);
     text('hud size: ' + HUDS[SAVE.hudS || 0].n + ' (U)', px + pw - 32, py + 30, 12, '#ffcc4d', 'right', 700); hits.push({ x: px + pw - 200, y: py + 16, w: 170, h: 20, fn: cycleHudSize });
     if (pauseBind) { text('drive keys', px + 32, py + 100, 13, DIM, 'left', 700); text('press 1 to 5 (or click a row), then the key you want. arrow keys always work too.', px + 32, py + 124, 12, DIM, 'left', 600);
@@ -2593,6 +2594,7 @@ function hud(dt) {
         text('keyboard steering: ' + STEERS[SAVE.steerS || 0].n + ' (T)', px + 32, py + 553, 12, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 541, w: 220, h: 18, fn: cycleSteer });
     text('chase camera distance: ' + CAMD[SAVE.camD || 0].n + ' (Y)', px + pw - 32, py + 553, 12, DIM, 'right', 700); text('reset comfort (X)', px + pw / 2, py + 632, 11, DIM, 'center', 700); text('meter tick: ' + (SAVE.noMeter ? 'off' : 'on') + ' (B)', px + 32, py + 632, 11, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 620, w: 150, h: 16, fn: () => { SAVE.noMeter = !SAVE.noMeter; saveGame(); chime(500); } }); hits.push({ x: px + pw / 2 - 70, y: py + 620, w: 140, h: 18, fn: resetComfort }); text('driving tips: ' + (SAVE.noHints ? 'off' : 'on') + ' (G)', px + pw - 32, py + 632, 11, DIM, 'right', 700); hits.push({ x: px + pw - 182, y: py + 620, w: 150, h: 16, fn: toggleHints }); hits.push({ x: px + pw - 260, y: py + 541, w: 230, h: 18, fn: cycleCamD });
     text('speeding warning and fines: ' + (SAVE.noLimit ? 'off' : 'on') + ' (L)', px + pw / 2, py + 652, 11, DIM, 'center', 700); hits.push({ x: px + pw / 2 - 90, y: py + 642, w: 180, h: 16, fn: toggleLimit });
+    if (touchOn) { text('vibrate on crashes: ' + (SAVE.noBuzz ? 'off' : 'on'), px + pw / 2, py + 676, 11, DIM, 'center', 700); hits.push({ x: px + pw / 2 - 90, y: py + 664, w: 180, h: 16, fn: () => { SAVE.noBuzz = !SAVE.noBuzz; saveGame(); chime(500); if (!SAVE.noBuzz) buzz(40); } }); }
     { const bw = (pw - 76) / 3; btn(px + 32, py + 572, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 572, bw, 40, 'graphics (K)', () => { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 572, bw, 40, 'resume (esc)', resumeDrive, true); }
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
