@@ -1939,7 +1939,7 @@ function stepJob(dt) {
     if (job.chat > 0) job.chat -= dt; else if (job.pers && rideT > 20 && rideT < job.par * 0.6 && d < job.dist * 0.5 && mood > 4 && !job.praised) { job.praised = true; say(pick(PERS[job.pers].fast), '#bff5c8'); }            // slamming the brakes scares the person in the back, just like a crash
 
     if (job.tour && job.tour.wait > 0) { P.hold = true; job.tour.wait -= dt; if (job.tour.wait <= 0) { const n = job.tour.next; job.tour = null; job.pt = n.pt; job.place = n.place; setBeam(job.pt, 0xffcc4d); chime(560); say('okay, on to ' + n.place.name, '#ffd872'); P.hold = false; } }
-    else if (job.tour && d < 10 && sp < 2) { job.tour.wait = 4; chime(660); say('wow, ' + job.tour.stop.name + '! one second, photos', '#ffd872'); }
+    else if (job.tour && d < 10 && sp < 2) { job.tour.wait = 4; chime(660); say('wow, ' + job.tour.stop.name + '! one second, photos', '#ffd872'); const tf = FACTS[job.tour.stop.name]; if (tf) setTimeout(() => { if (job && job.tour) say('my guidebook says: ' + tf, '#ffd872'); }, 2200); }
     else if (!job.tour && d < 10 && sp < 2) { job.stage = 'leaving'; job.stopD = d; job.ph = 0; doorT = 1; door(); }
   } else if (job.stage === 'leaving') {
     const k = job.pt;
