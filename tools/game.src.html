@@ -1517,9 +1517,22 @@ function stepPolice(dt) {
   if (!wanted) { heat = Math.max(0, heat - dt * 0.04); if (cops.length) clearCops(); if (siren) sirenSet(0); return; }
   copSpawnT -= dt; if (cops.length < wanted && !SAVE.noPolice && copSpawnT <= 0) { spawnCop(); copSpawnT = 1.5; }
   for (let i = cops.length - 1; i >= 0; i--) { const c = cops[i]; if (!stepCop(c, dt) || Math.hypot(c.x - P.x, c.z - P.z) > 900) { scene.remove(c.mesh); cops.splice(i, 1); } }
+  { let close = 0, near = 1e9; for (const c of cops) { const d = Math.hypot(c.x - P.x, c.z - P.z); near = Math.min(near, d); if (d < 11) close++; }
+    peakStars = Math.max(peakStars, wanted);
+    if (close && Math.hypot(P.vx, P.vz) < 4 && P.air < 0.05) { bustT += dt * (close > 1 ? 1.6 : 1); if (bustT > 3.2) { busted(); return; } } else bustT = Math.max(0, bustT - dt * 1.5);            // boxed in: stopped with a cruiser at your door
+    if (near > 90) { lostT += dt; if (lostT > 8) { escaped(); return; } } else lostT = Math.max(0, lostT - dt * 2); }
   { let near = 1e9; for (const c of cops) near = Math.min(near, Math.hypot(c.x - P.x, c.z - P.z)); sirenSet(near < 320 ? 0.05 * (1 - near / 320) ** 1.5 : 0); }
 }
-let copSpawnT = 0;
+let copSpawnT = 0, bustT = 0, lostT = 0, peakStars = 0;
+function endChase() { clearCops(); heat = 0; wanted = 0; bustT = 0; lostT = 0; peakStars = 0; sirenSet(0); }
+function escaped() {            // out of sight for long enough: they give up
+  ST.escaped = (ST.escaped || 0) + 1; if (peakStars >= 2) dcBump('chase', 1); toast('you lost them!  the police gave up the chase', '#7df0a0'); chime(900); endChase(); badgeCheck();
+}
+function busted() {            // boxed in: a fine from your cash, and the fare in the cab is cancelled
+  const f = Math.min(Math.max(0, Math.round(money)), 40 + 30 * wanted); money -= f; shiftEarn -= f; ST.busted = (ST.busted || 0) + 1; ST.clean = 0; P.vx = P.vz = 0;
+  const had = !!job && job.stage !== 'race';
+  toast('busted!  fine -$' + f + (had ? '  and the fare is cancelled' : ''), '#ff6b61'); tone(220, 0.35, 'sawtooth', 0.06); if (job && job.stage !== 'race') clearJob(); endChase(); badgeCheck();
+}
 let siren = null;            // one wailing oscillator, louder the closer the nearest cruiser is; a watchdog hushes it if the game stops updating (pause)
 function sirenSet(vol) {
   if (!ac || !snd) return;
