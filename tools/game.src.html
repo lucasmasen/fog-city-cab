@@ -1924,8 +1924,10 @@ let tread = typeof SAVE.tread === 'number' ? clamp(SAVE.tread, 0, 100) : 100, tr
 const latRateJS = (slip, grip, down, vf, wx, tg, fly) => fly ? 0.2 : lerp(7.5, 0.9, slip) * grip * (1 + down * 0.03 * clamp(Math.abs(vf) / 35, 0, 1)) * wx * tg;
 let latRate = latRateJS;
 const springVJS = (x, v, tg, k, c, ext, dt) => v + (k * (tg - x) - c * v + ext) * dt;            // damped spring step: new velocity (same formula as spring_v in car.cpp)
+const wtGripJS = (aL, roll) => 1 - 0.14 * clamp(-aL / 14, 0, 1) * clamp(roll, 0.5, 1.5) + 0.04 * clamp(aL / 8, 0, 1);            // braking lightens the rear tyres, pulling away loads them (same as wt_grip in car.cpp)
+let wtGrip = wtGripJS;
 let springV = springVJS;
-try { WebAssembly.instantiateStreaming(fetch('src/physics/car.wasm'), {}).then(w => { latRate = (a, b, c, d, e, f, g) => w.instance.exports.lat_rate(a, b, c, d, e, f, g ? 1 : 0); springV = w.instance.exports.spring_v; }).catch(() => {}); } catch (e) {}
+try { WebAssembly.instantiateStreaming(fetch('src/physics/car.wasm'), {}).then(w => { latRate = (a, b, c, d, e, f, g) => w.instance.exports.lat_rate(a, b, c, d, e, f, g ? 1 : 0); springV = w.instance.exports.spring_v; wtGrip = w.instance.exports.wt_grip; }).catch(() => {}); } catch (e) {}
 const tireGrip = () => tread > 40 ? 1 : 0.8 + 0.2 * tread / 40;            // bald tyres lose up to 20% grip
 function stepTread(dt) {
   if (testBack >= 0) return; const sp = Math.hypot(P.vx, P.vz); if (sp < 1 || P.air > 0.05) return;
@@ -2475,7 +2477,7 @@ function stepCar(dt) {
   const rearLock = P.tf && P.tf.bias >= 2 && P.brake > 0.6 && Math.abs(P.steer) > 0.3 && vf > 10 && (P.slip || 0) < 0.4;            // rear-biased brakes: the tail steps out when you stand on them in a turn
   P.slip = clamp((P.slip || 0) + (hb && Math.abs(vf) > 5 ? 4.5 : rearLock ? 1.3 * P.tf.bias / 2 : powerSlide ? 1.5 : keys.KeyW && Math.abs(vl) > 3 && Math.abs(vf) > 7 ? -0.2 : -1.8) * dt, 0, 1);
   if (!fly && P.slip > 0.3 && Math.abs(vl) > 3 && Math.abs(vf) > 7) P.driftT = (P.driftT || 0) + dt; else { if (P.driftT > 1.2) { const pay = Math.round(P.driftT * 14);            /* no cap: the longer you hold the slide, the more it pays */ money += pay; toast('drift  ' + P.driftT.toFixed(1) + ' s  +$' + pay, '#9fd0ff'); } P.driftT = 0; }            // handbrake breaks the back end loose; staying on the gas holds the slide
-  vl *= Math.exp(-latRate(P.slip, P.grip || 1, P.tf ? P.tf.down : 0, vf, weather === 4 ? 0.76 : weather === 3 ? 0.84 : 1, tireGrip(), fly) * dt);
+  vl *= Math.exp(-latRate(P.slip, P.grip || 1, P.tf ? P.tf.down : 0, vf, weather === 4 ? 0.76 : weather === 3 ? 0.84 : 1, tireGrip(), fly) * (fly ? 1 : wtGrip(P.aLg || 0, P.tf ? P.tf.roll : 1)) * dt);
   const want = (padSteer || tiltSteer) ? -(padSteer || tiltSteer) : ((keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0)) / (1 + Math.max(0, Math.abs(vf) - 24) / 45);            // keyboard steering assist: at highway speed a tap asks for less lock, so the car doesn't snap sideways
   { const dS = want - P.steer, rate = (want === 0 ? 4.2 : 2.6 + 2.2 * Math.abs(dS)) * ((padSteer || tiltSteer) ? 1 : STEERS[SAVE.steerS || 0].m) / (1 + Math.abs(vf) / 70); P.steer += clamp(dS * (1 - Math.exp(-dt * 9)), -rate * dt, rate * dt); }
   P.th += P.steer * (P.tf ? P.tf.lock : 1) * lerp(3.6, 4.6, P.slip) / (1 + Math.abs(vf) / 34) * (fly ? 0.35 : 1) * clamp(vf / 5, -1, 1) * dt;
@@ -2521,7 +2523,7 @@ function stepCar(dt) {
   car.rotation.x -= P.spx || 0; car.rotation.z -= P.spz || 0;
   car.rotation.x += ((fly ? clamp(-P.yv * 0.012, -0.3, 0.3) : -Math.atan(slope) + P.brake * 0.05 * clamp(vf / 8, -1, 1)) - car.rotation.x) * Math.min(1, dt * 9);
   car.rotation.z += (-P.steer * clamp(vf / 30, -1, 1) * 0.07 * (P.tf ? P.tf.roll : 1) - car.rotation.z) * Math.min(1, dt * 8);
-  { const aL = clamp((vf - (P.pvf ?? vf)) / Math.max(dt, 1e-3), -16, 12); P.pvf = vf; const tp = fly ? 0 : clamp(-aL * 0.0052, -0.05, 0.075), tr = fly ? 0 : clamp(-P.steer * vf * Math.abs(vf) / 900, -1, 1) * 0.06 * (P.tf ? P.tf.roll : 1) + (P.slip || 0) * -P.steer * 0.03;
+  { const aL = clamp((vf - (P.pvf ?? vf)) / Math.max(dt, 1e-3), -16, 12); P.pvf = vf; P.aLg = (P.aLg || 0) + (aL - (P.aLg || 0)) * Math.min(1, dt * 8); const tp = fly ? 0 : clamp(-aL * 0.0052, -0.05, 0.075), tr = fly ? 0 : clamp(-P.steer * vf * Math.abs(vf) / 900, -1, 1) * 0.06 * (P.tf ? P.tf.roll : 1) + (P.slip || 0) * -P.steer * 0.03;
     P.spxv = springV(P.spx || 0, P.spxv || 0, tp, 70, 9, 0, dt); P.spx = clamp((P.spx || 0) + P.spxv * dt, -0.12, 0.12);
     P.spzv = springV(P.spz || 0, P.spzv || 0, tr, 60, 8, 0, dt); P.spz = clamp((P.spz || 0) + P.spzv * dt, -0.12, 0.12);
     const rough = fly ? 0 : (P.onRoad ? 0.25 : 1.6) * Math.min(1, Math.abs(vf) / 25) * (Math.sin(clock * 31 + P.x * 0.7) + Math.sin(clock * 17.3 + P.z * 0.9));
