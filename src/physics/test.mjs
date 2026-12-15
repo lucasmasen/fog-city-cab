@@ -26,3 +26,9 @@ console.log('slip rate max difference', w4); if (w4 > 1e-9) process.exit(1);
 let w5 = 0;
 for (let i = 0; i < 2000; i++) { const t = Math.random() * 12; w5 = Math.max(w5, Math.abs(instance.exports.drift_pay(t) - (t > 1.2 ? Math.round(t * 14) : 0))); }
 console.log('drift pay max difference', w5); if (w5 > 1e-9) process.exit(1);
+
+const tj = (k, g, cf, cr, st, h, d, p, w) => [(1 - 0.06 * g) * (1 - 0.012 * (cf + cr)), (1 - 0.06 * g) * (1 - 0.015 * p) * (1 + 0.03 * w), 1 + 0.025 * cf - 0.03 * cr + 0.015 * st + 0.012 * h - 0.025 * p, 1 - 0.14 * st - 0.04 * h, 1 + 0.12 * st - 0.04 * d, -0.014 * h, 1 + 0.14 * d, 1 + 0.12 * st][k];
+let w6 = 0;
+for (let i = 0; i < 2000; i++) { const a = [Math.round(Math.random() * 6 - 3), Math.round(Math.random() * 4), Math.round(Math.random() * 4), Math.round(Math.random() * 6 - 3), Math.round(Math.random() * 6 - 3), Math.round(Math.random() * 6 - 3), Math.round(Math.random() * 6 - 3), Math.round(Math.random() * 3)]; const k = i % 8;
+  w6 = Math.max(w6, Math.abs(instance.exports.tune_fx(k, ...a) - tj(k, ...a))); }
+console.log('tuning max difference', w6); if (w6 > 1e-9) process.exit(1);
