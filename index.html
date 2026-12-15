@@ -1468,10 +1468,57 @@ function offend(n) {            // red lights, crashes into traffic and speeding
   const was = wanted; heat = Math.min(3.99, heat + n); wanted = Math.floor(heat);
   if (wanted > was) { if (!was) ST.chases = (ST.chases || 0) + 1; toast('wanted: ' + '\u2605'.repeat(wanted) + '  the police are after you', '#7fb4ff'); tone(660, 0.12, 'square', 0.04); setTimeout(() => tone(880, 0.12, 'square', 0.04), 140); }
 }
+const cops = [], copMat = { navy: null, white: null };
+function makeCop() {            // dark blue cruiser with a white door stripe and a red and blue light bar
+  const m = makeCar(0x1d2b4a, 'sedan', false); scene.add(m);
+  const bb = new THREE.Box3().setFromObject(m), top = bb.max.y - bb.min.y, L = m.userData.L, W = m.userData.W;
+  const red = new THREE.MeshBasicMaterial({ color: 0xff2a2a }), blue = new THREE.MeshBasicMaterial({ color: 0x2a5cff }), bar = new THREE.MeshBasicMaterial({ color: 0x111418 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(W * 0.62, 0.1, 0.34), bar); base.position.set(0, top + 0.05, -L * 0.04); m.add(base);
+  const lr = new THREE.Mesh(new THREE.BoxGeometry(W * 0.28, 0.14, 0.3), red), lb = new THREE.Mesh(new THREE.BoxGeometry(W * 0.28, 0.14, 0.3), blue);
+  lr.position.set(-W * 0.16, top + 0.15, -L * 0.04); lb.position.set(W * 0.16, top + 0.15, -L * 0.04); m.add(lr, lb);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, 0.22, L * 0.5), new THREE.MeshBasicMaterial({ color: 0xe9eef5 })); stripe.position.set(0, top * 0.42, -L * 0.04); m.add(stripe);
+  m.userData.red = red; m.userData.blue = blue; return m;
+}
+function spawnCop() {            // appear on a street out of sight, ahead of or behind you
+  for (let tries = 0; tries < 10; tries++) {
+    const an = rnd() * 6.283, r = 120 + rnd() * 90, arr = cells.get(ck(P.x + Math.cos(an) * r, P.z + Math.sin(an) * r)); if (!arr) continue;
+    const ei = SE[arr[Math.floor(rnd() * arr.length)]], e = edges[ei]; if (e.len < 25 || e.deck || e.tram) continue;
+    const dir = e.o || rnd() < 0.5 ? 1 : -1, s = rnd() * Math.max(1, e.len - 20), lane = laneOf(e); posOn(e, dir > 0 ? s : e.len - s);
+    if (Math.hypot(pt.x - P.x, pt.z - P.z) < 90 || traffic.some(c => c.ei === ei && c.dir === dir && Math.abs(c.s - s) < 14)) continue;
+    const mesh = makeCop(); cops.push({ ei, dir, s, v: 8, mesh, th: 0, fresh: true, lane, L: mesh.userData.L, W: mesh.userData.W, x: pt.x, z: pt.z }); return;
+  }
+}
+function clearCops() { for (const c of cops) scene.remove(c.mesh); cops.length = 0; }
+function stepCop(c, dt) {            // follows the road graph, and at every junction takes the street that ends nearest to you
+  const e = edges[c.ei], endK = c.dir > 0 ? e.b : e.a, left = e.len - c.s;
+  let target = Math.max(12, SPEED[e.c] * (1.25 + 0.08 * wanted)); if (left < 22) target = Math.min(target, 11);
+  const dP = Math.hypot(P.x - c.x, P.z - c.z); if (dP < 30) target = Math.min(target, Math.max(Math.hypot(P.vx, P.vz) * 0.9, 5));
+  for (const o of cops) if (o !== c && o.ei === c.ei && o.dir === c.dir && o.s > c.s && o.s - c.s < 14) target = Math.min(target, o.v * 0.9);
+  for (const o of traffic) if (o.ei === c.ei && o.dir === c.dir && o.s > c.s && o.s - c.s < 9 + c.v * 0.5) target = Math.min(target, Math.max(o.v * 0.8, 2));
+  c.v += clamp(target - c.v, -14 * dt, 7 * dt); c.s += c.v * dt;
+  if (c.s >= e.len) {
+    const opts = inc[endK].filter(([ei, end]) => ei !== c.ei && (end === 0 || !edges[ei].o));
+    if (!opts.length) { if (e.o) return false; c.dir = -c.dir; c.s = 0; }
+    else { let best = opts[0], bd = 1e9; for (const q of opts) { const far = nodes[q[1] === 0 ? edges[q[0]].b : edges[q[0]].a], d = Math.hypot(far[0] - P.x, far[1] - P.z) + (edges[q[0]].mk ? 80 : 0); if (d < bd) { bd = d; best = q; } }
+      c.ei = best[0]; c.dir = best[1] === 0 ? 1 : -1; c.s = 0; c.lane = laneOf(edges[c.ei]); }
+  }
+  const e2 = edges[c.ei]; posOn(e2, c.dir > 0 ? c.s : e2.len - c.s); const tx = pt.tx * c.dir, tz = pt.tz * c.dir, tx2 = pt.x - tz * c.lane, tz2 = pt.z + tx * c.lane, y = pt.y;
+  const k = Math.min(1, dt * 7); c.x += (tx2 - c.x) * k; c.z += (tz2 - c.z) * k;
+  let dth = Math.atan2(tx, tz) - c.th; while (dth > Math.PI) dth -= 6.2832; while (dth < -Math.PI) dth += 6.2832; c.th = c.fresh ? c.th + dth : c.th + dth * Math.min(1, dt * 5); c.fresh = false;
+  c.mesh.position.set(c.x, y + 0.26, c.z); c.mesh.rotation.y = c.th;
+  const fl = Math.floor(clock * 6) % 2 === 0; c.mesh.userData.red.color.set(fl ? 0xff2a2a : 0x3a0808); c.mesh.userData.blue.color.set(fl ? 0x0a1240 : 0x2a5cff);
+  for (const w of c.mesh.userData.wheels) w.mesh.rotation.x += c.v * dt / c.mesh.userData.r;
+  const ctx = Math.sin(c.th), ctz = Math.cos(c.th), pdx = P.x - c.x, pdz = P.z - c.z, pal = pdx * ctx + pdz * ctz, pla = Math.abs(pdx * ctz - pdz * ctx);
+  if (Math.abs(pal) < c.L / 2 + 2.1 && pla < c.W / 2 + 0.98 && Math.abs(P.y - y) < 2 && P.air < 0.05) { const hit = bumpOff(c.x, c.z, ctx, ctz, c.L / 2 + 2.1, c.W / 2 + 0.98, c.v); if (hit > 2.5 && P.crashCd <= 0) { P.crashCd = 1.5; bump(0.5 + hit / 40); shake = Math.min(1, 0.3 + hit / 40); thud(); } c.v *= 0.6; }
+  return true;
+}
 function stepPolice(dt) {
   if (mode !== 'play') return;
-  heat = Math.max(0, heat - dt * (wanted ? 0.08 : 0.04)); wanted = Math.floor(heat);
+  if (!wanted) { heat = Math.max(0, heat - dt * 0.04); if (cops.length) clearCops(); return; }
+  copSpawnT -= dt; if (cops.length < wanted && !SAVE.noPolice && copSpawnT <= 0) { spawnCop(); copSpawnT = 1.5; }
+  for (let i = cops.length - 1; i >= 0; i--) { const c = cops[i]; if (!stepCop(c, dt) || Math.hypot(c.x - P.x, c.z - P.z) > 900) { scene.remove(c.mesh); cops.splice(i, 1); } }
 }
+let copSpawnT = 0;
 function policeHud(W) {            // stars in the top middle, blinking red and blue while you are wanted
   if (!wanted) return; const blink = Math.floor(clock * 3) % 2 === 0;
   text('\u2605'.repeat(wanted) + '\u2606'.repeat(3 - wanted), W / 2, 40, 26, blink ? '#ff6b61' : '#7fb4ff', 'center', 800);
