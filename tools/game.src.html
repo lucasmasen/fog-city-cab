@@ -1514,11 +1514,18 @@ function stepCop(c, dt) {            // follows the road graph, and at every jun
 }
 function stepPolice(dt) {
   if (mode !== 'play') return;
-  if (!wanted) { heat = Math.max(0, heat - dt * 0.04); if (cops.length) clearCops(); return; }
+  if (!wanted) { heat = Math.max(0, heat - dt * 0.04); if (cops.length) clearCops(); if (siren) sirenSet(0); return; }
   copSpawnT -= dt; if (cops.length < wanted && !SAVE.noPolice && copSpawnT <= 0) { spawnCop(); copSpawnT = 1.5; }
   for (let i = cops.length - 1; i >= 0; i--) { const c = cops[i]; if (!stepCop(c, dt) || Math.hypot(c.x - P.x, c.z - P.z) > 900) { scene.remove(c.mesh); cops.splice(i, 1); } }
+  { let near = 1e9; for (const c of cops) near = Math.min(near, Math.hypot(c.x - P.x, c.z - P.z)); sirenSet(near < 320 ? 0.05 * (1 - near / 320) ** 1.5 : 0); }
 }
 let copSpawnT = 0;
+let siren = null;            // one wailing oscillator, louder the closer the nearest cruiser is; a watchdog hushes it if the game stops updating (pause)
+function sirenSet(vol) {
+  if (!ac || !snd) return;
+  if (!siren) { try { const o = ac.createOscillator(), v = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 800; v.gain.value = 0; o.connect(snd.filt('lowpass', 1800, 0.7)).connect(v); v.connect(snd.out); o.start(); siren = { o, v, t: 0 }; setInterval(() => { if (siren && performance.now() - siren.t > 300) siren.v.gain.setTargetAtTime(0, ac.currentTime, 0.05); }, 250); } catch (err) { return; } }
+  siren.t = performance.now(); siren.o.frequency.setTargetAtTime(850 + 330 * Math.sin(clock * 4.2), ac.currentTime, 0.03); siren.v.gain.setTargetAtTime(vol, ac.currentTime, 0.12);
+}
 function policeHud(W) {            // stars in the top middle, blinking red and blue while you are wanted
   if (!wanted) return; const blink = Math.floor(clock * 3) % 2 === 0;
   text('\u2605'.repeat(wanted) + '\u2606'.repeat(3 - wanted), W / 2, 40, 26, blink ? '#ff6b61' : '#7fb4ff', 'center', 800);
