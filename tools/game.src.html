@@ -1454,12 +1454,28 @@ function stepTraffic(dt) {
     c.mesh.position.set(x, y + 0.26, z); c.mesh.rotation.y = c.th + (c.kyaw || 0) + (c.dgy || 0);
     if (dist < 260) { const d0 = c.dir > 0 ? c.s : e.len - c.s, ya = posOn(e, d0 + 2).y, yb = posOn(e, d0 - 2).y; c.mesh.rotation.x += (-Math.atan((ya - yb) / 4 * c.dir) - c.mesh.rotation.x) * Math.min(1, dt * 6);
       for (const w of c.mesh.userData.wheels) { w.mesh.rotation.x += c.v * dt / c.mesh.userData.r; if (w.front) w.pivot.rotation.y += (clamp(dth * 2.5, -0.5, 0.5) - w.pivot.rotation.y) * Math.min(1, dt * 7); } }
-    if (Math.abs(pal) < c.L / 2 + 2.1 && pla < c.W / 2 + 0.98 && P.y - y > -3 && mode === 'play') { if (P.y - y > (c.L > 8 ? 3.3 : 1.65)) overCar(c); else { const hit = bumpOff(x, z, tx, tz, c.L / 2 + 2.1, c.W / 2 + 0.98, c.v); if (hit > 2.5 && P.crashCd <= 0) { c.wait = 1.4 + hit / 14; c.kvx = tx * clamp(-hit * 0.3 * (pal > 0 ? 1 : -1), -2.5, 2.5) * (pla < c.W / 2 ? 1 : 0); c.kvz = tz * clamp(-hit * 0.3 * (pal > 0 ? 1 : -1), -2.5, 2.5) * (pla < c.W / 2 ? 1 : 0); c.kx = c.kx || 0.001; c.kv = 0; P.crashCd = 1.5; fine(15 + Math.round(hit), 'hit a ' + (c.L > 8 ? 'bus' : 'car')); bump(0.6 + hit / 40); shake = Math.min(1, 0.4 + hit / 40); thud(); } if (hit > 0.5) c.v = 0; } }
+    if (Math.abs(pal) < c.L / 2 + 2.1 && pla < c.W / 2 + 0.98 && P.y - y > -3 && mode === 'play') { if (P.y - y > (c.L > 8 ? 3.3 : 1.65)) overCar(c); else { const hit = bumpOff(x, z, tx, tz, c.L / 2 + 2.1, c.W / 2 + 0.98, c.v); if (hit > 2.5 && P.crashCd <= 0) { c.wait = 1.4 + hit / 14; c.kvx = tx * clamp(-hit * 0.3 * (pal > 0 ? 1 : -1), -2.5, 2.5) * (pla < c.W / 2 ? 1 : 0); c.kvz = tz * clamp(-hit * 0.3 * (pal > 0 ? 1 : -1), -2.5, 2.5) * (pla < c.W / 2 ? 1 : 0); c.kx = c.kx || 0.001; c.kv = 0; P.crashCd = 1.5; fine(15 + Math.round(hit), 'hit a ' + (c.L > 8 ? 'bus' : 'car')); offend(0.6); bump(0.6 + hit / 40); shake = Math.min(1, 0.4 + hit / 40); thud(); } if (hit > 0.5) c.v = 0; } }
     else if (mode === 'play' && closeCd <= 0 && Math.abs(pal) < c.L / 2 + 1.5 && pla > c.W / 2 + 0.98 && pla < c.W / 2 + 1.9 && Math.abs(P.y - y) < 2 && P.air < 0.05) { const psp = Math.hypot(P.vx, P.vz); if (psp > 15) closeCall(psp); }
   }
 }
 let closeCd = 0;          // seconds before another close call can count
 function closeCall(sp) { closeCd = 4; const pay = 5 + Math.round((sp - 15) * 0.5); money += pay; ST.close = (ST.close || 0) + 1; chime(1100); toast('close call!  +$' + pay, '#ffd24a'); badgeCheck(); }   // slipping past traffic at speed without touching it
+
+// ---------------------------------------------------------------- police: offences build heat, heat becomes a wanted level (1 to 3 stars)
+let heat = 0, wanted = 0;            // heat 0 to 3.99; stars are its whole part.  Heat cools off by itself while nobody is chasing
+function offend(n) {            // red lights, crashes into traffic and speeding tickets all land here
+  if (SAVE.noPolice || mode !== 'play' || testBack >= 0) return;
+  const was = wanted; heat = Math.min(3.99, heat + n); wanted = Math.floor(heat);
+  if (wanted > was) { if (!was) ST.chases = (ST.chases || 0) + 1; toast('wanted: ' + '\u2605'.repeat(wanted) + '  the police are after you', '#7fb4ff'); tone(660, 0.12, 'square', 0.04); setTimeout(() => tone(880, 0.12, 'square', 0.04), 140); }
+}
+function stepPolice(dt) {
+  if (mode !== 'play') return;
+  heat = Math.max(0, heat - dt * (wanted ? 0.08 : 0.04)); wanted = Math.floor(heat);
+}
+function policeHud(W) {            // stars in the top middle, blinking red and blue while you are wanted
+  if (!wanted) return; const blink = Math.floor(clock * 3) % 2 === 0;
+  text('\u2605'.repeat(wanted) + '\u2606'.repeat(3 - wanted), W / 2, 40, 26, blink ? '#ff6b61' : '#7fb4ff', 'center', 800);
+}
 
 // ---------------------------------------------------------------- Market Street streetcars (the F line): rails in the road and old streetcars in their real colours
 const tramPaths = [], trams = [];
@@ -1804,7 +1820,7 @@ function stepMark(dt) {
 const TOASTS = [{ n: 'normal', px: 18 }, { n: 'large', px: 22 }, { n: 'huge', px: 27 }]; function toggleHiCon() { SAVE.hiCon = !SAVE.hiCon; saveGame(); chime(500); }
 function cycleToast() { SAVE.toastS = ((SAVE.toastS || 0) + 1) % TOASTS.length; saveGame(); chime(500); toast('message text: ' + TOASTS[SAVE.toastS].n, '#9fd0ff'); }
 function toast(s, color) { toastQ.push({ s, color: color || '#f2f0e0', t: 3.4 }); if (toastQ.length > 3) toastQ.shift(); }
-function ranRed() { ST.reds = (ST.reds || 0) + 1; ST.clean = 0; if (job) job.sped = true; toast('ran a red light!', '#ff6b61'); }            // counts on the career card and spoils a law-abiding fare
+function ranRed() { ST.reds = (ST.reds || 0) + 1; ST.clean = 0; if (job) job.sped = true; toast('ran a red light!', '#ff6b61'); offend(0.6); }            // counts on the career card and spoils a law-abiding fare
 function fine(n, why) { if (!/pedestrian|cyclist/.test(why)) return;            // crashes and red lights only cost time now
   money -= n; toast(why + '  -$' + n, '#ff6b61'); }
 let dirt = typeof SAVE.dirt === 'number' ? clamp(SAVE.dirt, 0, 100) : 0, dirtWarn = 0, washL = 0, washCost = 0;            // grime on the paint, 0 = clean: builds up with distance, faster in the wet
@@ -2537,7 +2553,7 @@ function drawBig() {            // north-up map of the streets a few kilometres 
 }
 function limitMph() { if (P.edge < 0) return 0; const c = edges[P.edge].c; return c <= 1 ? 55 : c >= 8 ? 15 : c <= 3 ? 35 : 25; }            // posted limit by road class: freeways 55, main streets 35, side streets 25, ramps and alleys 15; 0 off the road
 let overT = 0, overBeepT = 0, overFined = false;
-function limitWatch(dt) { const m = limitMph(), v = Math.hypot(P.vx, P.vz) * 2.237; if (SAVE.noLimit || !m || mode !== 'play' || v < m * 1.15 + 3) { overT = Math.max(0, overT - dt * 2); if (overT <= 0) overFined = false; return 0; } overT += dt; overBeepT -= dt; if (overT > 7 && !overFined) { overFined = true; ST.clean = 0; const fine = Math.min(Math.round(money), v > m * 1.4 ? 40 : 25); if (fine > 0) { money -= fine; shiftEarn -= fine; ST.fines = (ST.fines || 0) + 1; ST.fined = (ST.fined || 0) + fine; toast('speeding ticket  -$' + fine + '  (ease off, or turn the warning off with L on pause)', '#ff8a7a'); tone(300, 0.2, 'square', 0.04); } } if (overT > 3 && job && job.stage === 'drop') job.sped = true; if (overT > 3 && overBeepT <= 0) { overBeepT = 12; tone(880, 0.07, 'sine', 0.03); setTimeout(() => tone(740, 0.09, 'sine', 0.03), 110); } return v > m * 1.4 ? 2 : 1; }            // over the limit by 15% or more: the number warms up, and a soft chime after three seconds, at most every 12
+function limitWatch(dt) { const m = limitMph(), v = Math.hypot(P.vx, P.vz) * 2.237; if (SAVE.noLimit || !m || mode !== 'play' || v < m * 1.15 + 3) { overT = Math.max(0, overT - dt * 2); if (overT <= 0) overFined = false; return 0; } overT += dt; overBeepT -= dt; if (overT > 7 && !overFined) { overFined = true; ST.clean = 0; const fine = Math.min(Math.round(money), v > m * 1.4 ? 40 : 25); if (fine > 0) { money -= fine; shiftEarn -= fine; ST.fines = (ST.fines || 0) + 1; ST.fined = (ST.fined || 0) + fine; toast('speeding ticket  -$' + fine + '  (ease off, or turn the warning off with L on pause)', '#ff8a7a'); tone(300, 0.2, 'square', 0.04); offend(1); } } if (overT > 3 && job && job.stage === 'drop') job.sped = true; if (overT > 3 && overBeepT <= 0) { overBeepT = 12; tone(880, 0.07, 'sine', 0.03); setTimeout(() => tone(740, 0.09, 'sine', 0.03), 110); } return v > m * 1.4 ? 2 : 1; }            // over the limit by 15% or more: the number warms up, and a soft chime after three seconds, at most every 12
 function limitShown() { const m = limitMph(); return KPH() ? Math.round(m * 1.609 / 5) * 5 : m; }
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 const areaKey = q => q.name.replace(/^the /, '').replace(/ plaza$/, '').slice(0, 20);
@@ -2586,6 +2602,7 @@ function hud(dt) {
   text((SAVE.nick ? SAVE.nick + '  ·  ' : '') + 'cab lvl ' + cabLevel(), 296, 82, 13, '#ffcc4d', 'right', 700);
   text('\u2605 ' + SAVE.rate.v.toFixed(1) + '  ' + rateTier().n, 40, 100, 12, '#ffd24a', 'left', 700);
   text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn) + (SAVE.goalDay === dayKey() ? '  ✓ goal' : ' / $' + goalAmt()), 296, 50, 13, SAVE.goalDay === dayKey() ? '#7df0a0' : DIM, 'right', 700);
+  policeHud(W);
   { const nq = SAVE.dc.q.find(q => !q.done); text(nq ? 'daily: ' + dcDef(nq).t(dcGoal(nq)) + '  ' + nq.p + '/' + dcGoal(nq) : 'daily challenges done', 296, 66, 12, nq ? DIM : '#7df0a0', 'right', 700); }
   if (!hot && !lost && !parcel) text(SAVE.weekPaid === weekKey() ? 'week \u2713 goal reached' : 'week $' + Math.round(weekEarned()) + ' / $' + weekAmt(), 40, 136, 11, SAVE.weekPaid === weekKey() ? '#7df0a0' : DIM, 'left', 700);
   { const sf = SAVE.goalDay === dayKey() ? 1 : clamp(shiftEarn / goalAmt(), 0, 1), wf = SAVE.weekPaid === weekKey() ? 1 : clamp(weekEarned() / weekAmt(), 0, 1);   // thin progress bars: shift goal above, weekly goal below, along the bottom edge of the panel
@@ -2744,7 +2761,7 @@ function stepWeather(dt) {
     if (WX.next <= 0) { WX.next = 5 + Math.random() * 11; WX.flash = 0.42; const far = Math.random(); setTimeout(() => { if (!snd) return; burst(160 + far * 120, 0.8, 2.6 - far, 0.55 - far * 0.25); tone(38, 1.6, 'sine', 0.3 - far * 0.12); setTimeout(() => burst(110, 0.7, 2.2, 0.25), 350); }, 300 + far * 1800); }
     if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > 0 ? (WX.flash > 0.3 || (WX.flash > 0.12 && WX.flash < 0.2) ? 1 : 0.15) : 0; hemi.intensity = WX.hemi * (1 + k * 3.2); scene.background.setHex(WX.bg).lerp(wxC.set(0xe8eeff), k * 0.75); scene.fog.color.copy(scene.background); } }
 }
-function tick(dt) { pollPad(); stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepDirt(dt); stepTread(dt); stepEnergy(dt); stepTow(dt); stepRent(dt); stepHints(dt); stepLost(dt); stepParcel(dt); stepHot(dt); stepArea(dt); stepJob(dt); { const sp = Math.hypot(P.vx, P.vz); ST.meters += sp * dt; if (sp > (ST.top || 0)) ST.top = sp; } { if (P.y > (ST.peak || -99) && P.y < 400) ST.peak = P.y; const dy = P.y - (climbY === null ? P.y : climbY); climbY = P.y; if (dy > 0 && dy < 1.5) { ST.climb = (ST.climb || 0) + dy; climbAcc += dy; if (climbAcc >= 1) { dcBump('climb', Math.floor(climbAcc)); climbAcc -= Math.floor(climbAcc); } } } stepBridges(); ST.secs += dt; shiftSecs += dt; if (SAVE.rest > 0) SAVE.rest = Math.max(0, SAVE.rest - dt); } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
+function tick(dt) { pollPad(); stepRadio(dt); if (testBack >= 0 && mode === 'play') { testT -= dt; if (testT <= 0) endTest('test drive over: back in your own car'); } if (mode === 'pause') return; clock += dt; frameDt = dt; skyLife.step(dt); stepWeather(dt); if (mode === 'play') { stickDeck = P.tun ? 2 : 0; stepCar(dt); stickDeck = 0; stepFuel(dt); stepPump(dt); stepDirt(dt); stepTread(dt); stepEnergy(dt); stepTow(dt); stepRent(dt); stepHints(dt); stepLost(dt); stepParcel(dt); stepHot(dt); stepArea(dt); stepJob(dt); stepPolice(dt); { const sp = Math.hypot(P.vx, P.vz); ST.meters += sp * dt; if (sp > (ST.top || 0)) ST.top = sp; } { if (P.y > (ST.peak || -99) && P.y < 400) ST.peak = P.y; const dy = P.y - (climbY === null ? P.y : climbY); climbY = P.y; if (dy > 0 && dy < 1.5) { ST.climb = (ST.climb || 0) + dy; climbAcc += dy; if (climbAcc >= 1) { dcBump('climb', Math.floor(climbAcc)); climbAcc -= Math.floor(climbAcc); } } } stepBridges(); ST.secs += dt; shiftSecs += dt; if (SAVE.rest > 0) SAVE.rest = Math.max(0, SAVE.rest - dt); } stepTraffic(dt); stepTrams(dt); stepBikes(dt); refreshFurniture(); stepPeds(dt); stepFx(dt); cullLod(); if (waterTex) { waterTex.offset.x += dt * 0.012; waterTex.offset.y += dt * 0.007; } skyU.uT.value = clock; beacons.material.size = 4.5 + 3.5 * Math.max(0, Math.sin(clock * 2.1)); }
 let viewHold = false;
 function render(dt, snap) {
   paintLights(); if (!viewHold) stepCamera(dt, snap); sky.position.copy(camera.position);
