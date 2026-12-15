@@ -43,4 +43,21 @@ double slip_rate(int hb, int rearLock, double bias, int power, int grab) {
 double drift_pay(double t) {
   return t > 1.2 ? (double)(long)(t * 14.0 + 0.5) : 0.0;
 }
+
+// tuning shop sliders -> driving coefficients. k picks the value: 0 acceleration, 1 drag, 2 grip, 3 body roll,
+// 4 harshness over bumps, 5 ride height offset (m), 6 damper strength, 7 spring stiffness.
+// gear final drive, cf/cr front/rear camber, stf stiffness, hgt ride height, dmp dampers, prs tyre pressure, down wing level
+double tune_fx(int k, double gear, double cf, double cr, double stf, double hgt, double dmp, double prs, double down) {
+  switch (k) {
+    case 0: return (1.0 - 0.06 * gear) * (1.0 - 0.012 * (cf + cr));
+    case 1: return (1.0 - 0.06 * gear) * (1.0 - 0.015 * prs) * (1.0 + 0.03 * down);
+    case 2: return 1.0 + 0.025 * cf - 0.03 * cr + 0.015 * stf + 0.012 * hgt - 0.025 * prs;
+    case 3: return 1.0 - 0.14 * stf - 0.04 * hgt;
+    case 4: return 1.0 + 0.12 * stf - 0.04 * dmp;
+    case 5: return -0.014 * hgt;
+    case 6: return 1.0 + 0.14 * dmp;
+    case 7: return 1.0 + 0.12 * stf;
+  }
+  return 1.0;
+}
 }
