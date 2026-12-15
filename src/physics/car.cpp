@@ -12,4 +12,19 @@ double lat_rate(double slip, double grip, double down, double vf, double wx, dou
   double base = 7.5 + (0.9 - 7.5) * slip;
   return base * grip * (1.0 + down * 0.03 * clampd(absd(vf) / 35.0, 0.0, 1.0)) * wx * tg;
 }
+
+// one semi-implicit Euler step of a damped spring: returns the new velocity.
+// x = position, v = velocity, target = rest position, k = spring, c = damper, ext = outside force (bumps)
+double spring_v(double x, double v, double target, double k, double c, double ext, double dt) {
+  return v + (k * (target - x) - c * v + ext) * dt;
+}
+
+// weight transfer: braking throws load onto the front tyres and lightens the rear, so the tail gets loose;
+// pulling away loads the rear a little. aLong = forward acceleration (m/s^2), roll = body roll factor
+// (1 = stock, lower = stiffer springs and less transfer). Returns a multiplier for the lateral grip rate.
+double wt_grip(double aLong, double roll) {
+  double r = roll < 0.5 ? 0.5 : roll > 1.5 ? 1.5 : roll;
+  double b = clampd(-aLong / 14.0, 0.0, 1.0), a = clampd(aLong / 8.0, 0.0, 1.0);
+  return 1.0 - 0.14 * b * r + 0.04 * a;
+}
 }
