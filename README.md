@@ -141,6 +141,8 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Cab insurance (home furniture, $450): body repairs at the pumps cost 40% less.
 - Lumbar seat cushion (home furniture, $380): driver energy drains 25% slower, so tips stay good for longer between coffees.
 - Steel flask (home furniture, $250): coffee at the pumps costs 40% less.
+- Roadside club card (home furniture, $220): a tow on Y costs $25 instead of $60.
+- Radio scanner (home furniture, $320): hot spots stay open 6 minutes instead of 4.
 - Tyre wear: tread wears with distance, faster when you drift or brake hard. Below 40% the tyres lose grip (up to 20% when bald), the hud shows a tyres line, and a toast warns at 30% and 12%. Park at a pump and the crew fits new tyres for $0.90 a percent. The comfy bed also fits fresh tyres overnight, a $500 tyre rack on the home screen slows wear by 30%, and the phone career tab shows a cab condition card.
 - Driver energy: you tire as you drive (about 35 minutes from fresh to worn out, a little slower while rested). A bar shows on the hud below 60%, warnings come at 25% and 10%, and below 25% tips shrink by up to 20%. Park at a pump for coffee and a snack (12 cents a percent), or sleep at home (O). The phone cab condition card shows your energy.
 - Java junkie: the phone career tab counts how much energy you have bought at the pumps; 100% in total earns the java junkie badge (30 in all).
