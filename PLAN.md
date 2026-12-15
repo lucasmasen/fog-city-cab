@@ -33,11 +33,11 @@ roadmap:
 - [ ] ideas next: speed limits with a gentle warning (done 12/12 11h: limit sign, warning, pause toggle; done 12/12 12h: law-abiding daily challenge, photo mode on backtick; done 12/12 13h: speeding tickets; done 12/12 14h: drive key rebinding page; done 12/12 17h: close calls; done 12/12 18h: red light warning + career count), airport run job (needs real browser check)
 - [x] area exploring (done 12/14: hud names the area, first-visit bonus $8, city guide card, wanderer badge; done 12/14 11h: explore daily challenge, driven areas glow on the big map, nearest new area card)
 - [x] readme: what it is, how to play, controls, feature list, credits
-- [ ] ideas queue (added 12/15; done 12/15 9h: cab nickname, high contrast hud, message text size, tips jar furniture; done 12/15 10h: rider small talk replies (key 1, +8% tip, good listener badge); done 12/15 11h: last week recap (toast, phone bank card, home card, fares per week saved))
+- [ ] ideas queue (added 12/15; done 12/15 12h: police chases (wanted stars, cruisers with siren, escape or get busted, rider reactions, daily challenge, career card, badge, pause toggle); left: hands-on check in a real browser (cruiser speed, spawn spots, bust timing); done 12/15 9h: cab nickname, high contrast hud, message text size, tips jar furniture; done 12/15 10h: rider small talk replies (key 1, +8% tip, good listener badge); done 12/15 11h: last week recap (toast, phone bank card, home card, fares per week saved))
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
 ## today's request
-police chases (lucas asked 12/15): speeding, running red lights and crashing into cars build a wanted level (stars in the hud). police cruisers with lights and sirens (web audio) spawn and chase you through traffic using the road graph. lose them by breaking line of sight long enough, or get boxed in and busted (fine from cash, fare cancelled). add a phone/hud indicator, a daily challenge (escape a 2-star chase), career stats (chases escaped, busted), and make passengers react (some love it, most hate it, tips drop). keep it fun, not punishing: chases off during a fare unless you cause one. split into small real commits.
+none
 <!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
 
 ## log
@@ -148,3 +148,4 @@ police chases (lucas asked 12/15): speeding, running red lights and crashing int
 2026-12-15 09h Pacific: accessibility (message text size O, high contrast J), cab nickname (home, hud, phone), tips jar furniture (+10% tips), readme. 5 commits plus this log (syntax-checked only; quota 5).
 2026-12-15 10h Pacific: small talk replies (press 1 within 7s, rider answers back, +8% tip), good listener badge, controls page and readme. 4 commits plus this log (syntax-checked only; quota 5).
 2026-12-15 11h Pacific: last week recap (fares per week saved, phone and home cards, new-week toast), readme. 4 commits plus this log (syntax-checked only; quota 5, stopped short: remaining roadmap items need a real browser, no padding).
+2026-12-15 12h Pacific: police chases (lucas's request): heat and wanted stars, cruisers on the road graph with light bars, web audio siren, escape by staying out of sight or busted when boxed in (fine, fare cancelled), rider reactions and tip changes, daily challenge, career card, badge, pause toggle (Z), readme. 10 commits plus this log (syntax-checked only, cdn blocked so no browser run; quota 5, went over because the request was one feature in small steps).
