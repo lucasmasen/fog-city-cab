@@ -13,6 +13,7 @@
   #pbtn { position: fixed; top: 22px; right: 292px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
   body.tch #gbtn, body.tch #hbtn, body.tch #pbtn { top: 96px; right: auto; font-size: 12px; padding: 7px 10px; }
   body.tch #pbtn { left: 22px; } body.tch #hbtn { left: 92px; } body.tch #gbtn { left: 168px; }
+  body.tch.port #touch button[data-k=KeyM] { bottom: 232px !important; }
   body.tch #touch button[data-k=Escape] { left: 250px !important; top: 86px !important; }
   #pbtn:hover { background: rgba(15,20,28,.85); }
   #hbtn { position: fixed; top: 22px; right: 160px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
@@ -2741,7 +2742,8 @@ function hud(dt) {
     if (riding) { const m = fareMult(job.par / Math.max(rideT, 1)); text(fmtT(rideT) + ' of ' + fmtT(job.par) + '  ·  pays ' + m.toFixed(1) + 'x  ($' + fareFor(job, m, streak) + ')' + (streak > 0 ? '  ·  streak x' + (streak + 1) : ''), 40, 118, 15, m >= 1.5 ? '#7df0a0' : m >= 1 ? '#ffd24a' : '#ff6b61', 'left', 700); }
     if (riding) { const tg = job.quiet ? (job.honked ? 'quiet ride: honked, no tip' : 'quiet ride: no honking') : job.gentle ? 'gentle ride: stay smooth' : job.vip ? 'VIP: keep it calm' : job.hurry ? 'in a hurry' : job.bags ? 'heavy bags: go easy over bumps' : job.pet ? 'dog on board: drive gently' : job.sleepy ? (job.woke ? 'sleepy rider: woke up' : 'sleepy rider: let them doze') : job.carsick ? (job.sway > 0.5 ? 'carsick rider: feeling queasy' : 'carsick rider: corner gently') : job.work ? (radIdx === 0 ? 'business rider: radio off, nice' : 'business rider: radio off please (R)') : job.music ? (radIdx === job.music ? 'music lover: ' + RAD[job.music].name + ' is on' : 'music lover wants ' + RAD[job.music].name + ' (R)') : ''; if (tg) text(tg, 40, 136, 13, job.honked ? '#ffb59e' : '#bfe3ff', 'left', 600); }
     else if (!(todBonus() > 0 || wxBonus() > 0 || holiday())) text(fitText(trips ? trips + (trips === 1 ? ' ride' : ' rides') + '  ·  best ' + bestMult.toFixed(1) + 'x' : 'beat the eta: fare cubes with speed, streaks stack', 256, 13, 600), 40, 118, 13, DIM); }
-  g.save(); if (touchOn) g.translate(Math.max(0, W / 2 - 137), 0);            // on a touch screen the dials move to the middle, out from under the thumbs
+  const portTouch = touchOn && innerHeight > innerWidth * 1.1; if (portTouch !== document.body.classList.contains('port')) document.body.classList.toggle('port', portTouch);
+  g.save(); if (portTouch) g.translate(0, -100 / k); else if (touchOn) g.translate(Math.max(0, W / 2 - 137), 0);            // on a touch screen the dials move to the middle, out from under the thumbs; on a tall phone they sit above the steering buttons instead
   if (muted) text('sound off · N to turn on', 30, H - 162, 12, '#ff9b8f', 'left', 700);            // say why the game is silent
   { const R = RAD[radIdx]; panel(22, H - 152, 230, 40); text('R', 38, H - 126, 13, '#ffcc4d', 'left', 800); text(radIdx ? R.name : 'radio off', 58, H - 126, 15, radIdx ? INK : DIM, 'left', 700);
     if (radIdx) { text(R.freq, 190, H - 126, 12, DIM, 'right', 700); for (let i = 0; i < 4; i++) { const hgt = muted ? 3 : 4 + (0.5 + 0.5 * Math.sin(clock * (5 + i * 2.1) + i * 1.7)) * 14; g.fillStyle = '#ffcc4d'; g.fillRect(200 + i * 8, H - 123 - hgt / 2 - 3 + 9, 5, hgt); } } }
@@ -2759,13 +2761,13 @@ function hud(dt) {
   g.restore();
   const barLow = W < 1160 || (!touchOn && W0 / 2 + Math.min(520, W - 44) * k / 2 > W0 - 400);            // the bar drops below the top buttons when it would run under them
   if (job) {
-    const jw = Math.min(520, W - 44), jx = W / 2 - jw / 2, jy = barLow ? 158 : 22; panel(jx, jy, jw, 78);
+    const jw = Math.min(520, W - 44), jx = W / 2 - jw / 2, jy = barLow ? (touchOn ? Math.max(158, 146 / k) : 158) : 22; panel(jx, jy, jw, 78);
     const dx = job.pt.x - P.x, dz = job.pt.z - P.z, d = Math.hypot(dx, dz), an = Math.atan2(dx * -Math.cos(P.th) + dz * Math.sin(P.th), dx * Math.sin(P.th) + dz * Math.cos(P.th));
     g.save(); g.translate(jx + 42, jy + 39); g.rotate(an); g.fillStyle = (job.stage === 'pickup' || job.stage === 'boarding') ? '#35e06a' : '#ffcc4d'; g.beginPath(); g.moveTo(0, -16); g.lineTo(-11, 12); g.lineTo(0, 5); g.lineTo(11, 12); g.closePath(); g.fill(); g.restore();
     text(job.stage === 'race' ? 'sprint to ' + job.pt.name + '    ' + fmtT(job.t) + ' / ' + fmtT(job.par) : ((job.stage === 'pickup' || job.stage === 'boarding') ? 'pick up ' + job.who + ' at ' : 'take ' + job.who + ' to ') + job.pt.name + (job.stage === 'pickup' && job.wait < 20 ? '  (' + Math.ceil(job.wait) + 's)' : ''), jx + jw / 2 + 20, jy + 28, 18, INK, 'center', 700);
     text(d > 1000 ? longDist(d) : Math.round(d) + ' m', jx + jw / 2 + 20, jy + 56, 14, DIM, 'center');
   }
-  let ty = (barLow ? 158 : 22) + 100; for (const t of toastQ) { g.globalAlpha = Math.min(1, t.t); const tp = TOASTS[SAVE.toastS || 0].px; g.font = `700 ${tp}px ${FONT}`; { const tw = g.measureText(t.s).width + 24; g.fillStyle = 'rgba(10,14,20,.5)'; g.beginPath(); g.roundRect(W / 2 - tw / 2, ty - tp * 0.75, tw, tp * 1.5, tp * 0.75); g.fill(); } text(t.s, W / 2, ty, tp, t.color, 'center', 700); ty += tp * 1.5 + 6; t.t -= dt; } g.globalAlpha = 1; while (toastQ.length && toastQ[0].t <= 0) toastQ.shift();
+  let ty = (barLow ? (touchOn ? Math.max(158, 146 / k) : 158) : 22) + 100; for (const t of toastQ) { g.globalAlpha = Math.min(1, t.t); const tp = TOASTS[SAVE.toastS || 0].px; g.font = `700 ${tp}px ${FONT}`; { const tw = g.measureText(t.s).width + 24; g.fillStyle = 'rgba(10,14,20,.5)'; g.beginPath(); g.roundRect(W / 2 - tw / 2, ty - tp * 0.75, tw, tp * 1.5, tp * 0.75); g.fill(); } text(t.s, W / 2, ty, tp, t.color, 'center', 700); ty += tp * 1.5 + 6; t.t -= dt; } g.globalAlpha = 1; while (toastQ.length && toastQ[0].t <= 0) toastQ.shift();
   if (summ) { summ.t -= dt; if (summ.t <= 0) summ = null; else { const a = Math.min(1, summ.t * 2), cw = 250, cx = 22, cy = 160; g.globalAlpha = a; panel(cx, cy, cw, summ.extras ? 200 : 176);
       text(summ.kind ? summ.kind + ' fare' : 'fare complete', cx + 18, cy + 24, 13, DIM, 'left', 700); text('$' + summ.fare, cx + cw - 18, cy + 28, 28, '#7df0a0', 'right', 800); if (summ.rec) text('new best fare!', cx + cw - 18, cy + 46, 12, '#ffd24a', 'right', 800);
       text(summ.who + '  ·  ' + longDist(summ.dist), cx + 18, cy + 60, 15, INK, 'left', 600);
