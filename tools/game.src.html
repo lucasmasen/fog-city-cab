@@ -11,6 +11,9 @@
   #gbtn { position: fixed; top: 22px; right: 22px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
   #gbtn:hover, #hbtn:hover { background: rgba(15,20,28,.85); }
   #pbtn { position: fixed; top: 22px; right: 292px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
+  body.tch #gbtn, body.tch #hbtn, body.tch #pbtn { top: 96px; right: auto; font-size: 12px; padding: 7px 10px; }
+  body.tch #pbtn { left: 22px; } body.tch #hbtn { left: 92px; } body.tch #gbtn { left: 168px; }
+  body.tch #touch button[data-k=Escape] { left: 250px !important; top: 86px !important; }
   #pbtn:hover { background: rgba(15,20,28,.85); }
   #hbtn { position: fixed; top: 22px; right: 160px; z-index: 5; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.62); border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; display: none; }
   #garage { position: fixed; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: rgba(8,12,18,.66); backdrop-filter: blur(3px); font: 600 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; }
@@ -2168,7 +2171,7 @@ const touchEl = document.createElement('div'); touchEl.id = 'touch';
     b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} audio(); b.classList.add('d'); if (!keys[code]) press(code); keys[code] = true; });
     const up = e => { e.preventDefault(); b.classList.remove('d'); keys[code] = false; }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault()); touchEl.appendChild(b); }
   document.body.appendChild(touchEl); }
-let touchOn = false; addEventListener('touchstart', () => { if (!touchOn) { touchOn = true; touchEl.classList.add('on'); } }, { passive: true });
+let touchOn = false; addEventListener('touchstart', () => { if (!touchOn) { touchOn = true; touchEl.classList.add('on'); document.body.classList.add('tch'); } }, { passive: true });
 addEventListener('touchstart', e => { if (!touchOn || mode !== 'play' || photo) return; const t = e.changedTouches[0], mx = t.clientX / hudK, my = t.clientY / hudK, W = innerWidth / hudK; if (mx >= W - 176 && mx <= W - 22 && my >= 74 && my <= 228) press('Quote'); }, { passive: true });            // tap the minimap to change its zoom
 // gamepad: triggers and buttons feed the same keys as the keyboard, the left stick steers in analog
 const PADMAP = { 0: 'Space', 2: 'KeyE', 3: 'KeyC', 4: 'KeyQ', 5: 'KeyH', 8: 'KeyM', 9: 'Escape', 10: 'KeyU', 11: 'KeyP', 12: 'KeyR', 13: 'KeyF', 14: 'KeyG', 15: 'KeyB' };
@@ -2801,7 +2804,7 @@ function hud(dt) {
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
   }
-  if (W > 700) { const hl = wrapText('C camera   M map   \' minimap   Q look back   E horn   F time   G weather   H beams   N mute   R radio   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   U back on road   esc pause', W - 322 - 240, 12, 600); hl.forEach((l, i) => text(l, 322, H - 34 - (hl.length - 1 - i) * 16, 12, DIM)); }
+  if (W > 700 && !touchOn) { const hl = wrapText('C camera   M map   \' minimap   Q look back   E horn   F time   G weather   H beams   N mute   R radio   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   U back on road   esc pause', W - 322 - 240, 12, 600); hl.forEach((l, i) => text(l, 322, H - 34 - (hl.length - 1 - i) * 16, 12, DIM)); }
 }
 
 // ---------------------------------------------------------------- loop
