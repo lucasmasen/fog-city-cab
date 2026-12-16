@@ -138,6 +138,7 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Selling cars: in the garage, any car you own except the one you are driving can be sold back for half its price.
 - Hourly pace: the fare card shows what the ride paid, tip included, as dollars per hour of driving.
 - Shift pace: the home screen's this shift section shows your earnings per hour of driving once you have driven two minutes.
+- Best fare of the shift: the home screen's this shift section shows the biggest fare plus tip since you last slept.
 - Compass: the street name on the hud is followed by the direction you are heading (N, NE, E and so on), matching the north-up big map.
 - Driving tips: a new driver gets a few short blue tips, one at a time and once each (how to drive, what the green marker is, map and camera keys, phone and garage keys, fuel pumps). G on the pause screen turns tips off, or back on to replay them.
 - Key rebinding: on the pause screen open controls (H), then drive keys (B). Click a row or press 1 to 5, then the key you want for gas, brake, steer left, steer right or handbrake. A key already used by another drive action swaps with it, keys the game already uses are refused, the arrow keys always work, and D puts the defaults back. Saved with your game.
@@ -169,6 +170,8 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 ## Edit
 
 The source is `tools/game.src.html`. Run `python3 build.py` inside `tools/` to copy it to `index.html`.
+
+Checks: `node tools/test_helpers.mjs` tests the week key and clamp helpers straight from the game source (plain node, nothing to install), `node src/physics/test.mjs` checks the wasm physics and `python3 tools/test_riders.py` checks the generated rider lines.
 
 Passenger dialogue: `tools/gen_riders.py` builds varied greetings, small talk and farewells for each rider personality from templates (no network, no keys) and writes `tools/riders.json`. `build.py` bakes that file into `index.html`. Edit the templates in the script, run `python3 gen_riders.py`, then `python3 build.py`.
 
