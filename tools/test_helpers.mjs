@@ -4,8 +4,10 @@ import assert from 'assert';
 const src = readFileSync(new URL('./game.src.html', import.meta.url), 'utf8');
 const grab = name => { const m = src.match(new RegExp('^const ' + name + ' = .*$', 'm')); assert(m, name + ' not found'); return m[0]; };
 const grabBlock = name => { const m = src.match(new RegExp('^const ' + name + ' = [\\s\\S]*?;$', 'm')); assert(m, name + ' not found'); return m[0]; };
-const make = new Function(grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { weekKeyOf, clamp, fareExtras, fareExtraMult };');
-const { weekKeyOf, clamp, fareExtras, fareExtraMult } = make();
+const grabIn = (name, re) => { const m = src.match(re); assert(m, name + ' not found'); return m[0]; };
+const fareMultSrc = grabIn('fareMult', /const fareMult = r => [^;]*;/);
+const make = new Function(fareMultSrc + '\n' + grab('rideStars') + '\n' + grab('fmtT') + '\n' + grab('RTIERS') + '\n' + grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS };');
+const { weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS } = make();
 
 // weeks run Monday to Sunday and are keyed by the Monday's yyyymmdd
 assert.equal(weekKeyOf(new Date(2026, 11, 14)), 20261214, 'monday is its own week key');
@@ -24,4 +26,15 @@ assert.equal(fareExtraMult({}), 1);
 assert.equal(fareExtraMult({ work: true }), 1.14, 'work +14% is exactly 1.14');
 assert.equal(fareExtraMult({ vip: true, group: true }), 1.6 * 1.2);
 assert(Math.abs(fareExtraMult({ long: true, hurry: true, bags: true }) - 1.3 * 1.35 * 1.18) < 1e-12);
+// fare speed multiplier: slow rides floor at 0.5x, on-par pays 1x, faster than par cubes
+assert.equal(fareMult(0.1), 0.5); assert.equal(fareMult(0.8), 0.8); assert.equal(fareMult(1), 1);
+assert.equal(fareMult(2), 8); assert(fareMult(1.5) > fareMult(1.2), 'faster never pays less');
+// stars: calm and fast earns 5, rough and slow earns 1, always 1 to 5
+assert.equal(rideStars(1, 1.5), 5); assert.equal(rideStars(0, 0.5), 1); assert.equal(rideStars(0.5, 1), 3);
+for (let c = 0; c <= 1; c += 0.1) for (const m of [0.5, 1, 3, 50]) { const r = rideStars(c, m); assert(r >= 1 && r <= 5 && Number.isInteger(r)); }
+// clock text
+assert.equal(fmtT(0), '0:00'); assert.equal(fmtT(9), '0:09'); assert.equal(fmtT(75), '1:15'); assert.equal(fmtT(600.9), '10:00');
+// rating tiers are sorted high to low so find() picks the best one the rating reaches
+for (let i = 1; i < RTIERS.length; i++) assert(RTIERS[i - 1].min > RTIERS[i].min && RTIERS[i - 1].bonus > RTIERS[i].bonus);
+assert.equal(RTIERS.find(t => 4.0 >= t.min).n, 'new driver'); assert.equal(RTIERS.find(t => 4.6 >= t.min).n, 'top rated'); assert.equal(RTIERS.find(t => 5 >= t.min).n, 'elite');
 console.log('helpers ok');
