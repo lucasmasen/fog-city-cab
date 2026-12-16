@@ -74,3 +74,15 @@ console.log('day key checks ok');
   assert.equal(build([2027, 0, 5, 12], { wk: { 20261228: 700 } }, 1).lastWeekRecap().m, 700, 'last week found across new year');
 }
 console.log('nickname and recap checks ok');
+
+// loading a damaged save: only real, unique cars are kept, an empty garage falls back to the city cab (index 1), money is a number
+{
+  const cleanSave = new Function(grab('cleanSave') + '\nreturn cleanSave;')();
+  assert.deepEqual(cleanSave({ owned: [1, 3, 3, 9, -1, 2.5, 'x', 5], money: 80 }, 6).owned, [1, 3, 5], 'bad, repeated and out of range cars dropped');
+  assert.deepEqual(cleanSave({ owned: [], money: 5 }, 6).owned, [1], 'empty garage gets the city cab back');
+  assert.deepEqual(cleanSave({ owned: [42], money: 5 }, 6).owned, [1], 'only invalid cars gets the city cab back');
+  assert.equal(cleanSave({ owned: [1], money: 'lots' }, 6).money, 1500, 'non-number money resets');
+  assert.equal(cleanSave({ owned: [1], money: -50 }, 6).money, 0, 'negative money floors at zero');
+  assert.equal(cleanSave({ owned: [1], money: 321.5 }, 6).money, 321.5, 'good money is untouched');
+}
+console.log('save cleaning checks ok');
