@@ -160,6 +160,7 @@ none
 2026-12-15 17h Pacific: best fare of the shift card on the home recap, tools/test_helpers.mjs (week key and clamp checks), readme. 3 commits plus this log (syntax-checked only; quota 3). issues #11, #12 opened; PRs #13, #14 opened and merged via gh api.
 2026-12-15 18h Pacific: fare card lists the ride's bonus tags (group, vip, long haul...) with a fareExtras helper and test. 1 commit plus this log (syntax-checked only; quota 2, stopped short: no more real work that fits without a browser). issue #15 opened; PR #16 opened and merged via gh api.
 2026-12-15 19h Pacific: fareFor reads its bonus percents from the FARE_EXTRAS table (one source for pay and card tags), node tests for fareMult, rideStars, fmtT and rating tiers. 3 commits plus this log (syntax-checked only; quota 3, stopped short of more: remaining roadmap items need a real browser). issues #17, #19 opened; PRs #18, #20 opened and merged via gh api.
+2026-12-15 20h Pacific: fixed fractional tips (rounded before job multipliers, now once after). 1 commit plus this log (syntax-checked only; quota 3, stopped short: remaining roadmap items need a real browser, no padding). issue #21 opened; PR #22 opened and merged via gh api.
 
 ## waiting on lucas
 - 2026-12-15: gh auth status reports the token invalid, but `gh api` rest calls work, so issues and PRs are done through gh api. gh pr and gh issue porcelain do not work here.
