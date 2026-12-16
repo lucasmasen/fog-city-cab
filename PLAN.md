@@ -156,6 +156,7 @@ none
 2026-12-15 14h Pacific: c++ physics: body spring step (spring_v) and braking weight transfer (wt_grip) in wasm with js fallbacks, tests, readme. 3 commits plus this log (syntax-checked only; quota 3). issue #1, PR opened and merged via gh api (gh auth status says invalid but rest calls work).
 2026-12-15 14h Pacific (second run): c++ physics: drift slip rate and payout (slip_rate, drift_pay) in wasm with js fallbacks, tests, readme. 3 commits plus this log (syntax-checked, page loads without errors; quota 3). issue #3 opened, PR #4 merged.
 2026-12-15 15h Pacific: c++ physics: tuning shop slider coefficients (tune_fx) in wasm with js fallback, test, readme. 3 commits plus this log (syntax-checked only; quota 3). issue #5, PR opened and merged.
+2026-12-15 16h Pacific: title screen key list wraps to fit its panel (wrapText helper), fixed 'soon quickly' in hurried rider greetings, tools/test_riders.py checks generated lines. 3 commits plus this log (syntax-checked only; quota 3). issues #7, #9 opened; PRs #8, #10 opened and merged via gh api.
 
 ## waiting on lucas
 - 2026-12-15: gh auth status reports the token invalid, but `gh api` rest calls work, so issues and PRs are done through gh api. gh pr and gh issue porcelain do not work here.
