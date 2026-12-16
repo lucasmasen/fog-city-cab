@@ -38,3 +38,16 @@ assert.equal(fmtT(0), '0:00'); assert.equal(fmtT(9), '0:09'); assert.equal(fmtT(
 for (let i = 1; i < RTIERS.length; i++) assert(RTIERS[i - 1].min > RTIERS[i].min && RTIERS[i - 1].bonus > RTIERS[i].bonus);
 assert.equal(RTIERS.find(t => 4.0 >= t.min).n, 'new driver'); assert.equal(RTIERS.find(t => 4.6 >= t.min).n, 'top rated'); assert.equal(RTIERS.find(t => 5 >= t.min).n, 'elite');
 console.log('helpers ok');
+
+// day keys (yyyymmdd) used by the daily streak: run them against a fixed "today" by shadowing Date
+const dayTools = today => new Function('Date', grab('dayKey') + '\n' + grab('dayKeyAgo') + '\nreturn { dayKey, dayKeyAgo };')(class extends Date { constructor(...a) { a.length ? super(...a) : super(...today); } });
+{
+  const mid = dayTools([2026, 11, 15, 12]);
+  assert.equal(mid.dayKey(), 20261215, 'today as yyyymmdd (month is zero based in Date)');
+  assert.equal(mid.dayKeyAgo(0), 20261215); assert.equal(mid.dayKeyAgo(1), 20261214, 'yesterday');
+  assert.equal(dayTools([2027, 0, 1, 9]).dayKeyAgo(1), 20261231, 'streak survives new year');
+  assert.equal(dayTools([2028, 2, 1, 9]).dayKeyAgo(1), 20280229, 'leap day is yesterday on march 1st 2028');
+  assert.equal(dayTools([2027, 2, 1, 9]).dayKeyAgo(1), 20270228, 'no leap day in 2027');
+  assert.equal(dayTools([2026, 11, 15, 0, 5]).dayKeyAgo(7), 20261208, 'a week ago');
+}
+console.log('day key checks ok');
