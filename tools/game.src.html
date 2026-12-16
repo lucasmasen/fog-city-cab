@@ -1669,6 +1669,9 @@ function stepBikes(dt) {
 
 // ---------------------------------------------------------------- parked cars and street lamps (placed around the cab, always the same ones on a given street)
 const PKIND = ['sedan', 'hatch', 'suv', 'pickup', 'van'], PCAP = 260, PR = 400, parked = [], LCAP = 240;
+const PFAR = 190;            // parked cars farther than this from the cab (the set refreshes every 60 m, so they are never closer than about 130 m) are drawn as a two-box shell (24 triangles, not ~1300): at that range they read the same
+const lowCarGeo = k => { const { L, W, r, bh, cab } = CARS[k], h0 = r * 0.72, [z0, z1] = cab; return mergeGeo([[bx(W, bh * 0.62, L, 0, h0 + bh * 0.31, 0), 0xffffff], [bx(W * 0.92, bh * 0.42, Math.max(1, z1 - z0), 0, h0 + bh * 0.8, (z0 + z1) / 2), 0x18222b]]); };
+const parkLow = PKIND.map(k => { const im = new THREE.InstancedMesh(lowCarGeo(k), gloss({ vertexColors: true }, 0.45, 0.34), PCAP); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; scene.add(im); return im; });
 const parkMesh = PKIND.map(k => { const im = new THREE.InstancedMesh(carGeo(k).whole, gloss({ vertexColors: true }, 0.45, 0.34), PCAP); im.count = 0; im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; scene.add(im); return im; });
 const lampGeo = mergeGeo([[new THREE.CylinderGeometry(0.08, 0.13, 7.4, 8).translate(0, 3.7, 0), 0x4d5258], [new THREE.CylinderGeometry(0.05, 0.06, 2.2, 6).rotateX(Math.PI / 2).translate(0, 7.35, 1.05), 0x4d5258], [bx(0.34, 0.14, 0.8, 0, 7.3, 2.2), 0x33373c], [bx(0.3, 0.1, 0.4, 0, 0.05, 0), 0x3d4146]]);
 const lampMesh = new THREE.InstancedMesh(lampGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), LCAP); lampMesh.count = 0; lampMesh.frustumCulled = false; lampMesh.castShadow = true; scene.add(lampMesh);
@@ -1693,17 +1696,17 @@ function refreshFurniture() {
   if ((P.x - furnX) ** 2 + (P.z - furnZ) ** 2 < 60 * 60) return; furnX = P.x; furnZ = P.z; parked.length = 0;
   const seen = new Set(), c0 = Math.floor((P.x - PR) / CELL), c1 = Math.floor((P.x + PR) / CELL), d0 = Math.floor((P.z - PR) / CELL), d1 = Math.floor((P.z + PR) / CELL);
   for (let i = c0; i <= c1; i++) for (let j = d0; j <= d1; j++) { const arr = cells.get((i + 2048) * 4096 + j + 2048); if (arr) for (const s of arr) seen.add(SE[s]); }
-  const cnt = PKIND.map(() => 0), M = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), Sc = new THREE.Vector3(), C = new THREE.Color(), E = new THREE.Euler(0, 0, 0, 'YXZ'); let nl = 0, nb = 0; const ns = [0, 0];
+  const cnt = PKIND.map(() => 0), cntL = PKIND.map(() => 0), M = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), Sc = new THREE.Vector3(), C = new THREE.Color(), E = new THREE.Euler(0, 0, 0, 'YXZ'); let nl = 0, nb = 0; const ns = [0, 0];
   const flat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
   for (const ei of seen) { const e = edges[ei];
     if (canPark(e)) for (const sd of [1, -1]) if (e.ok[sd < 0 ? 0 : 1]) for (let k = 0, sp = 13; sp < e.len - 13; sp += 6.3, k++) {
       const h = hash3(ei * 7919 + (sd + 2) * 131 + k * 104729); if (h > 0.6) continue;
       posOn(e, sp); const lat = (e.w / 2 - 1.2) * sd, x = pt.x - pt.tz * lat, z = pt.z + pt.tx * lat; if ((x - P.x) ** 2 + (z - P.z) ** 2 > (PR - 15) * (PR - 15)) continue;
       if (job && (x - job.pt.kx) ** 2 + (z - job.pt.kz) ** 2 < 72) continue;            // leave a gap at the kerb for the fare
-      const ki = Math.floor(hash3(ei * 31 + k * 17 + sd) * 4.99 * (h < 0.5 ? 1 : 0.6)); if (cnt[ki] >= PCAP) continue;
+      const ki = Math.floor(hash3(ei * 31 + k * 17 + sd) * 4.99 * (h < 0.5 ? 1 : 0.6)), far = (x - P.x) ** 2 + (z - P.z) ** 2 > PFAR * PFAR, cn = far ? cntL : cnt; if (cn[ki] >= PCAP) continue;
       if (roadNear(x, z, Math.max(groundH(x, z), 1.2), 0.3, ei)) continue;
       const fl = e.o ? 1 : sd, th = Math.atan2(pt.tx * fl, pt.tz * fl), ya = Math.max(groundH(x + Math.sin(th) * 2, z + Math.cos(th) * 2), 1.2), yb = Math.max(groundH(x - Math.sin(th) * 2, z - Math.cos(th) * 2), 1.2);
-      M.compose(V.set(x, (ya + yb) / 2 + 0.27, z), q.setFromEuler(E.set(-Math.atan((ya - yb) / 4), th, 0)), S1); parkMesh[ki].setMatrixAt(cnt[ki], M); parkMesh[ki].setColorAt(cnt[ki], C.set(TCOL[Math.floor(hash3(ei + k * 977 + sd * 13) * TCOL.length)])); cnt[ki]++;
+      M.compose(V.set(x, (ya + yb) / 2 + 0.27, z), q.setFromEuler(E.set(-Math.atan((ya - yb) / 4), th, 0)), S1); const pm = (far ? parkLow : parkMesh)[ki]; pm.setMatrixAt(cn[ki], M); pm.setColorAt(cn[ki], C.set(TCOL[Math.floor(hash3(ei + k * 977 + sd * 13) * TCOL.length)])); cn[ki]++;
       M.compose(V.set(x, (ya + yb) / 2 + 0.3, z), q, Sc.set(CARS[PKIND[ki]].W * 1.45, 1, CARS[PKIND[ki]].L * 1.22)); parkBlob.setMatrixAt(parked.length, M);
       parked.push({ x, z, tx: Math.sin(th), tz: Math.cos(th), L: CARS[PKIND[ki]].L, W: CARS[PKIND[ki]].W });
     }
@@ -1731,6 +1734,7 @@ function refreshFurniture() {
   }
   parkBlob.count = parked.length; parkBlob.instanceMatrix.needsUpdate = true;
   parkMesh.forEach((m, k) => { m.count = cnt[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  parkLow.forEach((m, k) => { m.count = cntL[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
   benchMesh.count = nb; benchMesh.instanceMatrix.needsUpdate = true;
   stTree.forEach((m, k) => { m.count = ns[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
   lampMesh.count = nl; lampMesh.instanceMatrix.needsUpdate = true; LAMPS.length = nl; lampGlow.count = nl * 3; lampGlow.instanceMatrix.needsUpdate = true; if (lampGlow.instanceColor) lampGlow.instanceColor.needsUpdate = true;
