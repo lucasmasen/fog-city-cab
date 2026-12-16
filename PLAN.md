@@ -167,3 +167,4 @@ none
 ## waiting on lucas
 - 2026-12-15: gh auth status reports the token invalid, but `gh api` rest calls work, so issues and PRs are done through gh api. gh pr and gh issue porcelain do not work here.
 2026-12-15 23h Pacific: node check that badge ids are unique and entries complete. 1 commit plus this log (quota 11, stopped short: remaining roadmap items need a real browser, no padding). issue #29 opened; PR #30 opened and merged via gh api.
+2026-12-16 08h Pacific: career ranks (rookie to fog city legend by lifetime fares, $20 rank-up bonus, phone card, pause stats row, node test, readme). 2 commits plus this log (syntax-checked only; quota 4, stopped short: remaining roadmap items need a real browser, no padding). issue #31 opened; PR #32 opened and merged via gh api.
