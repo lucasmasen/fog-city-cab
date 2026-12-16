@@ -23,7 +23,7 @@ VOICES = {
         'bye': {'good': ['thank you.', 'good ride. thanks.'], 'meh': ['thanks.', 'okay.'], 'bad': ['...', 'bye.']},
     },
     'hurried': {
-        'hi': ['{thing} please go fast', 'no time, {thing}', 'hi, {thing} quickly!'],
+        'hi': ['{thing} please go fast', 'no time, {thing}', 'hi, {thing}. let us move!'],
         'small': ['{q} sorry, in a rush', 'can we talk later? {q}'],
         'bye': {'good': ['perfect timing, thank you!', 'you made it. thank you!'], 'meh': ['gotta run, thanks', 'thanks, bye'],
                 'bad': ['i am so late now', 'that cost me time. bye']},

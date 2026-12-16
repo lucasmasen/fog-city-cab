@@ -142,7 +142,7 @@
    "ugh. just drive"
   ],
   "hurried": [
-   "hi, my train leaves soon quickly!",
+   "hi, my train leaves soon. let us move!",
    "i am running late please go fast",
    "the meeting starts soon please go fast",
    "no time, the meeting starts soon",
@@ -150,10 +150,10 @@
    "no time, the clock is ticking",
    "my train leaves soon please go fast",
    "no time, i am running late",
-   "hi, i am running late quickly!",
-   "hi, the clock is ticking quickly!",
+   "hi, i am running late. let us move!",
+   "hi, the clock is ticking. let us move!",
    "the clock is ticking please go fast",
-   "hi, the meeting starts soon quickly!"
+   "hi, the meeting starts soon. let us move!"
   ],
   "quiet": [
    "hi. to the usual stop, please",
