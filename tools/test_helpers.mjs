@@ -51,3 +51,26 @@ const dayTools = today => new Function('Date', grab('dayKey') + '\n' + grab('day
   assert.equal(dayTools([2026, 11, 15, 0, 5]).dayKeyAgo(7), 20261208, 'a week ago');
 }
 console.log('day key checks ok');
+
+// cab nickname cleaning, and the last week recap text and lookup (cab level and "today" are stubbed)
+{
+  const grabFn = name => grabIn(name, new RegExp('^function ' + name + '\\(\\) \\{[\\s\\S]*?^\\}', 'm'));
+  const grabFn1 = name => grabIn(name, new RegExp('^function ' + name + '\\(r\\) \\{.*$', 'm'));
+  const build = (today, SAVE, level) => new Function('Date', 'SAVE', 'cabLevel', grab('weekKeyOf') + '\n' + grab('goalAmt') + '\n' + grab('weekAmt') + '\n' + grabFn('lastWeekRecap') + '\n' + grabFn1('recapText') + '\nreturn { lastWeekRecap, recapText, weekAmt };')(class extends Date { constructor(...a) { a.length ? super(...a) : super(...today); } }, SAVE, () => level);
+  const cleanNick = new Function('const ' + grabIn('cleanNick', /cleanNick = t => .*?;$/m) + '\nreturn cleanNick;')();
+  assert.equal(cleanNick('  Big   Yellow  '), 'Big Yellow', 'spaces collapse and trim');
+  assert.equal(cleanNick('<b>"Taxi"</b>&\'`'), 'bTaxi/b', 'html and quote characters are stripped');
+  assert.equal(cleanNick('abcdefghijklmnopqrstuvwxyz'), 'abcdefghijklmnop', 'capped at 16 characters');
+  assert.equal(cleanNick(null), ''); assert.equal(cleanNick(undefined), '');
+  // level 1 goal is $150 a shift, so the weekly goal is $900; today is Tuesday 15 Dec 2026 (last Monday was 14 Dec)
+  const t = build([2026, 11, 15, 12], { wk: { 20261207: 1000, 20261130: 800 }, wkn: { 20261207: 1 } }, 1);
+  assert.equal(t.weekAmt(), 900);
+  const r = t.lastWeekRecap();
+  assert.deepEqual(r, { m: 1000, n: 1, prev: 800, won: true }, 'last week is the Monday seven days before this one');
+  assert.equal(t.recapText(r), '$1000 from 1 fare · goal reached · +25% on the week before', 'singular fare, goal reached, percent change');
+  assert.equal(t.recapText({ m: 450, n: 6, prev: 0, won: false }), '$450 from 6 fares · $450 short of the goal', 'no percent when the week before was empty');
+  assert.equal(t.recapText({ m: 600, n: 0, prev: 800, won: false }), '$600 · $300 short of the goal · -25% on the week before', 'no fare count when unknown, negative change');
+  assert.equal(build([2026, 11, 15, 12], { wk: {} }, 1).lastWeekRecap(), null, 'no recap when last week earned nothing');
+  assert.equal(build([2027, 0, 5, 12], { wk: { 20261228: 700 } }, 1).lastWeekRecap().m, 700, 'last week found across new year');
+}
+console.log('nickname and recap checks ok');
