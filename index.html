@@ -1015,7 +1015,9 @@ const GARAGE = [{ n: 'sports coupe (fast, low)', kind: 'coupe', col: 0xff6a13, t
   { n: 'suv (heavy)', kind: 'suv', col: 0x2f6b4a, tag: 'meplain', pow: 0.9, grip: 0.9, cost: 800 }, { n: 'pickup', kind: 'pickup', col: 0xe8e6df, tag: 'meplain', pow: 1.05, grip: 0.85, cost: 700 }];
 let garI = 0;
 const SAVE = { v: 2, money: 1500, car: 1, owned: [1], col: {}, up: {}, tune: {}, stats: { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0, tips: 0 } };
-try { const o = JSON.parse(localStorage.getItem('fogcab-save') || 'null'); if (o && Array.isArray(o.owned)) { if (!o.v) o.owned = GARAGE.map((_, i) => i); Object.assign(SAVE, o); SAVE.v = 2; } } catch (err) {}            // saves from before cars cost money keep every car
+// a hand-edited or damaged save must not crash the garage: owned cars are kept only if they exist (no repeats), an empty list falls back to the city cab, money is a sane number
+const cleanSave = (o, nCars) => { const own = []; for (const c of o.owned) if (Number.isInteger(c) && c >= 0 && c < nCars && !own.includes(c)) own.push(c); o.owned = own.length ? own : [1]; o.money = Number.isFinite(o.money) ? Math.max(0, o.money) : 1500; return o; };
+try { const o = JSON.parse(localStorage.getItem('fogcab-save') || 'null'); if (o && Array.isArray(o.owned)) { if (!o.v) o.owned = GARAGE.map((_, i) => i); cleanSave(o, GARAGE.length); Object.assign(SAVE, o); SAVE.v = 2; } } catch (err) {}            // saves from before cars cost money keep every car
 if (SAVE.radio === undefined) SAVE.radio = 0; if (typeof SAVE.rvol !== 'number') SAVE.rvol = 0.8;
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
 const ST = SAVE.stats; if (!ST.tips) ST.tips = 0;
