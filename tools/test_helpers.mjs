@@ -37,6 +37,12 @@ assert.equal(fmtT(0), '0:00'); assert.equal(fmtT(9), '0:09'); assert.equal(fmtT(
 // rating tiers are sorted high to low so find() picks the best one the rating reaches
 for (let i = 1; i < RTIERS.length; i++) assert(RTIERS[i - 1].min > RTIERS[i].min && RTIERS[i - 1].bonus > RTIERS[i].bonus);
 assert.equal(RTIERS.find(t => 4.0 >= t.min).n, 'new driver'); assert.equal(RTIERS.find(t => 4.6 >= t.min).n, 'top rated'); assert.equal(RTIERS.find(t => 5 >= t.min).n, 'elite');
+// badge list: every badge has a unique id, a name, a description and a check function (a repeated id would hide a badge)
+const badgeSrc = grabIn('BADGES', /^const BADGES = \[[\s\S]*?^\];/m);
+const BADGES = new Function('ST', badgeSrc.replace('const BADGES =', 'return '))(new Proxy({}, { get: () => 0 }));
+assert(BADGES.length > 0);
+assert.equal(new Set(BADGES.map(b => b.id)).size, BADGES.length, 'badge ids are unique');
+for (const b of BADGES) assert(b.id && b.n && b.d && typeof b.f === 'function', 'badge ' + b.id + ' is complete');
 console.log('helpers ok');
 
 // day keys (yyyymmdd) used by the daily streak: run them against a fixed "today" by shadowing Date
