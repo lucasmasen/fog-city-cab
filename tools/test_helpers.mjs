@@ -6,8 +6,8 @@ const grab = name => { const m = src.match(new RegExp('^const ' + name + ' = .*$
 const grabBlock = name => { const m = src.match(new RegExp('^const ' + name + ' = [\\s\\S]*?;$', 'm')); assert(m, name + ' not found'); return m[0]; };
 const grabIn = (name, re) => { const m = src.match(re); assert(m, name + ' not found'); return m[0]; };
 const fareMultSrc = grabIn('fareMult', /const fareMult = r => [^;]*;/);
-const make = new Function(fareMultSrc + '\n' + grab('rideStars') + '\n' + grab('fmtT') + '\n' + grab('RTIERS') + '\n' + grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS };');
-const { weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS } = make();
+const make = new Function(fareMultSrc + '\n' + grab('rideStars') + '\n' + grab('fmtT') + '\n' + grab('RTIERS') + '\n' + grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grab('CAREER') + '\n' + grab('careerRank') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS };');
+const { CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS } = make();
 
 // weeks run Monday to Sunday and are keyed by the Monday's yyyymmdd
 assert.equal(weekKeyOf(new Date(2026, 11, 14)), 20261214, 'monday is its own week key');
@@ -92,3 +92,10 @@ console.log('nickname and recap checks ok');
   assert.equal(cleanSave({ owned: [1], money: 321.5 }, 6).money, 321.5, 'good money is untouched');
 }
 console.log('save cleaning checks ok');
+
+// career ranks: thresholds ascend from 0, each rank starts exactly at its fare count, the last rank has nothing next
+for (let i = 1; i < CAREER.length; i++) assert(CAREER[i][0] > CAREER[i - 1][0]); assert.equal(CAREER[0][0], 0);
+assert.deepEqual(careerRank(0), { i: 0, name: 'rookie', next: 'city driver', left: 10 });
+assert.equal(careerRank(9).name, 'rookie'); assert.equal(careerRank(10).name, 'city driver'); assert.equal(careerRank(10).left, 20);
+assert.equal(careerRank(299).name, 'veteran'); assert.deepEqual(careerRank(300), { i: 5, name: 'fog city legend', next: '', left: 0 }); assert.equal(careerRank(5000).i, 5);
+console.log('career rank checks ok');
