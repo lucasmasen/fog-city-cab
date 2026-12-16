@@ -2606,6 +2606,7 @@ const INK = '#f6f3e6', DIM0 = 'rgba(246,243,230,.6)', FONT = 'system-ui, -apple-
 let DIM = DIM0;
 function wrapText(s, maxW, size, weight) { g.font = `${weight || 600} ${size}px ${FONT}`; const out = []; let line = ''; for (const w of s.split(/ {3,}/)) { const t = line ? line + '   \u00b7   ' + w : w; if (line && g.measureText(t).width > maxW) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }            // pack items (separated by 3+ spaces) into lines no wider than maxW pixels, with dots between
 function text(s, x, y, size, color, align, weight) { g.font = `${weight || 600} ${size}px ${FONT}`; g.fillStyle = color || INK; g.textAlign = align || 'left'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function fitText(s, maxW, size, weight) { g.font = `${weight || 600} ${size}px ${FONT}`; if (g.measureText(s).width <= maxW) return s; while (s.length > 1 && g.measureText(s + '\u2026').width > maxW) s = s.slice(0, -1); return s + '\u2026'; }            // cut a label to fit, with an ellipsis
 function panel(x, y, w, h) { g.fillStyle = SAVE.hiCon ? 'rgba(6,9,14,.9)' : 'rgba(15,20,28,.62)'; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); }
 const mini = document.createElement('canvas'); mini.width = mini.height = 220; const mg = mini.getContext('2d'); let miniT = 0;
 const MINI_RANGE = [{ n: 'normal', r: 380 }, { n: 'close', r: 220 }, { n: 'wide', r: 620 }];            // how many metres the round minimap shows from the cab to its rim
@@ -2715,8 +2716,9 @@ function hud(dt) {
     return;
   }
   panel(22, 22, 290, 124); text((money < 0 ? '-$' : '$') + Math.abs(money), 40, 50, 30, money < 0 ? '#ff6b61' : '#7df0a0', 'left', 800);
-  { const ar = areaName(); text(((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road') + '  \u00b7  ' + compassDir() + (ar ? '  \u00b7  near ' + ar : ''), 40, 82, 14, DIM); }
-  text((SAVE.nick ? SAVE.nick + '  ·  ' : '') + 'cab lvl ' + cabLevel(), 296, 82, 13, '#ffcc4d', 'right', 700);
+  const cabTag = (SAVE.nick ? SAVE.nick + '  ·  ' : '') + 'cab lvl ' + cabLevel();
+  { g.font = `700 13px ${FONT}`; const tw = g.measureText(cabTag).width, ar = areaName(); const room = 256 - tw - 10, st = ((P.edge >= 0 ? names[edges[P.edge].n] : '') || 'off road') + '  \u00b7  ' + compassDir(), full = st + (ar ? '  \u00b7  near ' + ar : ''); g.font = `600 14px ${FONT}`; text(fitText(ar && g.measureText(full).width <= room ? full : st, room, 14, 600), 40, 82, 14, DIM); }            // the area name goes first when the line is too long
+  text(cabTag, 296, 82, 13, '#ffcc4d', 'right', 700);
   text('\u2605 ' + SAVE.rate.v.toFixed(1) + '  ' + rateTier().n, 40, 100, 12, '#ffd24a', 'left', 700);
   text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn) + (SAVE.goalDay === dayKey() ? '  ✓ goal' : ' / $' + goalAmt()), 296, 50, 13, SAVE.goalDay === dayKey() ? '#7df0a0' : DIM, 'right', 700);
   policeHud(W);
@@ -2735,7 +2737,7 @@ function hud(dt) {
   { const riding = job && job.stage === 'drop';            // no ratings: a fare pays more the faster it is delivered
     if (riding) { const m = fareMult(job.par / Math.max(rideT, 1)); text(fmtT(rideT) + ' of ' + fmtT(job.par) + '  ·  pays ' + m.toFixed(1) + 'x  ($' + fareFor(job, m, streak) + ')' + (streak > 0 ? '  ·  streak x' + (streak + 1) : ''), 40, 118, 15, m >= 1.5 ? '#7df0a0' : m >= 1 ? '#ffd24a' : '#ff6b61', 'left', 700); }
     if (riding) { const tg = job.quiet ? (job.honked ? 'quiet ride: honked, no tip' : 'quiet ride: no honking') : job.gentle ? 'gentle ride: stay smooth' : job.vip ? 'VIP: keep it calm' : job.hurry ? 'in a hurry' : job.bags ? 'heavy bags: go easy over bumps' : job.pet ? 'dog on board: drive gently' : job.sleepy ? (job.woke ? 'sleepy rider: woke up' : 'sleepy rider: let them doze') : job.carsick ? (job.sway > 0.5 ? 'carsick rider: feeling queasy' : 'carsick rider: corner gently') : job.work ? (radIdx === 0 ? 'business rider: radio off, nice' : 'business rider: radio off please (R)') : job.music ? (radIdx === job.music ? 'music lover: ' + RAD[job.music].name + ' is on' : 'music lover wants ' + RAD[job.music].name + ' (R)') : ''; if (tg) text(tg, 40, 136, 13, job.honked ? '#ffb59e' : '#bfe3ff', 'left', 600); }
-    else text(trips ? trips + (trips === 1 ? ' ride' : ' rides') + '  ·  best ' + bestMult.toFixed(1) + 'x' : 'beat the eta: fare cubes with speed, streaks stack', 40, 118, 13, DIM); }
+    else if (!(todBonus() > 0 || wxBonus() > 0 || holiday())) text(fitText(trips ? trips + (trips === 1 ? ' ride' : ' rides') + '  ·  best ' + bestMult.toFixed(1) + 'x' : 'beat the eta: fare cubes with speed, streaks stack', 256, 13, 600), 40, 118, 13, DIM); }
   g.save(); if (touchOn) g.translate(Math.max(0, W / 2 - 137), 0);            // on a touch screen the dials move to the middle, out from under the thumbs
   if (muted) text('sound off · N to turn on', 30, H - 162, 12, '#ff9b8f', 'left', 700);            // say why the game is silent
   { const R = RAD[radIdx]; panel(22, H - 152, 230, 40); text('R', 38, H - 126, 13, '#ffcc4d', 'left', 800); text(radIdx ? R.name : 'radio off', 58, H - 126, 15, radIdx ? INK : DIM, 'left', 700);
