@@ -2847,7 +2847,7 @@ function hud(dt) {
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
   }
-  if (W > 700 && !touchOn && !bigMap) { const hl = wrapText('C camera   M map   \' minimap   Q look back   E horn   F time   G weather   H beams   N mute   R radio   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   U back on road   esc pause', W - 322 - 240, 12, 600); hl.forEach((l, i) => text(l, 322, H - 34 - (hl.length - 1 - i) * 16, 12, DIM)); }
+  if (W > 700 && !touchOn && !bigMap) { const hl = wrapText('C camera   M map   \' minimap   Q look back   E horn   F time   G weather   H beams   N mute   R radio   X exhaust   Z traffic noise   B car   T mode   J jump   P garage   K graphics   U back on road   esc pause', W - 322 - 240, 12, 600); g.save(); g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 4; g.shadowOffsetY = 1; hl.forEach((l, i) => text(l, 322, H - 34 - (hl.length - 1 - i) * 16, 12, '#d5dde8')); g.restore(); }
 }
 
 // ---------------------------------------------------------------- loop
