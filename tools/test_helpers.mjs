@@ -88,6 +88,9 @@ console.log('nickname and recap checks ok');
   assert.deepEqual(cleanSave({ owned: [], money: 5 }, 6).owned, [1], 'empty garage gets the city cab back');
   assert.deepEqual(cleanSave({ owned: [42], money: 5 }, 6).owned, [1], 'only invalid cars gets the city cab back');
   assert.equal(cleanSave({ owned: [1], money: 'lots' }, 6).money, 1500, 'non-number money resets');
+  assert.equal(cleanSave({ owned: [1], money: 5, wish: 3 }, 6).wish, 3, 'a car you can still buy stays the saving goal');
+  assert.equal(cleanSave({ owned: [1, 3], money: 5, wish: 3 }, 6).wish, undefined, 'a goal you already own is dropped');
+  assert.equal(cleanSave({ owned: [1], money: 5, wish: 99 }, 6).wish, undefined, 'a goal that does not exist is dropped');
   assert.equal(cleanSave({ owned: [1], money: -50 }, 6).money, 0, 'negative money floors at zero');
   assert.equal(cleanSave({ owned: [1], money: 321.5 }, 6).money, 321.5, 'good money is untouched');
 }
