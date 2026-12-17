@@ -177,3 +177,14 @@ console.log('personal best checks ok');
   assert.equal(pbLine({ shift: 120, tip: 7, drift: 3.45, courier: 75 }), 'bests: shift $120 \u00b7 tip $7 \u00b7 drift 3.5 s \u00b7 courier ' + fmtT(75));
   assert.equal(pbLine({ shift: NaN, tip: -2, drift: 'x' }), '', 'junk values are ignored');
 }
+
+// free roam photo spot list: unphotographed landmarks, nearest first
+{
+  const photoSpotList = new Function(grab('photoSpotList') + '\nreturn photoSpotList;')(), pl = [{ name: 'a', x: 0, z: 400 }, { name: 'b', x: 0, z: 100 }, { name: 'c', x: 900, z: 0 }];
+  assert.deepEqual(photoSpotList(pl, {}, 0, 0).map(e => e.place.name), ['b', 'a', 'c'], 'nearest first');
+  assert.deepEqual(photoSpotList(pl, { b: 1 }, 0, 0).map(e => e.place.name), ['a', 'c'], 'photographed ones drop out');
+  assert.equal(photoSpotList(pl, undefined, 0, 0).length, 3, 'missing photo list means none taken');
+  assert.equal(photoSpotList(pl, { a: 1, b: 1, c: 1 }, 0, 0).length, 0);
+  assert.equal(photoSpotList(pl, {}, 0, 0)[0].d, 100);
+  console.log('photo spot list checks ok');
+}

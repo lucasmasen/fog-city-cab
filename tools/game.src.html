@@ -2737,6 +2737,7 @@ function saveShot() {            // photo mode: Enter downloads the frame just d
   catch (err) { photoMsg = 'could not save the photo'; } photoMsgT = 3; }
 let photoMsg = '', photoMsgT = 0;
 // free roam hud: the nearest landmark you have not photographed yet (null when every one is done)
+const photoSpotList = (places, photos, x, z) => places.filter(q => !(photos && photos[q.name])).map(q => ({ place: q, d: Math.hypot(q.x - x, q.z - z) })).sort((a, b) => a.d - b.d);            // every unphotographed landmark, nearest first (free roam spot list)
 const nextPhotoSpot = (places, photos, x, z) => { let best = null, bd = Infinity; for (const q of places) { if (photos && photos[q.name]) continue; const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } } return best ? { place: best, d: bd } : null; };
 function photoSpot() {            // a picture taken within 140 m of a landmark: first one per landmark pays $20 and ticks the city guide
   let best = null, bd = 140; for (const q of PLACES) { const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < bd) { bd = d; best = q; } } if (!best) return;
@@ -3041,6 +3042,7 @@ function nextAreaCard() {            // points at the closest area you have not 
 function cityGuide() {
   const v = SAVE.vis || {}, seen = PLACES.filter(q => v[q.name]).length, tot = PLACES.length;
   let h = `<h3>city guide</h3><div class="grid"><div class="card on">landmarks visited<small>${seen} of ${tot} (drop a rider at a place to tick it off)</small></div><div class="card">areas driven through<small>${Object.keys(SAVE.areas || {}).length} of ${tot} (+$8 for each new one)</small></div><div class="card">photographed<small>${Object.keys(SAVE.photos || {}).length} of ${tot} (photo mode, then Enter, near a landmark)</small></div>${nextAreaCard()}<div class="card">most visited<small>${Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([n, c]) => n + ', ' + c + ' drop-off' + (c === 1 ? '' : 's')).join('') || 'nowhere yet'}</small></div></div>`;
+  if (activity === 2) { const sp = photoSpotList(PLACES, SAVE.photos, P.x, P.z); h += `<h3>free roam photo spots</h3>` + (sp.length ? sp.map(e => `<div class="row"><div>${e.place.name}<small>${e.d < 140 ? 'you are here: photo mode (backtick), then Enter' : longDist(e.d) + ' away'} \u00b7 first photo pays $20</small></div></div>`).join('') : `<div class="row"><div>every landmark photographed<small>nicely done</small></div></div>`) + `<h3>all landmarks</h3>`; }
   const list = PLACES.slice().sort((a, b) => (v[b.name] ? 1 : 0) - (v[a.name] ? 1 : 0) || a.name.localeCompare(b.name));
   for (const q of list) { const c = v[q.name] || 0; h += `<div class="row"><div>${c ? '\u2713 ' : ''}${q.name}<small>${c ? c + ' drop-off' + (c === 1 ? '' : 's') : 'not visited yet'}${c && FACTS[q.name] ? ' \u00b7 ' + FACTS[q.name] : ''}${(SAVE.photos || {})[q.name] ? ' \u00b7 photographed' : ''}${hot && hot.place === q ? ' \u00b7 hot spot now (+20% pickups, ' + Math.ceil(hot.t / 60) + ' min left)' : ''}</small></div></div>`; }
   return h;
