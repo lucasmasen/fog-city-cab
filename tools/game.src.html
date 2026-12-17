@@ -2736,6 +2736,8 @@ function saveShot() {            // photo mode: Enter downloads the frame just d
     const a = document.createElement('a'); a.href = glc.toDataURL('image/png'); a.download = name; document.body.appendChild(a); a.click(); a.remove(); SAVE.shots = (SAVE.shots | 0) + 1; photoMsg = 'saved ' + name; photoSpot(); }
   catch (err) { photoMsg = 'could not save the photo'; } photoMsgT = 3; }
 let photoMsg = '', photoMsgT = 0;
+// free roam hud: the nearest landmark you have not photographed yet (null when every one is done)
+const nextPhotoSpot = (places, photos, x, z) => { let best = null, bd = Infinity; for (const q of places) { if (photos && photos[q.name]) continue; const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } } return best ? { place: best, d: bd } : null; };
 function photoSpot() {            // a picture taken within 140 m of a landmark: first one per landmark pays $20 and ticks the city guide
   let best = null, bd = 140; for (const q of PLACES) { const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < bd) { bd = d; best = q; } } if (!best) return;
   const ph = SAVE.photos || (SAVE.photos = {}); if (ph[best.name]) { photoMsg += '  (' + best.name + ' again)'; return; } ph[best.name] = 1; money += 20; ST.earned += 20; photoMsg += '  ' + best.name + ': first photo, +$20'; saveGame(); }
@@ -2770,7 +2772,8 @@ function hud(dt) {
   text('shift ' + Math.floor(shiftSecs / 60) + 'm  ·  +$' + Math.round(shiftEarn) + (SAVE.goalDay === dayKey() ? '  ✓ goal' : ' / $' + goalAmt()), 296, 50, 13, SAVE.goalDay === dayKey() ? '#7df0a0' : DIM, 'right', 700);
   policeHud(W);
   { const nq = SAVE.dc.q.find(q => !q.done); text(nq ? 'daily: ' + dcDef(nq).t(dcGoal(nq)) + '  ' + nq.p + '/' + dcGoal(nq) : 'daily challenges done', 296, 66, 12, nq ? DIM : '#7df0a0', 'right', 700); }
-  if (!hot && !lost && !parcel) text(SAVE.weekPaid === weekKey() ? 'week \u2713 goal reached' : 'week $' + Math.round(weekEarned()) + ' / $' + weekAmt(), 40, 136, 11, SAVE.weekPaid === weekKey() ? '#7df0a0' : DIM, 'left', 700);
+  if (activity === 2) { const ns = nextPhotoSpot(PLACES, SAVE.photos, P.x, P.z), done = Object.keys(SAVE.photos || {}).length; text(ns ? 'free roam  \u00b7  photo spot: ' + ns.place.name + ' ' + (ns.d < 140 ? 'here: press ` then Enter' : longDist(ns.d)) + '  (' + done + '/' + PLACES.length + ')' : 'free roam  \u00b7  every landmark photographed', 40, 136, 11, '#9fd0ff', 'left', 700); }
+  else if (!hot && !lost && !parcel) text(SAVE.weekPaid === weekKey() ? 'week \u2713 goal reached' : 'week $' + Math.round(weekEarned()) + ' / $' + weekAmt(), 40, 136, 11, SAVE.weekPaid === weekKey() ? '#7df0a0' : DIM, 'left', 700);
   { const sf = SAVE.goalDay === dayKey() ? 1 : clamp(shiftEarn / goalAmt(), 0, 1), wf = SAVE.weekPaid === weekKey() ? 1 : clamp(weekEarned() / weekAmt(), 0, 1);   // thin progress bars: shift goal above, weekly goal below, along the bottom edge of the panel
     g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(40, 140, 256, 2); g.fillRect(40, 143, 256, 2);
     g.fillStyle = sf >= 1 ? '#7df0a0' : '#ffcc4d'; g.fillRect(40, 140, 256 * sf, 2); g.fillStyle = wf >= 1 ? '#7df0a0' : '#9fd0ff'; g.fillRect(40, 143, 256 * wf, 2); }

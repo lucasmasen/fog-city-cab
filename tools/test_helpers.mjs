@@ -164,4 +164,7 @@ console.log('job roll ok');
   assert.equal(pbNote(pb, 'tip', 5), true); assert.equal(pbNote(pb, 'tip', 5), false, 'a tie is not new'); assert.equal(pbNote(pb, 'tip', 4), false); assert.equal(pbNote(pb, 'tip', 9), true); assert.equal(pb.tip, 9);
   assert.equal(pbNote(pb, 'courier', 90, true), true); assert.equal(pbNote(pb, 'courier', 120, true), false, 'slower is not a record'); assert.equal(pbNote(pb, 'courier', 75, true), true); assert.equal(pb.courier, 75);
   assert.equal(pbNote(pb, 'x', NaN), false); }
+{ const nextPhotoSpot = new Function(grab('nextPhotoSpot') + '\nreturn nextPhotoSpot;')(), pl = [{ name: 'a', x: 0, z: 100 }, { name: 'b', x: 0, z: 400 }, { name: 'c', x: 900, z: 0 }];
+  assert.equal(nextPhotoSpot(pl, {}, 0, 0).place.name, 'a'); assert.equal(nextPhotoSpot(pl, { a: 1 }, 0, 0).place.name, 'b'); assert.equal(nextPhotoSpot(pl, { a: 1 }, 0, 0).d, 400);
+  assert.equal(nextPhotoSpot(pl, undefined, 880, 0).place.name, 'c', 'missing photo list means none taken'); assert.equal(nextPhotoSpot(pl, { a: 1, b: 1, c: 1 }, 0, 0), null); assert.equal(nextPhotoSpot([], {}, 0, 0), null); }
 console.log('personal best checks ok');
