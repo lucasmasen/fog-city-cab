@@ -40,7 +40,7 @@ roadmap:
 - [ ] career progression (added 12/17): unlock new districts of fares and cab dealers by rank, a licence tier ladder (day shift, night shift, airport permit) with a short exam drive, shown on the phone.
 - [ ] free roam mode (added 12/17; done 12/17 13h: hud photo spot line to the nearest unphotographed landmark; left: spot list screen, time of day slider and weather picker on one panel): no fares, no rent, just drive with a photo spot list, time of day slider and weather picker, for relaxing and screenshots.
 - [ ] garage showroom (added 12/17): a turntable view of the cab with paint, rims and livery previews before buying.
-- [ ] leaderboard of personal bests (added 12/17; done 12/17 13h: best shift, best tip, longest drift, fastest courier run saved, toasts, phone career card; left: show them on the pause screen): best shift earnings, best tip, longest drift, fastest courier run, shown on the pause screen.
+- [x] leaderboard of personal bests (added 12/17; done 12/17 13h: best shift, best tip, longest drift, fastest courier run saved, toasts, phone career card; done 12/17 14h: shown on the pause screen): best shift earnings, best tip, longest drift, fastest courier run, shown on the pause screen.
 notes: edit tools/game.src.html, then run python3 build.py inside tools/ to regenerate index.html, and commit both. never add places tied to lucas's own life (his school, home, street) as named locations or callouts. keep osm/usgs credits in the readme.
 
 ## today's request
