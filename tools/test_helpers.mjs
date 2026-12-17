@@ -99,3 +99,16 @@ assert.deepEqual(careerRank(0), { i: 0, name: 'rookie', next: 'city driver', lef
 assert.equal(careerRank(9).name, 'rookie'); assert.equal(careerRank(10).name, 'city driver'); assert.equal(careerRank(10).left, 20);
 assert.equal(careerRank(299).name, 'veteran'); assert.deepEqual(careerRank(300), { i: 5, name: 'fog city legend', next: '', left: 0 }); assert.equal(careerRank(5000).i, 5);
 console.log('career rank checks ok');
+
+// wrapText packs items (split on 3+ spaces) into lines no wider than maxW, joined with dots; measured here at 10px per character
+{
+  const wrapSrc = grabIn('wrapText', /^function wrapText\(.*$/m).replace(/\s*\/\/ pack items.*$/, '');
+  const wrapText = new Function('g', 'FONT', wrapSrc + '\nreturn wrapText;')({ font: '', measureText: t => ({ width: t.length * 10 }) }, 'x');
+  const D = '   \u00b7   ';
+  assert.deepEqual(wrapText('a     b     c', 1000, 13), ['a' + D + 'b' + D + 'c'], 'everything fits on one line');
+  assert.deepEqual(wrapText('aaaa     bbbb     cccc', 150, 13), ['aaaa' + D + 'bbbb', 'cccc'], 'a full line breaks before the item that overflows');
+  assert.deepEqual(wrapText('aaaa     bbbb', 10, 13), ['aaaa', 'bbbb'], 'one item per line when none fit together');
+  assert.deepEqual(wrapText('one two three', 10, 13), ['one two three'], 'single spaces stay inside an item');
+  assert.deepEqual(wrapText('', 100, 13), [], 'empty text gives no lines');
+}
+console.log('wrapText checks ok');
