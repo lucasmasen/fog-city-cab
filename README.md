@@ -102,7 +102,8 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Career tab: the phone also shows your totals (fares, earnings, best fare, tips, miles, time at the wheel), your best on-time streak and how many fares you finished of each type.
 - Fare card: the card after each drop-off names the rider type in its heading (for example "quiet fare").
 - Business rider fares: someone on a work call wants quiet. Switch the radio off (R) for most of the ride and the fare pays 14% more with a 30% bigger tip; leave the music on and the tip drops by 30%. Shown on the hud, counted in the career tab and in a daily challenge.
-- Rider guide: the last phone tab explains every rider type (regulars, VIP, group, long haul, tour, hurry, gentle, quiet, heavy bags, dog, music lover, business, sleepy, carsick, booked): the pay bonus, what to do for a tip, and how many of each you have finished.
+- Nervous riders: about one fare in ten is a nervous rider (+12% fare). Every close call with traffic during the ride scares them: no scares gives a x1.4 tip, one scare x0.9, more x0.5. A daily challenge asks for scare-free nervous rides.
+- Rider guide: the last phone tab explains every rider type (regulars, VIP, group, long haul, tour, hurry, gentle, quiet, heavy bags, dog, music lover, business, sleepy, carsick, nervous, booked): the pay bonus, what to do for a tip, and how many of each you have finished.
 - Fare offers: the phone's fare offers tab lists three nearby riders with their distance. Take one and you head to that rider next. Booked fares pay 10% more than a rider who flags you down, and there is a daily challenge for them. Ask for new offers any time.
 - Gentle rides: some riders ask for a smooth trip. Keep it calm for double tips; a rough ride earns no tip at all.
 - Long hauls: about one rider in five wants a trip right across the city. The toast says so, and the fare pays 30% more.
