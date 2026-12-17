@@ -157,3 +157,11 @@ const seq = vals => { let i = 0; return () => vals[i++ % vals.length]; };
   const odds = JOB_ROLLS.map(r => r.p); assert(odds.every(p => p > 0 && p < 0.2), 'each type stays rare');
 }
 console.log('job roll ok');
+
+// personal bests: higher wins by default, lower wins for times, zero never counts, ties do not repeat the toast
+{ const pbNote = new Function(grab('pbNote') + '\nreturn pbNote;')(), pb = {};
+  assert.equal(pbNote(pb, 'tip', 0), false); assert.deepEqual(pb, {}, 'zero is not a record');
+  assert.equal(pbNote(pb, 'tip', 5), true); assert.equal(pbNote(pb, 'tip', 5), false, 'a tie is not new'); assert.equal(pbNote(pb, 'tip', 4), false); assert.equal(pbNote(pb, 'tip', 9), true); assert.equal(pb.tip, 9);
+  assert.equal(pbNote(pb, 'courier', 90, true), true); assert.equal(pbNote(pb, 'courier', 120, true), false, 'slower is not a record'); assert.equal(pbNote(pb, 'courier', 75, true), true); assert.equal(pb.courier, 75);
+  assert.equal(pbNote(pb, 'x', NaN), false); }
+console.log('personal best checks ok');
