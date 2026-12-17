@@ -168,3 +168,12 @@ console.log('job roll ok');
   assert.equal(nextPhotoSpot(pl, {}, 0, 0).place.name, 'a'); assert.equal(nextPhotoSpot(pl, { a: 1 }, 0, 0).place.name, 'b'); assert.equal(nextPhotoSpot(pl, { a: 1 }, 0, 0).d, 400);
   assert.equal(nextPhotoSpot(pl, undefined, 880, 0).place.name, 'c', 'missing photo list means none taken'); assert.equal(nextPhotoSpot(pl, { a: 1, b: 1, c: 1 }, 0, 0), null); assert.equal(nextPhotoSpot([], {}, 0, 0), null); }
 console.log('personal best checks ok');
+
+// pause screen personal bests line
+{
+  const { pbLine } = new Function(grab('fmtT') + '\n' + grab('pbLine') + '\nreturn { pbLine };')();
+  assert.equal(pbLine({}), '', 'no records, no line');
+  assert.equal(pbLine({ tip: 7 }), 'bests: tip $7');
+  assert.equal(pbLine({ shift: 120, tip: 7, drift: 3.45, courier: 75 }), 'bests: shift $120 \u00b7 tip $7 \u00b7 drift 3.5 s \u00b7 courier ' + fmtT(75));
+  assert.equal(pbLine({ shift: NaN, tip: -2, drift: 'x' }), '', 'junk values are ignored');
+}
