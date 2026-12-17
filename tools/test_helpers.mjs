@@ -6,8 +6,8 @@ const grab = name => { const m = src.match(new RegExp('^const ' + name + ' = .*$
 const grabBlock = name => { const m = src.match(new RegExp('^const ' + name + ' = [\\s\\S]*?;$', 'm')); assert(m, name + ' not found'); return m[0]; };
 const grabIn = (name, re) => { const m = src.match(re); assert(m, name + ' not found'); return m[0]; };
 const fareMultSrc = grabIn('fareMult', /const fareMult = r => [^;]*;/);
-const make = new Function(fareMultSrc + '\n' + grab('rideStars') + '\n' + grab('fmtT') + '\n' + grab('RTIERS') + '\n' + grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grab('CAREER') + '\n' + grab('careerRank') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS };');
-const { CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS } = make();
+const make = new Function(fareMultSrc + '\n' + grab('rideStars') + '\n' + grab('fmtT') + '\n' + grab('RTIERS') + '\n' + grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grab('wishPct') + '\n' + grab('CAREER') + '\n' + grab('careerRank') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS };');
+const { wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS } = make();
 
 // weeks run Monday to Sunday and are keyed by the Monday's yyyymmdd
 assert.equal(weekKeyOf(new Date(2026, 11, 14)), 20261214, 'monday is its own week key');
@@ -112,3 +112,6 @@ console.log('career rank checks ok');
   assert.deepEqual(wrapText('', 100, 13), [], 'empty text gives no lines');
 }
 console.log('wrapText checks ok');
+// car saving goal progress: 0 with nothing saved, capped at 1 once affordable, never negative (debt), free cars count as done
+assert.equal(wishPct(0, 600), 0); assert.equal(wishPct(300, 600), 0.5); assert.equal(wishPct(600, 600), 1); assert.equal(wishPct(5000, 600), 1);
+assert.equal(wishPct(-50, 600), 0); assert.equal(wishPct(10, 0), 1);
