@@ -188,3 +188,12 @@ console.log('personal best checks ok');
   assert.equal(photoSpotList(pl, {}, 0, 0)[0].d, 100);
   console.log('photo spot list checks ok');
 }
+
+{
+  const m = /const LICENCES[\s\S]*?\nconst licenceFor = [^\n]*\n/.exec(readFileSync(new URL('./game.src.html', import.meta.url), 'utf8'));
+  const { licenceFor } = new Function(m[0] + '\nreturn { licenceFor };')();
+  assert.deepEqual(licenceFor(0), { i: 0, name: 'day shift', note: 'daytime fares in the city', next: 'night shift', left: 40 });
+  assert.equal(licenceFor(39).name, 'day shift'); assert.equal(licenceFor(40).name, 'night shift'); assert.equal(licenceFor(40).left, 80);
+  assert.equal(licenceFor(9999).next, ''); assert.equal(licenceFor(9999).left, 0);
+  console.log('licence checks ok');
+}
