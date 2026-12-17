@@ -7,6 +7,8 @@ const grabBlock = name => { const m = src.match(new RegExp('^const ' + name + ' 
 const grabIn = (name, re) => { const m = src.match(re); assert(m, name + ' not found'); return m[0]; };
 const fareMultSrc = grabIn('fareMult', /const fareMult = r => [^;]*;/);
 const make = new Function(fareMultSrc + '\n' + grab('rideStars') + '\n' + grab('fmtT') + '\n' + grab('RTIERS') + '\n' + grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grab('wishPct') + '\n' + grab('CAREER') + '\n' + grab('careerRank') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS };');
+const rollSrc = grabIn('rollJobKind', /\/\/ one roll per fare[\s\S]*?\nfunction rollJobKind[\s\S]*?\n}\n/);
+const { rollJobKind, JOB_ROLLS } = new Function(rollSrc + '\nreturn { rollJobKind, JOB_ROLLS };')();
 const { wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS } = make();
 
 // weeks run Monday to Sunday and are keyed by the Monday's yyyymmdd
@@ -141,3 +143,17 @@ assert.equal(jobTipMult({ thrill: true, slid: 1 }, 1, 0, 0, 1), 1.5); assert.equ
 assert.equal(jobTipMult({ nervous: true }, 1, 0, 0, 0.9), 0.9); assert.equal(jobTipMult({}, 1, 0, 0, 0.9), 1, 'nervy value ignored for other riders');
 assert(Math.abs(jobTipMult({ vip: true, bags: true, pet: true }, 0.9, 0, 0, 1) - 1.5 * 1.4 * 1.3) < 1e-9, 'flags multiply');
 console.log('job tip multiplier checks ok');
+
+// fare type roll: first hit in table order wins, odds and clock changes come from the table
+const seq = vals => { let i = 0; return () => vals[i++ % vals.length]; };
+{
+  const j = { par: 100 }; assert.equal(rollJobKind(j, seq([0.99]), 5, 4), '', 'all misses is a plain ride'); assert.equal(j.par, 100);
+  const h = { par: 100 }; assert.equal(rollJobKind(h, seq([0.01]), 5, 4), 'hurry', 'first type hits first'); assert(h.hurry && !h.gentle); assert(Math.abs(h.par - 72) < 1e-9);
+  const g = { par: 100 }; assert.equal(rollJobKind(g, seq([0.2, 0.1]), 5, 4), 'gentle', 'misses hurry then hits gentle'); assert(g.gentle && !g.hurry);
+  assert.equal(rollJobKind({ par: 1 }, seq([0.2, 0.2, 0.01]), 4.5, 4), 'group', 'vip is skipped without rolling below 4.6 stars');
+  assert.equal(rollJobKind({ par: 1 }, seq([0.2, 0.2, 0.01]), 4.8, 4), 'vip', 'vip rolls at 4.6 stars and up');
+  const m = { par: 1 }; assert.equal(rollJobKind(m, seq([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.01, 0.99]), 3, 4), 'music'); assert.equal(m.music, 1 + Math.floor(0.99 * 3), 'music picks a station but never the off slot'); assert.equal(m.tune, 0);
+  const t = { par: 1 }; assert.equal(rollJobKind(t, seq([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.01]), 3, 4), 'thrill'); assert.equal(t.slid, 0);
+  const odds = JOB_ROLLS.map(r => r.p); assert(odds.every(p => p > 0 && p < 0.2), 'each type stays rare');
+}
+console.log('job roll ok');
