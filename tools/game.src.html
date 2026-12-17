@@ -2947,7 +2947,8 @@ function avgCard() { if (ST.fares < 3) return ''; return `<div class="card">aver
 function starsCard() { const t = ST.starTally, n = t ? t.reduce((x, y) => x + y, 0) : 0; if (!n) return ''; const mx = Math.max(...t); return `<div class="card">ride ratings<small>${t.map((c, i) => (i + 1) + '\u2605 ' + '\u2588'.repeat(Math.round(6 * c / mx)) + ' ' + c).reverse().join('<br>')}</small></div>`; }            // how many rides earned each star count
 function favStation() { const v = SAVE.radT || {}, e = Object.entries(v).sort((a, b) => b[1] - a[1])[0]; if (!e || e[1] < 60) return ''; const R = RAD.find(r => r.name === e[0]); return `<div class="card">favourite station<small>${e[0]}${R && R.freq ? ' ' + R.freq : ''} \u00b7 ${Math.round(e[1] / 60)} min on the dial</small></div>`; }
 function favStop() { const v = SAVE.vis || {}, e = Object.entries(v).sort((a, b) => b[1] - a[1])[0]; return e ? `<div class="card">favourite stop<small>${e[0]} \u00b7 ${e[1]} visit${e[1] === 1 ? '' : 's'}</small></div>` : ''; }            // the landmark you have driven riders to most
-function saveGame() { SAVE.money = money; SAVE.fuel = fuel; SAVE.hull = hull; SAVE.dirt = dirt; SAVE.tread = tread; SAVE.energy = energy; try { localStorage.setItem('fogcab-save', JSON.stringify(SAVE)); } catch (err) {} }
+let wiping = false;
+function saveGame() { if (wiping) return; SAVE.money = money; SAVE.fuel = fuel; SAVE.hull = hull; SAVE.dirt = dirt; SAVE.tread = tread; SAVE.energy = energy; try { localStorage.setItem('fogcab-save', JSON.stringify(SAVE)); } catch (err) {} }
 function tstats() { const cs = carStats(garI), mx = { pow: 2.4, acc: 2.6, top: 1.7, grip: 1.8, brk: 1.8 }; let h = ''; for (const [k, n] of [['pow', 'power'], ['acc', 'launch'], ['top', 'top speed'], ['grip', 'grip'], ['brk', 'braking']]) h += `<div class="st"><span>${n}</span><div class="bar"><i style="width:${Math.min(100, cs[k] / mx[k] * 100)}%"></i></div><em>${Math.round(cs[k] * 100)}%</em></div>`; return h; }
 let gView = 'garage';
 const sellPrice = i => Math.floor(GARAGE[i].cost / 2);            // a car sells back for half its price
@@ -3097,7 +3098,7 @@ function drawPhone() {
   }
   if (pTab === 'you') {
   h += `<h3>daily challenges</h3><div class="grid">`; for (const q of SAVE.dc.q) h += `<div class="card${q.done ? ' on' : ''}">${q.done ? '\u2713 ' : ''}${dcDef(q).t(dcGoal(q))}<small>${q.done ? 'done, paid $' + dcPay(q) : q.p + ' of ' + dcGoal(q) + '  \u00b7  pays $' + dcPay(q)}</small></div>`; h += `</div>`;
-  h += `<h3>save backup</h3><div class="grid"><button class="card" data-a="bkcopy">copy save<small>puts your whole save on the clipboard</small></button><button class="card" data-a="bkload">load save<small>paste a copied save to restore it</small></button></div>`;
+  h += `<h3>save backup</h3><div class="grid"><button class="card" data-a="bkcopy">copy save<small>puts your whole save on the clipboard</small></button><button class="card" data-a="bkload">load save<small>paste a copied save to restore it</small></button><button class="card" data-a="newgame">new game<small>erases this save and starts over (copy it first)</small></button></div>`;
   }
   if (pTab === 'offers') h += offersTab();
   if (pTab === 'city') h += cityGuide();
@@ -3120,6 +3121,7 @@ gEl.addEventListener('click', e => {
   if (a === 'ptab') { pTab = i; drawGarage(); return; }
   if (a === 'takeoffer') { const o = offers[+i]; if (!o) return; if (job && job.stage !== 'pickup') { toast('finish the fare you are on first', '#ffd872'); return; } if (job) clearJob(); newPickup(o); offers = []; closeGarage(); return; }
   if (a === 'bkcopy') { saveGame(); const t = JSON.stringify(SAVE); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('save copied: keep it somewhere safe', '#7df0a0'), () => { prompt('Copy your save text (ctrl+c):', t); }); chime(540); return; }
+  if (a === 'newgame') { if (!confirm('Start a new game? This erases your cash, cars, upgrades and stats. Use copy save first if you want a backup.') || !confirm('Really erase everything? This cannot be undone.')) return; wiping = true; try { localStorage.removeItem('fogcab-save'); } catch (err) {} location.reload(); return; }
   if (a === 'bkload') { const t = prompt('Paste a copied save here. This replaces your current save.'); if (!t) return; let o = null; try { o = JSON.parse(t); } catch (err) {} if (!o || !Array.isArray(o.owned) || typeof o.money !== 'number') { toast('that is not a Fog City Cab save', '#ff9a8a'); chime(220); return; } try { localStorage.setItem('fogcab-save', JSON.stringify(o)); } catch (err) { return; } location.reload(); return; }
   if (a === 'refoffers') { rollOffers(); drawGarage(); return; }
   if (a === 'nick') { const t = prompt('Name your cab (up to 16 letters). Leave it empty to clear the name.', SAVE.nick || ''); if (t === null) return; SAVE.nick = cleanNick(t); saveGame(); chime(600); if (SAVE.nick) toast('meet ' + SAVE.nick + ', your cab', '#ffd24a'); drawGarage(); return; }
