@@ -118,3 +118,8 @@ console.log('wrapText checks ok');
 // car saving goal progress: 0 with nothing saved, capped at 1 once affordable, never negative (debt), free cars count as done
 assert.equal(wishPct(0, 600), 0); assert.equal(wishPct(300, 600), 0.5); assert.equal(wishPct(600, 600), 1); assert.equal(wishPct(5000, 600), 1);
 assert.equal(wishPct(-50, 600), 0); assert.equal(wishPct(10, 0), 1);
+// nervous rider tip: x1.4 with no scares, 0.9 after one close call, 0.5 after more; the fare tag and pay bonus come from FARE_EXTRAS
+const nervousTip = new Function(grab('nervousTip') + '\nreturn nervousTip;')();
+assert.equal(nervousTip(0), 1.4); assert.equal(nervousTip(undefined), 1.4); assert.equal(nervousTip(1), 0.9); assert.equal(nervousTip(2), 0.5); assert.equal(nervousTip(9), 0.5);
+assert.deepEqual(fareExtras({ nervous: true }), ['nervous +12%']); assert(Math.abs(fareExtraMult({ nervous: true }) - 1.12) < 1e-9);
+console.log('nervous rider checks ok');
