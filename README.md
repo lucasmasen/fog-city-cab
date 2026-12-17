@@ -137,6 +137,7 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Hot spots: every few minutes a landmark fills with crowds. It is ringed in orange on the minimap and big map, with a countdown line on the hud. Riders picked up there pay +20% (about four minutes before the crowd goes home), and new pickups lean toward it. The phone career tab counts hot spot fares, and ten of them earn the where the crowd is badge (30 total).
 - Photo mode: press ` (backtick) while driving to hide the whole hud and just see the city; press it again to bring the hud back. Opening any menu also brings it back.
 - Selling cars: in the garage, any car you own except the one you are driving can be sold back for half its price.
+- Saving goal: in the garage, pick a car you have not bought as your saving goal. The phone and home screen show how close your balance is, and a toast tells you when you can afford it.
 - Hourly pace: the fare card shows what the ride paid, tip included, as dollars per hour of driving.
 - Shift pace: the home screen's this shift section shows your earnings per hour of driving once you have driven two minutes.
 - Best fare of the shift: the home screen's this shift section shows the biggest fare plus tip since you last slept.
