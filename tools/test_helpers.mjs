@@ -123,3 +123,16 @@ const nervousTip = new Function(grab('nervousTip') + '\nreturn nervousTip;')();
 assert.equal(nervousTip(0), 1.4); assert.equal(nervousTip(undefined), 1.4); assert.equal(nervousTip(1), 0.9); assert.equal(nervousTip(2), 0.5); assert.equal(nervousTip(9), 0.5);
 assert.deepEqual(fareExtras({ nervous: true }), ['nervous +12%']); assert(Math.abs(fareExtraMult({ nervous: true }) - 1.12) < 1e-9);
 console.log('nervous rider checks ok');
+// job tip multiplier (pulled out of the drop-off code): plain rides keep 1, each rider type tips by its own rule
+const jobTipMult = new Function(grab('jobTipMult') + '\nreturn jobTipMult;')();
+assert.equal(jobTipMult({}, 0.5, false, false, 1), 1, 'plain ride');
+assert.equal(jobTipMult({ gentle: true }, 0.9, 0, 0, 1), 2); assert.equal(jobTipMult({ gentle: true }, 0.8, 0, 0, 1), 0, 'gentle needs calm above 0.8');
+assert.equal(jobTipMult({ vip: true }, 0.71, 0, 0, 1), 1.5); assert.equal(jobTipMult({ vip: true }, 0.7, 0, 0, 1), 0);
+assert.equal(jobTipMult({ quiet: true }, 1, 0, 0, 1), 1.5); assert.equal(jobTipMult({ quiet: true, honked: true }, 1, 0, 0, 1), 0);
+assert.equal(jobTipMult({ music: true }, 1, true, false, 1), 1.3); assert.equal(jobTipMult({ music: true }, 1, false, false, 1), 0.8);
+assert.equal(jobTipMult({ work: true }, 1, false, true, 1), 1.3); assert.equal(jobTipMult({ work: true }, 1, false, false, 1), 0.7);
+assert.equal(jobTipMult({ sleepy: true }, 1, 0, 0, 1), 1.5); assert.equal(jobTipMult({ sleepy: true, woke: true }, 1, 0, 0, 1), 0.7);
+assert.equal(jobTipMult({ carsick: true, sway: 0.2 }, 1, 0, 0, 1), 1.4); assert.equal(jobTipMult({ carsick: true, sway: 1 }, 1, 0, 0, 1), 0.9); assert.equal(jobTipMult({ carsick: true, sway: 3 }, 1, 0, 0, 1), 0.5);
+assert.equal(jobTipMult({ nervous: true }, 1, 0, 0, 0.9), 0.9); assert.equal(jobTipMult({}, 1, 0, 0, 0.9), 1, 'nervy value ignored for other riders');
+assert(Math.abs(jobTipMult({ vip: true, bags: true, pet: true }, 0.9, 0, 0, 1) - 1.5 * 1.4 * 1.3) < 1e-9, 'flags multiply');
+console.log('job tip multiplier checks ok');
