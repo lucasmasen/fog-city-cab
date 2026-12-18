@@ -221,3 +221,11 @@ for (const [t, d] of [[0, -1], [3, -50], [1e4, 7], [2, 123.4]]) { const a = turn
   assert.equal(carLockNote(1200, 40), '', 'night licence unlocks the muscle sedan');
   assert.equal(carLockNote(2500, 119).startsWith('airport permit licence needed'), true);
   assert.equal(carLockNote(2500, 120), '', 'airport permit unlocks the coupe'); }
+
+{ // long haul fares need the night shift licence
+  const src = readFileSync(new URL('./game.src.html', import.meta.url), 'utf8');
+  const g = n => new RegExp('const ' + n + ' =[^\\n]*\\n').exec(src)[0];
+  const { longHaulChance } = new Function(/const LICENCES[\s\S]*?\nconst licenceFor = [^\n]*\n/.exec(src)[0] + g('longHaulChance') + '\nreturn { longHaulChance };')();
+  assert.equal(longHaulChance(0), 0); assert.equal(longHaulChance(39), 0); assert.equal(longHaulChance(40), 0.22);
+  console.log('long haul licence checks ok');
+}
