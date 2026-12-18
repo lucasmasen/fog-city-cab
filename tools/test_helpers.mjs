@@ -264,7 +264,10 @@ assert.equal(storyPick([], 8, false).id, 'bag', 'first story unlocks at 8 fares'
 assert.equal(storyPick(['bag'], 20, false), null, 'night story waits for dark');
 assert.equal(storyPick(['bag'], 20, true).id, 'night3', 'night story offered after dark');
 assert.equal(storyPick(['bag', 'night3'], 30, false).id, 'festival');
-assert.equal(storyPick(['bag', 'night3', 'festival'], 99, true), null, 'all finished');
+assert.equal(storyPick(['bag', 'night3', 'festival'], 30, false), null, 'new stories wait for their fare count');
+assert.equal(storyPick(['bag', 'night3', 'festival'], 35, false).id, 'film', 'film crew unlocks at 35 fares');
+assert.equal(storyPick(['bag', 'night3', 'festival', 'film'], 45, false).id, 'market', 'market morning unlocks at 45 fares');
+assert.equal(storyPick(['bag', 'night3', 'festival', 'film', 'market'], 99, true), null, 'all finished');
 assert(STORIES.every(s => s.steps.length >= 3 && s.pay > 0 && s.intro), 'every story has steps, pay and intro');
 assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids are unique');
 { // every story stop is a real landmark

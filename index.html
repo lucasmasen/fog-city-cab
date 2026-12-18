@@ -1197,7 +1197,7 @@ const BADGES = [
   { id: 'nest', n: 'home sweet home', d: 'own every piece of home furniture', f: () => FLAT.every(q => hasFlat(q.k)) },
   { id: 'exam1', n: 'licensed', d: 'pass a licence exam drive', f: () => Object.keys(SAVE.exams || {}).length >= 1 },
   { id: 'story1', n: 'storyteller', d: 'finish a story mission', f: () => (ST.stories || []).length >= 1 },
-  { id: 'story3', n: 'fog city legend tales', d: 'finish all three story missions', f: () => (ST.stories || []).length >= STORIES.length },
+  { id: 'story3', n: 'fog city legend tales', d: 'finish every story mission', f: () => (ST.stories || []).length >= STORIES.length },
   { id: 'courier5', n: 'special delivery', d: 'deliver 5 courier parcels', f: () => (ST.parcels || 0) >= 5 },
   { id: 'courier10f', n: 'express courier', d: 'make 10 fast parcel deliveries', f: () => (ST.parcelFast || 0) >= 10 },
   { id: 'lost3', n: 'finders keepers, not', d: 'return 3 lost items', f: () => (ST.lostRet || 0) >= 3 },
@@ -2095,6 +2095,10 @@ const STORIES = [
     steps: [{ at: 'union square', say: 'the lead actor climbs in, still in stage makeup. next stop: the stagehand.' }, { at: 'the haight', say: 'the stagehand loads a long prop box. last stop: the cast party.' }, { at: 'north beach', say: 'the cast party cheers as you pull up. best fare of the night!' }] },
   { id: 'festival', name: 'festival day', minFares: 25, pay: 260, intro: 'a street festival needs its band, its lanterns and its cook moved before dark.',
     steps: [{ at: 'golden gate park', say: 'the band piles in with a tuba and two drums.' }, { at: 'japantown', say: 'a crate of paper lanterns goes on the back seat.' }, { at: 'the ballpark', say: 'the cook climbs in with a giant pot of soup. drive gently!' }, { at: 'the ferry building', say: 'the festival opens and the whole square claps for the cab.' }] },
+  { id: 'film', name: 'the film crew', minFares: 35, pay: 300, intro: 'a small film crew is shooting a short movie across the city and needs a driver between sets.',
+    steps: [{ at: 'the palace of fine arts', say: 'the director hops in with a clapperboard: the first scene is done, on to the hills.' }, { at: 'twin peaks', say: 'the camera operator climbs in, hugging a tripod. one more shot at sunset.' }, { at: 'the mission', say: 'the sound engineer loads a boom mic and a bag of cables.' }, { at: 'chase center', say: 'the crew cheers: that is a wrap! the director tips her hat to the cab.' }] },
+  { id: 'market', name: 'the market morning', minFares: 45, pay: 340, intro: 'a baker, a florist and a fishmonger all need rides to the big weekend market.',
+    steps: [{ at: 'potrero hill', say: 'the baker slides in with trays of warm bread. the whole cab smells wonderful.' }, { at: 'dolores park', say: 'the florist loads buckets of tulips. go easy on the corners!' }, { at: "fisherman's wharf", say: 'the fishmonger drops a cooler of fresh crab on the seat. keep it level.' }, { at: 'ghirardelli square', say: 'the market opens and the stalls are full. three happy sellers wave you off.' }] },
 ];
 // the next story to offer: not finished yet, enough fares driven, and a night one only after dark. null when nothing fits
 const storyPick = (done, fares, isNight) => STORIES.find(s => !(done || []).includes(s.id) && fares >= s.minFares && (!s.night || isNight)) || null;
