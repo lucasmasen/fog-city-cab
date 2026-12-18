@@ -2084,12 +2084,13 @@ const STORIES = [
 ];
 // the next story to offer: not finished yet, enough fares driven, and a night one only after dark. null when nothing fits
 const storyPick = (done, fares, isNight) => STORIES.find(s => !(done || []).includes(s.id) && fares >= s.minFares && (!s.night || isNight)) || null;
+let titleCard = null;            // big centred banner { t, a, b, col } for story starts and finishes
 let story = null, storyWait = 80;            // the running story: { def, step, t0 } until the last stop is reached
 const storyPlace = st => PLACES.find(p => p.name === st.at);
 function storyOffer() {
   if (story || parcel || lost || job) return;
   const def = storyPick(ST.stories, ST.fares, timeIdx === 2); if (!def) return;
-  story = { def, step: 0 }; chime(520); toast('story: ' + def.name + '. ' + def.intro, '#ffd872');
+  story = { def, step: 0 }; chime(520); titleCard = { t: 4, a: 'story mission', b: def.name, col: '#ffd872' }; toast(def.intro, '#ffd872');
   setTimeout(() => { if (story && story.def === def && story.step === 0) toast('first stop: ' + def.steps[0].at + '  (I turns the job down for now)', '#9fd0ff'); }, 3800);
 }
 function stepStory(dt) {
@@ -2098,7 +2099,7 @@ function stepStory(dt) {
   chime(640); toast(st.say, '#9fd0ff'); story.step++;
   if (story.step < story.def.steps.length) { setTimeout(() => { if (story) toast('next stop: ' + story.def.steps[story.step].at, '#ffd872'); }, 3600); return; }
   const def = story.def; (ST.stories || (ST.stories = [])).push(def.id); money += def.pay; ST.earned += def.pay; shiftEarn += def.pay; chime(760);
-  toast('story complete: ' + def.name + '  +$' + def.pay, '#7df0a0'); story = null; storyWait = 150; badgeCheck(); saveGame();
+  titleCard = { t: 4, a: 'story complete', b: def.name + '  +$' + def.pay, col: '#7df0a0' }; story = null; storyWait = 150; badgeCheck(); saveGame();
 }
 function addTrip(j, stars, paid, secs) { const kd = SAVE.kinds || (SAVE.kinds = {}), bk = kindOf(j), kk = bk || (j.booked ? 'booked' : 'standard'); kd[kk] = (kd[kk] || 0) + 1; const tl = SAVE.trips || (SAVE.trips = []); tl.unshift({ w: j.who, to: j.place ? j.place.name : '?', s: stars, m: paid, t: Math.round(secs), k: bk }); if (tl.length > 10) tl.length = 10; }
 function addMsg(who, pers, stars, paid) { if (stars > 2 && stars < 4) return; const L = MSGS[pers]; if (!L) return; const good = stars >= 4, ms = SAVE.msgs || (SAVE.msgs = []); ms.unshift({ w: who, p: pers, s: stars, t: pick(good ? L.good : L.bad), m: paid, new: 1 }); if (ms.length > 12) ms.length = 12; }
@@ -2858,6 +2859,7 @@ function hud(dt) {
     text(job.stage === 'race' ? 'sprint to ' + job.pt.name + '    ' + fmtT(job.t) + ' / ' + fmtT(job.par) : ((job.stage === 'pickup' || job.stage === 'boarding') ? 'pick up ' + job.who + ' at ' : 'take ' + job.who + ' to ') + job.pt.name + (job.stage === 'pickup' && job.wait < 20 ? '  (' + Math.ceil(job.wait) + 's)' : ''), jx + jw / 2 + 20, jy + 28, 18, INK, 'center', 700);
     text(d > 1000 ? longDist(d) : Math.round(d) + ' m', jx + jw / 2 + 20, jy + 56, 14, DIM, 'center');
   }
+  if (titleCard) { titleCard.t -= dt; if (titleCard.t <= 0) titleCard = null; else { const al = Math.min(1, titleCard.t, 4 - titleCard.t); g.globalAlpha = Math.max(0, al); g.fillStyle = 'rgba(10,14,20,.45)'; g.fillRect(0, H * 0.27, W, 92); text(titleCard.a, W / 2, H * 0.27 + 26, 14, DIM, 'center', 700); g.lineJoin = 'round'; g.font = `800 34px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(15,20,28,.8)'; g.lineWidth = 6; g.strokeText(titleCard.b, W / 2, H * 0.27 + 62); g.fillStyle = titleCard.col; g.fillText(titleCard.b, W / 2, H * 0.27 + 62); g.globalAlpha = 1; } }
   let ty = (barLow ? (touchOn ? Math.max(158, 146 / k) : 158) : 22) + 100; for (const t of toastQ) { g.globalAlpha = Math.min(1, t.t); const tp = TOASTS[SAVE.toastS || 0].px; g.font = `700 ${tp}px ${FONT}`; { const tw = g.measureText(t.s).width + 24; g.fillStyle = 'rgba(10,14,20,.5)'; g.beginPath(); g.roundRect(W / 2 - tw / 2, ty - tp * 0.75, tw, tp * 1.5, tp * 0.75); g.fill(); } text(t.s, W / 2, ty, tp, t.color, 'center', 700); ty += tp * 1.5 + 6; t.t -= dt; } g.globalAlpha = 1; while (toastQ.length && toastQ[0].t <= 0) toastQ.shift();
   if (summ) { summ.t -= dt; if (summ.t <= 0) summ = null; else { const a = Math.min(1, summ.t * 2), cw = 250, cx = 22, cy = 160; g.globalAlpha = a; panel(cx, cy, cw, summ.extras ? 200 : 176);
       text(summ.kind ? summ.kind + ' fare' : 'fare complete', cx + 18, cy + 24, 13, DIM, 'left', 700); text('$' + summ.fare, cx + cw - 18, cy + 28, 28, '#7df0a0', 'right', 800); if (summ.rec) text('new best fare!', cx + cw - 18, cy + 46, 12, '#ffd24a', 'right', 800);
