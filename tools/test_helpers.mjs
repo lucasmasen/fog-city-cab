@@ -290,3 +290,13 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   assert.equal(licenceGained(0, 40).name, 'night shift'); assert.equal(licenceGained(1, 120).name, 'airport permit'); assert.equal(licenceGained(2, 999), null);
   console.log('licence gained checks ok');
 }
+
+// festival closure: only cars driving toward the ring brake, and they stop at its edge
+{ const { closureRoom } = new Function(grab('closureRoom') + '\nreturn { closureRoom };')();
+  const cl = { x: 0, z: 0, r: 22 };
+  assert.equal(closureRoom(null, 0, 50, 0, -1, 2), Infinity, 'no closure, no limit');
+  assert.equal(closureRoom(cl, 0, 100, 0, -1, 2), Infinity, 'far away');
+  assert.equal(closureRoom(cl, 0, 40, 0, 1, 2), Infinity, 'driving away');
+  assert.equal(closureRoom(cl, 0, 40, 0, -1, 2), 16, 'approaching: room to the edge minus half a car');
+  assert.equal(closureRoom(cl, 0, 23, 0, -1, 2), 0, 'at the edge: stop');
+  assert.equal(closureRoom(cl, 0, 10, 0, -1, 2), Infinity, 'already inside: let it leave'); }
