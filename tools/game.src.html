@@ -35,6 +35,7 @@
   #garage .buy { padding: 8px 14px; min-width: 96px; background: #ffcc4d; color: #14181f; font-weight: 800; } #garage .buy[disabled] { background: rgba(246,243,230,.14); color: rgba(246,243,230,.5); cursor: default; }
   #garage input[type=range] { flex: 1; min-width: 120px; accent-color: #ffcc4d; } #garage .sl { display: flex; align-items: center; gap: 10px; padding: 5px 0; } #garage .sl > span { width: 108px; } #garage .sl small { margin: 0; width: 44px; } #garage .sl em { width: 44px; font-style: normal; color: #ffcc4d; text-align: right; }
   @media (max-width: 520px) { #garage .box { padding: 16px 14px 20px; } #garage .top { gap: 10px; flex-wrap: wrap; } #garage .close { white-space: nowrap; padding: 8px 12px; } #garage .row { flex-wrap: wrap; } #garage .row > div:first-child { flex: 1 1 100%; } #garage .buy { min-width: 0; } }
+  #garage.show { background: none; backdrop-filter: none; align-items: flex-end; pointer-events: none; } #garage.show .box { pointer-events: auto; max-height: 44vh; border-radius: 18px 18px 0 0; margin-bottom: 0; } #garage.show h3 { margin-top: 12px; }
   #garage .close { padding: 9px 16px; background: rgba(246,243,230,.12); } #garage .wipe { background: none; color: rgba(246,243,230,.45); font-weight: 500; margin-top: 16px; padding: 0; text-decoration: underline; }
   #touch { position: fixed; inset: 0; z-index: 4; display: none; pointer-events: none; user-select: none; -webkit-user-select: none; touch-action: none; }
   #touch.on { display: block; } #touch button { position: absolute; pointer-events: auto; touch-action: none; font: 800 15px system-ui, -apple-system, "Segoe UI", sans-serif; color: #f6f3e6; background: rgba(15,20,28,.5); border: 2px solid rgba(246,243,230,.28); border-radius: 50%; -webkit-tap-highlight-color: transparent; }
@@ -1023,6 +1024,7 @@ const SAVE = { v: 2, money: 1500, car: 1, owned: [1], col: {}, up: {}, tune: {},
 // a hand-edited or damaged save must not crash the garage: owned cars are kept only if they exist (no repeats), an empty list falls back to the city cab, money is a sane number
 const cleanSave = (o, nCars) => { const own = []; for (const c of o.owned) if (Number.isInteger(c) && c >= 0 && c < nCars && !own.includes(c)) own.push(c); o.owned = own.length ? own : [1]; o.money = Number.isFinite(o.money) ? Math.max(0, o.money) : 1500; if (!(Number.isInteger(o.wish) && o.wish >= 0 && o.wish < nCars && !o.owned.includes(o.wish))) delete o.wish; return o; };
 const wishPct = (have, cost) => cost > 0 ? Math.max(0, Math.min(1, have / cost)) : 1;            // how close the balance is to a car's price, 0 to 1
+const turnAng = (t, drag) => (((t * 0.35 + drag) % 6.2832) + 6.2832) % 6.2832, orbitPos = (cx, cz, ang, r) => [cx + Math.sin(ang) * r, cz + Math.cos(ang) * r];            // showroom turntable: slow spin plus the player's drag, always 0 to 2pi; a point on a circle round the cab
 try { const o = JSON.parse(localStorage.getItem('fogcab-save') || 'null'); if (o && Array.isArray(o.owned)) { if (!o.v) o.owned = GARAGE.map((_, i) => i); cleanSave(o, GARAGE.length); Object.assign(SAVE, o); SAVE.v = 2; } } catch (err) {}            // saves from before cars cost money keep every car
 if (SAVE.radio === undefined) SAVE.radio = 0; if (typeof SAVE.rvol !== 'number') SAVE.rvol = 0.8;
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
@@ -2635,6 +2637,7 @@ let camLead = 0; const fly0 = () => P.air > 0.05;
 function stepCamera(dt, snap) {
   const fx = Math.sin(P.th), fz = Math.cos(P.th), back = keys.KeyQ ? -1 : 1;
   camera.near = cam === 3 || cam === 2 ? 0.12 : 0.6; camera.fov = (66 + Math.min(22, Math.hypot(P.vx, P.vz) * 0.45) - P.brake * clamp(Math.hypot(P.vx, P.vz) / 30, 0, 1) * 3) * (photo ? photoZoom : 1); camera.updateProjectionMatrix();
+  if (mode === 'garage' && gView === 'show') { const [x, z] = orbitPos(car.position.x, car.position.z, turnAng(clock, showDrag), 7.5); camera.position.set(x, car.position.y + 2.3, z); camera.up.set(0, 1, 0); camera.lookAt(car.position.x, car.position.y - 0.5, car.position.z); return; }            // showroom: slow turntable round the parked cab
   if (mode === 'menu') { const a = performance.now() / 12000; camera.position.set(P.x + Math.cos(a) * 900, P.y + 520, P.z + Math.sin(a) * 900); camera.lookAt(P.x, P.y + 40, P.z); return; }
   if (cam === 3) { const v = new THREE.Vector3(0.4, 1.17, -0.02); car.localToWorld(v); camera.position.copy(v); const t = new THREE.Vector3(0.4, 1.1, back > 0 ? 30 : -30); car.localToWorld(t); camera.up.set(0, 1, 0); camera.lookAt(t); return; }
   camera.up.set(0, 1, 0);
@@ -2994,13 +2997,23 @@ function favStop() { const v = SAVE.vis || {}, e = Object.entries(v).sort((a, b)
 let wiping = false;
 function saveGame() { if (wiping) return; SAVE.money = money; SAVE.fuel = fuel; SAVE.hull = hull; SAVE.dirt = dirt; SAVE.tread = tread; SAVE.energy = energy; try { localStorage.setItem('fogcab-save', JSON.stringify(SAVE)); } catch (err) {} }
 function tstats() { const cs = carStats(garI), mx = { pow: 2.4, acc: 2.6, top: 1.7, grip: 1.8, brk: 1.8 }; let h = ''; for (const [k, n] of [['pow', 'power'], ['acc', 'launch'], ['top', 'top speed'], ['grip', 'grip'], ['brk', 'braking']]) h += `<div class="st"><span>${n}</span><div class="bar"><i style="width:${Math.min(100, cs[k] / mx[k] * 100)}%"></i></div><em>${Math.round(cs[k] * 100)}%</em></div>`; return h; }
-let gView = 'garage';
+let gView = 'garage', showDrag = 0;
 const sellPrice = i => Math.floor(GARAGE[i].cost / 2);            // a car sells back for half its price
+function drawShow() {
+  const hex = c => '#' + c.toString(16).padStart(6, '0'), cur = SAVE.col[garI] !== undefined ? SAVE.col[garI] : GARAGE[garI].col, cr = (SAVE.rim && SAVE.rim[garI]) | 0, cl = (SAVE.liv && SAVE.liv[garI]) | 0, ownR = (SAVE.rimOwn || {})[garI] || [], ownL = (SAVE.livOwn || {})[garI] || [];
+  const tag = (q, i, now, own) => now === i ? 'fitted' : !q.cost || own.includes(i) ? 'owned \u00b7 click to fit' : money >= q.cost ? 'buy for $' + q.cost : '$' + q.cost + ' \u00b7 need $' + (q.cost - money) + ' more';
+  let h = `<div class="box"><div class="top"><h2>showroom</h2><span class="lvl">${GARAGE[garI].n.replace(/ \(.*/, '')} \u00b7 drag to turn it</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="gview" data-i="garage">back to the garage</button></div><h3>paint · free</h3><div>`;
+  for (const c of SWATCH) h += `<button class="sw${c === cur ? ' on' : ''}" style="background:${hex(c)}" data-a="col" data-i="${c}" title="${hex(c)}"></button>`;
+  h += `</div><h3>rims</h3><div class="grid">`; RIMS.forEach((q, i) => { h += `<button class="card${i === cr ? ' on' : ''}" data-a="rim" data-i="${i}">${q.n}<small>${tag(q, i, cr, ownR)}</small></button>`; });
+  h += `</div><h3>livery</h3><div class="grid">`; LIVS.forEach((q, i) => { h += `<button class="card${i === cl ? ' on' : ''}" data-a="liv" data-i="${i}">${q.n}<small>${tag(q, i, cl, ownL)}</small></button>`; });
+  gEl.innerHTML = h + `</div></div>`;
+}
 function drawGarage() {
+  gEl.classList.toggle('show', gView === 'show'); if (gView === 'show') return drawShow();
   if (gView === 'home') return drawHome();
   if (gView === 'phone') return drawPhone();
   const hex = c => '#' + c.toString(16).padStart(6, '0'), u = carUp(garI), cur = SAVE.col[garI] !== undefined ? SAVE.col[garI] : GARAGE[garI].col, tn = SAVE.tune[garI] || 0;
-  let h = `<div class="box"><div class="top"><h2>garage</h2><span class="lvl">cab level ${cabLevel()}</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (P)</button></div><h3>cars</h3><div class="grid">`;
+  let h = `<div class="box"><div class="top"><h2>garage</h2><span class="lvl">cab level ${cabLevel()}</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="gview" data-i="show">showroom</button><button class="close" data-a="close">back to the road (P)</button></div><h3>cars</h3><div class="grid">`;
   GARAGE.forEach((c, i) => { const own = SAVE.owned.includes(i); h += `<button class="card${i === garI ? ' on' : ''}" data-a="car" data-i="${i}">${c.n}<small>${i === garI ? 'driving now' : own ? 'owned · click to drive' : money >= c.cost ? 'buy for $' + c.cost : '$' + c.cost + ' · need $' + (c.cost - money) + ' more'}</small></button>`; });
   h += `</div>`; { const sl = SAVE.owned.filter(i => i !== garI && GARAGE[i].cost > 0); if (sl.length) { h += `<div class="row"><div>sell a car<small>sold cars pay back half the price, paint and parts stay with the car</small></div>`; for (const i of sl) h += `<button class="buy" data-a="sell" data-i="${i}">${GARAGE[i].n.replace(/ \(.*/, '')} +$${sellPrice(i)}</button>`; h += `</div>`; } }
   { const un = GARAGE.map((c, i) => i).filter(i => !SAVE.owned.includes(i)); if (un.length) { h += `<div class="row"><div>saving goal<small>${SAVE.wish != null && un.includes(SAVE.wish) ? 'saving for the ' + GARAGE[SAVE.wish].n.replace(/ \(.*/, '') + ': ' + Math.round(wishPct(money, GARAGE[SAVE.wish].cost) * 100) + '% there (shown on the phone)' : 'pick a car to save for and track it on the phone'}</small></div>`; for (const i of un) h += `<button class="buy" data-a="wish" data-i="${i}">${SAVE.wish === i ? '\u2713 ' : ''}${GARAGE[i].n.replace(/ \(.*/, '')}</button>`; h += `</div>`; }
@@ -3022,7 +3035,7 @@ function drawGarage() {
   h += `</div><h3>graphics (K)</h3><div class="grid">`; GFX.forEach((q, i) => { h += `<button class="card${i === (SAVE.gfx === undefined ? 1 : SAVE.gfx) ? ' on' : ''}" data-a="gfx" data-i="${i}">${q.n}<small>${q.d}</small></button>`; });
   h += `</div><button class="wipe" data-a="debt">clear debt${money < 0 ? " ($" + money + ")" : ""}</button><button class="wipe" data-a="wipe">reset my garage and money</button></div>`; gEl.innerHTML = h;
 }
-function openGarage() { if (mode !== 'play') return; gView = 'garage'; endTest(); mode = 'garage'; for (const k in keys) keys[k] = false; gEl.style.display = 'flex'; drawGarage(); }
+function openGarage() { if (mode !== 'play') return; gView = 'garage'; showDrag = 0; endTest(); mode = 'garage'; for (const k in keys) keys[k] = false; gEl.style.display = 'flex'; drawGarage(); }
 function drawHome() {
   const tm = Math.max(0, SAVE.rentT), st = rateTier();
   let h = `<div class="box"><div class="top"><h2>home</h2><span class="lvl">a small flat above the fog line</span><span class="cash${money < 0 ? ' neg' : ''}">${money < 0 ? '-' : ''}$${Math.abs(money)}</span><button class="close" data-a="close">back to the road (O)</button></div>`;
@@ -3157,7 +3170,7 @@ function drawPhone() {
 function sleepNow() { if (pbNote(PB, 'shift', Math.round(shiftEarn))) toast('your best shift so far: $' + Math.round(shiftEarn), '#ffcc4d'); shiftSecs = 0; shiftEarn = 0; shiftBest = 0; streak = 0; SAVE.rest = hasFlat('cof') ? 720 : 300; setTime(0); energy = 100; energyWarn = 0; if (hasFlat('bed')) { fuel = tankCap(); hull = 100; tread = 100; treadWarn = 0; } chime(520); toast('good morning: rested, +' + Math.round(restBonus() * 100) + '% on fares for a while', '#bff5c8'); }
 function openHome() { if (mode !== 'play') return; if (Math.hypot(P.vx, P.vz) > 1.5) { toast('stop the cab first to go home', '#ffd872'); return; } openGarage(); gView = 'home'; drawGarage(); }
 function openPhone() { if (mode !== 'play') return; openGarage(); gView = 'phone'; pTab = 'you'; offers = []; drawGarage(); }
-function closeGarage() { if (mode !== 'garage') return; mode = 'play'; gEl.style.display = 'none'; saveGame(); }
+function closeGarage() { if (mode !== 'garage') return; mode = 'play'; gView = 'garage'; gEl.classList.remove('show'); gEl.style.display = 'none'; saveGame(); }
 const pBtn = document.getElementById('pbtn'); pBtn.addEventListener('mousedown', e => e.preventDefault()); pBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'phone' ? closeGarage() : openPhone(); pBtn.blur(); });
 const hBtn = document.getElementById('hbtn'); hBtn.addEventListener('mousedown', e => e.preventDefault()); hBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'home' ? closeGarage() : openHome(); hBtn.blur(); });
 gBtn.addEventListener('mousedown', e => e.preventDefault()); gBtn.addEventListener('click', () => { audio(); mode === 'garage' ? closeGarage() : openGarage(); gBtn.blur(); });
@@ -3166,6 +3179,7 @@ gEl.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) retur
 gEl.addEventListener('click', e => {
   if (e.target === gEl) return closeGarage(); const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, i = b.dataset.i;
   if (a === 'close') return closeGarage();
+  if (a === 'gview') { if (i === 'show' && testBack >= 0) return; gView = i === 'show' ? 'show' : 'garage'; chime(500); drawGarage(); return; }
   if (a === 'ptab') { pTab = i; drawGarage(); return; }
   if (a === 'froam') { if (activity !== 2) return; if (i[0] === 't') setTime(+i.slice(1)); else { weather = +i.slice(1); setTime(timeIdx); } chime(500); drawGarage(); return; }
   if (a === 'takeoffer') { const o = offers[+i]; if (!o) return; if (job && job.stage !== 'pickup') { toast('finish the fare you are on first', '#ffd872'); return; } if (job) clearJob(); newPickup(o); offers = []; closeGarage(); return; }
@@ -3197,6 +3211,7 @@ gEl.addEventListener('click', e => {
   if (a === 'wipe') { if (!confirm('Reset your cars, upgrades and money?')) return; SAVE.money = money = 1500; SAVE.car = 1; SAVE.owned = [1]; SAVE.col = {}; SAVE.up = {}; SAVE.tune = {}; SAVE.tn = {}; SAVE.tnOwn = {}; SAVE.ex = {}; SAVE.exOwn = {}; SAVE.horn = 0; SAVE.hornOwn = []; SAVE.rim = {}; SAVE.rimOwn = {}; SAVE.tint = {}; SAVE.tintOwn = {}; SAVE.liv = {}; SAVE.livOwn = {}; SAVE.car = 1; setCar(1); }
   saveGame(); drawGarage();
 });
+{ let dragX = null; const cv = renderer.domElement; cv.addEventListener('pointerdown', e => { if (mode === 'garage' && gView === 'show') dragX = e.clientX; }); window.addEventListener('pointermove', e => { if (dragX === null) return; showDrag -= (e.clientX - dragX) * 0.008; dragX = e.clientX; }); window.addEventListener('pointerup', () => { dragX = null; }); }            // showroom: drag sideways to turn the cab
 if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
 money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = SAVE.owned[0]; setCar(SAVE.car); setInterval(() => { gBtn.style.display = hBtn.style.display = pBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') { saveGame(); wishWatch(); } }, 1000);
 window.__drive = {

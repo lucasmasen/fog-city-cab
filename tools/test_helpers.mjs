@@ -6,10 +6,10 @@ const grab = name => { const m = src.match(new RegExp('^const ' + name + ' = .*$
 const grabBlock = name => { const m = src.match(new RegExp('^const ' + name + ' = [\\s\\S]*?;$', 'm')); assert(m, name + ' not found'); return m[0]; };
 const grabIn = (name, re) => { const m = src.match(re); assert(m, name + ' not found'); return m[0]; };
 const fareMultSrc = grabIn('fareMult', /const fareMult = r => [^;]*;/);
-const make = new Function(fareMultSrc + '\n' + grab('rideStars') + '\n' + grab('fmtT') + '\n' + grab('RTIERS') + '\n' + grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grab('wishPct') + '\n' + grab('CAREER') + '\n' + grab('careerRank') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS };');
+const make = new Function(fareMultSrc + '\n' + grab('rideStars') + '\n' + grab('fmtT') + '\n' + grab('RTIERS') + '\n' + grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grab('wishPct') + '\n' + grab('turnAng') + '\n' + grab('CAREER') + '\n' + grab('careerRank') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { turnAng, orbitPos, wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS };');
 const rollSrc = grabIn('rollJobKind', /\/\/ one roll per fare[\s\S]*?\nfunction rollJobKind[\s\S]*?\n}\n/);
 const { rollJobKind, JOB_ROLLS } = new Function(rollSrc + '\nreturn { rollJobKind, JOB_ROLLS };')();
-const { wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS } = make();
+const { turnAng, orbitPos, wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS } = make();
 
 // weeks run Monday to Sunday and are keyed by the Monday's yyyymmdd
 assert.equal(weekKeyOf(new Date(2026, 11, 14)), 20261214, 'monday is its own week key');
@@ -207,3 +207,9 @@ console.log('personal best checks ok');
   assert.equal(todBonusFor(2, 0), 0.1); assert.ok(Math.abs(todBonusFor(2, 40) - 0.15) < 1e-9);
   assert.equal(todBonusFor(1, 999), 0.2); assert.equal(todBonusFor(0, 999), 0);
 }
+
+// showroom turntable: the angle always wraps into 0..2pi, even for negative drags, and the orbit keeps the camera one radius from the cab
+assert.equal(turnAng(0, 0), 0);
+assert(Math.abs(turnAng(10, 0) - 3.5) < 1e-9, 'spins 0.35 rad per second');
+for (const [t, d] of [[0, -1], [3, -50], [1e4, 7], [2, 123.4]]) { const a = turnAng(t, d); assert(a >= 0 && a < 6.2832, 'wrapped ' + t + ',' + d); }
+{ const [x, z] = orbitPos(100, -40, 1.3, 7); assert(Math.abs(Math.hypot(x - 100, z + 40) - 7) < 1e-9, 'radius kept'); const [x0, z0] = orbitPos(0, 0, 0, 5); assert(Math.abs(x0) < 1e-12 && z0 === 5, 'angle 0 is straight ahead on z'); }
