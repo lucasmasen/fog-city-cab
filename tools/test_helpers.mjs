@@ -240,6 +240,22 @@ for (const [t, d] of [[0, -1], [3, -50], [1e4, 7], [2, 123.4]]) { const a = turn
   console.log('airport run checks ok');
 }
 
+// licence exam drives
+{
+  const g = n => new RegExp('const ' + n + ' = [^\\n]*\\n').exec(src)[0];
+  const exSrc = /const EXAMS = \{[\s\S]*?\n\};\n/.exec(src)[0];
+  const { EXAMS, examAvail, examVerdict } = new Function(/const LICENCES[\s\S]*?\nconst licenceFor = [^\n]*\n/.exec(src)[0] + exSrc + g('examAvail') + g('examVerdict') + '\nreturn { EXAMS, examAvail, examVerdict };')();
+  assert.equal(examAvail(1, 39, {}), false, 'night shift exam needs the licence first');
+  assert.equal(examAvail(1, 40, {}), true, 'night shift exam opens at 40 fares');
+  assert.equal(examAvail(1, 40, { 1: 1 }), false, 'a passed exam is not offered again');
+  assert.equal(examAvail(2, 119, {}), false); assert.equal(examAvail(2, 120, {}), true); assert.equal(examAvail(0, 500, {}), false, 'day shift has no exam');
+  const e = EXAMS[1];
+  assert.equal(examVerdict(e, 100, 0, 0), null, 'clean and in time');
+  assert.equal(examVerdict(e, e.limit + 1, 0, 0), 'time'); assert.equal(examVerdict(e, 10, e.maxHull + 1, 0), 'crash'); assert.equal(examVerdict(e, 10, e.maxHull, 0), null, 'damage at the limit still passes');
+  assert.equal(examVerdict(e, 999, 99, 2), 'police', 'police come first');
+  console.log('licence exam checks ok');
+}
+
 // story missions: which story is offered next
 const storySrc = grabIn('STORIES', /const STORIES = \[[\s\S]*?\n\];\n\/\/ the next story[^\n]*\nconst storyPick = [^\n]*\n/);
 const { STORIES, storyPick } = new Function(storySrc + '\nreturn { STORIES, storyPick };')();
