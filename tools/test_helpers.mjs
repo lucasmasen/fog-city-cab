@@ -258,7 +258,8 @@ for (const [t, d] of [[0, -1], [3, -50], [1e4, 7], [2, 123.4]]) { const a = turn
 
 // story missions: which story is offered next
 const storySrc = grabIn('STORIES', /const STORIES = \[[\s\S]*?\n\];\n\/\/ the next story[^\n]*\nconst storyPick = [^\n]*\n/);
-const { STORIES, storyPick } = new Function(storySrc + '\nreturn { STORIES, storyPick };')();
+const storyNextSrc = grabIn('storyNext', /const storyNext = [^\n]*\n/);
+const { STORIES, storyPick, storyNext } = new Function(storySrc + storyNextSrc + '\nreturn { STORIES, storyPick, storyNext };')();
 assert.equal(storyPick([], 3, false), null, 'too few fares: no story yet');
 assert.equal(storyPick([], 8, false).id, 'bag', 'first story unlocks at 8 fares');
 assert.equal(storyPick(['bag'], 20, false), null, 'night story waits for dark');
@@ -268,6 +269,10 @@ assert.equal(storyPick(['bag', 'night3', 'festival'], 30, false), null, 'new sto
 assert.equal(storyPick(['bag', 'night3', 'festival'], 35, false).id, 'film', 'film crew unlocks at 35 fares');
 assert.equal(storyPick(['bag', 'night3', 'festival', 'film'], 45, false).id, 'market', 'market morning unlocks at 45 fares');
 assert.equal(storyPick(['bag', 'night3', 'festival', 'film', 'market'], 99, true), null, 'all finished');
+assert.equal(storyNext([], 5), 'the lost courier bag in 3 more fares');
+assert.equal(storyNext(['bag'], 14), 'a night of three fares in 1 more fare');
+assert.equal(storyNext(['bag'], 20), 'a night of three fares (offered after dark)');
+assert.equal(storyNext(STORIES.map(s => s.id), 99), null, 'nothing left to announce');
 assert(STORIES.every(s => s.steps.length >= 3 && s.pay > 0 && s.intro), 'every story has steps, pay and intro');
 assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids are unique');
 { // every story stop is a real landmark
