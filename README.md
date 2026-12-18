@@ -89,6 +89,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - Shutterbug badge: photograph five different landmarks (see landmark photos above) to earn it.
 - Photo count: the phone career tab shows how many pictures you have saved and how many landmarks they cover.
 - Horn styles: the garage sells five horn sounds (city beep, bright toot, deep bellow, bike bell, ferry blast). You keep the horn you pick for every car.
+- Garage showroom: a button in the garage turns it into a turntable view. The camera slowly circles the parked cab, drag sideways to turn it yourself, and a bottom strip lets you try paint, rims and liveries (buying works the same as in the garage).
 Tourist tours: about one rider in six is a tourist who wants a landmark stop first. Park at the stop, they snap photos for a few seconds, then you drive on to their final destination. The whole tour pays 25% more.
 - In-a-hurry fares: some riders are late. The par time is about 28% shorter and the fare pays 35% more.
 - Quiet ride fares: some riders hate the horn. Leave E alone for the whole ride and the fare pays 15% more with a 50% bigger tip. One honk and the tip is gone.
