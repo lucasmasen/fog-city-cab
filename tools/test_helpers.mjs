@@ -213,3 +213,11 @@ assert.equal(turnAng(0, 0), 0);
 assert(Math.abs(turnAng(10, 0) - 3.5) < 1e-9, 'spins 0.35 rad per second');
 for (const [t, d] of [[0, -1], [3, -50], [1e4, 7], [2, 123.4]]) { const a = turnAng(t, d); assert(a >= 0 && a < 6.2832, 'wrapped ' + t + ',' + d); }
 { const [x, z] = orbitPos(100, -40, 1.3, 7); assert(Math.abs(Math.hypot(x - 100, z + 40) - 7) < 1e-9, 'radius kept'); const [x0, z0] = orbitPos(0, 0, 0, 5); assert(Math.abs(x0) < 1e-12 && z0 === 5, 'angle 0 is straight ahead on z'); }
+// dealer cars locked by licence tier: $1000+ wants the night shift licence, $2000+ the airport permit
+{ const { carLicenceNeed, carLockNote } = new Function(grab('LICENCES') + '\n' + grab('licenceFor') + '\n' + grab('carLicenceNeed') + '\n' + grab('carLockNote') + '\nreturn { carLicenceNeed, carLockNote };')();
+  assert.equal(carLicenceNeed(0), 0); assert.equal(carLicenceNeed(800), 0); assert.equal(carLicenceNeed(1200), 1); assert.equal(carLicenceNeed(2500), 2);
+  assert.equal(carLockNote(600, 0), '', 'cheap cars are open to a new driver');
+  assert.equal(carLockNote(1200, 39), 'night shift licence needed (1 more fare)', 'one fare short of the night licence');
+  assert.equal(carLockNote(1200, 40), '', 'night licence unlocks the muscle sedan');
+  assert.equal(carLockNote(2500, 119).startsWith('airport permit licence needed'), true);
+  assert.equal(carLockNote(2500, 120), '', 'airport permit unlocks the coupe'); }
