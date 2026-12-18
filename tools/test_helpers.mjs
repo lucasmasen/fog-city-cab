@@ -257,3 +257,12 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   for (const s of STORIES) for (const st of s.steps) assert(names.includes(st.at), 'unknown landmark in story ' + s.id + ': ' + st.at);
   console.log('story checks ok');
 }
+
+{ // licence earned toast helper: only a tier increase over a known saved tier counts
+  const src = readFileSync(new URL('./game.src.html', import.meta.url), 'utf8');
+  const m = /const LICENCES[\s\S]*?\nconst licenceFor = [^\n]*\n/.exec(src)[0], g = /const licenceGained = [^\n]*\n/.exec(src)[0];
+  const { licenceGained } = new Function(m + g + '\nreturn { licenceGained };')();
+  assert.equal(licenceGained(-1, 500), null); assert.equal(licenceGained(0, 39), null);
+  assert.equal(licenceGained(0, 40).name, 'night shift'); assert.equal(licenceGained(1, 120).name, 'airport permit'); assert.equal(licenceGained(2, 999), null);
+  console.log('licence gained checks ok');
+}
