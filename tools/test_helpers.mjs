@@ -197,3 +197,13 @@ console.log('personal best checks ok');
   assert.equal(licenceFor(9999).next, ''); assert.equal(licenceFor(9999).left, 0);
   console.log('licence checks ok');
 }
+
+{ // night shift licence adds to night fares only
+  const src = readFileSync(new URL('./game.src.html', import.meta.url), 'utf8');
+  const a = /const LICENCES[\s\S]*?\nconst licenceFor = [^\n]*\n/.exec(src)[0];
+  const b = /const TODB = [^\n]*\n/.exec(src)[0].replace(/\/\/.*/, '');
+  const c = /const NIGHT_LICENCE_PAY[^\n]*\nconst todBonusFor = [^\n]*\n/.exec(src)[0];
+  const { todBonusFor } = new Function(a + b + c + '\nreturn { todBonusFor };')();
+  assert.equal(todBonusFor(2, 0), 0.1); assert.ok(Math.abs(todBonusFor(2, 40) - 0.15) < 1e-9);
+  assert.equal(todBonusFor(1, 999), 0.2); assert.equal(todBonusFor(0, 999), 0);
+}
