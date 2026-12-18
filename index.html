@@ -1043,6 +1043,14 @@ const longHaulChance = fares => licenceFor(fares).i >= 1 ? 0.22 : 0;            
 const farMinFor = (fares, r) => licenceFor(fares).i >= 2 && r < 0.4 ? 6500 : 2600;            // how far a long fare must go: the airport permit adds very long runs (6.5 km and up) among the long hauls
 const carLicenceNeed = cost => cost >= 2000 ? 2 : cost >= 1000 ? 1 : 0;            // dealer cars by price: $1000+ wants the night shift licence, $2000+ the airport permit
 const carLockNote = (cost, fares) => { const need = carLicenceNeed(cost); return licenceFor(fares).i >= need ? '' : LICENCES[need][1] + ' licence needed (' + Math.max(0, LICENCES[need][0] - fares) + ' more fare' + (LICENCES[need][0] - fares === 1 ? '' : 's') + ')'; };
+// licence exam drives: a short route to take once a tier is earned. stay within the time, keep the body clean, stay clear of the police
+const EXAMS = {
+  1: { name: 'night shift exam', limit: 480, maxHull: 6, pay: 60, steps: ['union square', 'the haight', 'the ferry building'] },
+  2: { name: 'airport permit exam', limit: 780, maxHull: 4, pay: 120, steps: ['the ferry building', 'golden gate park', 'japantown', 'coit tower'] },
+};
+const examAvail = (tier, fares, passed) => !!EXAMS[tier] && licenceFor(fares).i >= tier && !(passed || {})[tier];            // earned the tier but not yet passed its exam
+const examVerdict = (e, secs, hullLost, wanted) => wanted > 0 ? 'police' : hullLost > e.maxHull ? 'crash' : secs > e.limit ? 'time' : null;            // why the exam is failed, or null while it goes well
+const EXAM_WHY = { police: 'the police were after you', crash: 'too much body damage', time: 'out of time' };
 const careerRank = n => { let i = 0; while (i + 1 < CAREER.length && n >= CAREER[i + 1][0]) i++; const nx = CAREER[i + 1]; return { i, name: CAREER[i][1], next: nx ? nx[1] : '', left: nx ? nx[0] - n : 0 }; };            // rank for n fares done, with the next rank and fares to go
 const rideStars = (calm, mult) => clamp(Math.round(1 + 4 * (0.65 * calm + 0.35 * clamp(mult - 0.5, 0, 1))), 1, 5);
 function applyRating(stars) {
@@ -1187,6 +1195,7 @@ const BADGES = [
   { id: 'tips200', n: 'generous crowd', d: 'collect $200 in tips', f: () => (ST.tips || 0) >= 200 },
   { id: 'wet5', n: 'rain or shine', d: 'finish 5 fares in rain or a storm', f: () => (ST.wetFares || 0) >= 5 },
   { id: 'nest', n: 'home sweet home', d: 'own every piece of home furniture', f: () => FLAT.every(q => hasFlat(q.k)) },
+  { id: 'exam1', n: 'licensed', d: 'pass a licence exam drive', f: () => Object.keys(SAVE.exams || {}).length >= 1 },
   { id: 'story1', n: 'storyteller', d: 'finish a story mission', f: () => (ST.stories || []).length >= 1 },
   { id: 'story3', n: 'fog city legend tales', d: 'finish all three story missions', f: () => (ST.stories || []).length >= STORIES.length },
   { id: 'courier5', n: 'special delivery', d: 'deliver 5 courier parcels', f: () => (ST.parcels || 0) >= 5 },
@@ -2098,11 +2107,18 @@ function storyOffer() {
   story = { def, step: 0 }; chime(520); titleCard = { t: 4, a: 'story mission', b: def.name, col: '#ffd872' }; toast(def.intro, '#ffd872');
   setTimeout(() => { if (story && story.def === def && story.step === 0) toast('first stop: ' + def.steps[0].at + '  (I turns the job down for now)', '#9fd0ff'); }, 3800);
 }
+function examStart(tier) {            // begin a licence exam drive as a story-style chain with a clock and a body damage limit
+  const e = EXAMS[tier]; if (!examAvail(tier, ST.fares || 0, SAVE.exams) || mode !== 'play' && mode !== 'garage' || job || parcel || lost || story) return false;
+  story = { def: { id: 'exam' + tier, tier, exam: e, name: e.name, pay: e.pay, steps: e.steps.map((at, k) => ({ at, say: k < e.steps.length - 1 ? 'checkpoint reached. keep it smooth.' : 'you made it. the examiner signs the form.' })) }, step: 0, t: 0, hull0: hull };
+  chime(520); titleCard = { t: 4, a: 'licence exam', b: e.name, col: '#ffd872' }; toast('stop at each checkpoint within ' + Math.round(e.limit / 60) + ' minutes, with no more than ' + e.maxHull + '% body damage and no police', '#ffd872'); return true;
+}
 function stepStory(dt) {
   if (!story) { if (mode === 'play' && !job && !parcel && !lost) { storyWait -= dt; if (storyWait <= 0) { storyWait = 120; storyOffer(); } } return; }
+  if (story.def.exam) { story.t = (story.t || 0) + dt; const why = examVerdict(story.def.exam, story.t, story.hull0 - hull, wanted); if (why) { toast('exam failed: ' + EXAM_WHY[why] + '. you can try again from the phone', '#ff8a7a'); titleCard = { t: 4, a: 'exam failed', b: story.def.name, col: '#ff8a7a' }; tone(180, 0.3, 'sawtooth', 0.05); story = null; storyWait = 150; return; } }
   const st = story.def.steps[story.step], pl = storyPlace(st); if (!pl || Math.hypot(pl.x - P.x, pl.z - P.z) > 30 || Math.hypot(P.vx, P.vz) > 2.5) return;
   chime(640); toast(st.say, '#9fd0ff'); story.step++;
   if (story.step < story.def.steps.length) { setTimeout(() => { if (story) toast('next stop: ' + story.def.steps[story.step].at, '#ffd872'); }, 3600); return; }
+  if (story.def.exam) { const def = story.def; (SAVE.exams || (SAVE.exams = {}))[def.tier] = 1; money += def.pay; ST.earned += def.pay; shiftEarn += def.pay; chime(760); titleCard = { t: 4, a: 'exam passed', b: def.name + '  +$' + def.pay, col: '#7df0a0' }; story = null; storyWait = 150; badgeCheck(); saveGame(); return; }
   const def = story.def; (ST.stories || (ST.stories = [])).push(def.id); money += def.pay; ST.earned += def.pay; shiftEarn += def.pay; chime(760);
   titleCard = { t: 4, a: 'story complete', b: def.name + '  +$' + def.pay, col: '#7df0a0' }; story = null; storyWait = 150; badgeCheck(); saveGame();
 }
@@ -2833,7 +2849,7 @@ function hud(dt) {
   { const m = Math.ceil(Math.max(0, SAVE.rentT) / 60); text('rent $' + rentDue() + ' in ' + m + 'm', 296, 100, 12, SAVE.rentT < 90 ? '#ffd872' : DIM, 'right', 700); }
   if (hot && !(job && job.stage === 'drop')) { const dh = Math.hypot(hot.place.x - P.x, hot.place.z - P.z); text('hot: ' + hot.place.name + ' +20%  ' + (KPH() ? Math.round(dh / 100) / 10 + ' km' : Math.round(dh / 160.9) / 10 + ' mi') + '  ' + fmtT(hot.t), 296, lost ? 150 : 134, 12, '#ff9d5c', 'right', 700); }
   if (parcel) { const tg = parcel.stage === 'pick' ? parcel.from : parcel.to, dp = Math.hypot(tg.x - P.x, tg.z - P.z); text((parcel.stage === 'pick' ? 'collect ' + (parcel.fragile ? 'fragile ' : '') + 'parcel at ' : (parcel.fragile ? (parcel.cracked ? 'cracked parcel to ' : 'fragile parcel to ') : 'deliver parcel to ')) + tg.name + '  ' + (KPH() ? Math.round(dp / 100) / 10 + ' km' : Math.round(dp / 160.9) / 10 + ' mi') + '  ' + fmtT(parcel.t), 296, 134, 12, '#ffb347', 'right', 700); }
-  if (story) { const sp = storyPlace(story.def.steps[story.step]), dq = sp ? Math.hypot(sp.x - P.x, sp.z - P.z) : 0; text('story: ' + story.def.name + '  ' + (story.step + 1) + '/' + story.def.steps.length + ' \u2192 ' + story.def.steps[story.step].at + '  ' + (KPH() ? Math.round(dq / 100) / 10 + ' km' : Math.round(dq / 160.9) / 10 + ' mi'), 296, 168, 12, '#ffd872', 'right', 700); }
+  if (story) { const sp = storyPlace(story.def.steps[story.step]), dq = sp ? Math.hypot(sp.x - P.x, sp.z - P.z) : 0; text((story.def.exam ? 'exam ' + Math.max(0, Math.ceil(story.def.exam.limit - story.t)) + 's: ' : 'story: ') + story.def.name + '  ' + (story.step + 1) + '/' + story.def.steps.length + ' \u2192 ' + story.def.steps[story.step].at + '  ' + (KPH() ? Math.round(dq / 100) / 10 + ' km' : Math.round(dq / 160.9) / 10 + ' mi'), 296, 168, 12, '#ffd872', 'right', 700); }
   if (lost) { const dl = Math.hypot(lost.place.x - P.x, lost.place.z - P.z); text('return the ' + lost.item + ' to ' + lost.place.name + '  ' + (KPH() ? Math.round(dl / 100) / 10 + ' km' : Math.round(dl / 160.9) / 10 + ' mi') + '  ' + fmtT(lost.t), 296, 134, 12, '#ffd872', 'right', 700); }
   { const riding = job && job.stage === 'drop';            // no ratings: a fare pays more the faster it is delivered
     if (riding) { const m = fareMult(job.par / Math.max(rideT, 1)); text(fmtT(rideT) + ' of ' + fmtT(job.par) + '  ·  pays ' + m.toFixed(1) + 'x  ($' + fareFor(job, m, streak) + ')' + (streak > 0 ? '  ·  streak x' + (streak + 1) : ''), 40, 118, 15, m >= 1.5 ? '#7df0a0' : m >= 1 ? '#ffd24a' : '#ff6b61', 'left', 700); }
@@ -3189,7 +3205,7 @@ function drawPhone() {
   h += phoneTabs();
   if (pTab === 'you') {
   h += `<h3>${SAVE.nick ? SAVE.nick + ' \u00b7 cab level ' + cabLevel() : 'bank'}</h3><div class="grid"><div class="card">balance<small>${money < 0 ? 'in debt: -' : ''}$${Math.abs(money)}</small></div><div class="card">this shift<small>$${Math.round(shiftEarn)} from ${trips} fare${trips === 1 ? '' : 's'}</small></div><div class="card${SAVE.goalDay === dayKey() ? ' on' : ''}">shift goal<small>${SAVE.goalDay === dayKey() ? '\u2713 reached today' : '$' + Math.round(shiftEarn) + ' of $' + goalAmt() + ' \u00b7 pays $' + goalBonus()}</small></div><div class="card${SAVE.weekPaid === weekKey() ? ' on' : ''}">weekly goal<small>${SAVE.weekPaid === weekKey() ? '\u2713 reached this week' : '$' + Math.round(weekEarned()) + ' of $' + weekAmt() + ' \u00b7 pays $' + weekBonus() + ' \u00b7 resets Monday'}</small></div>${recapCard()}${wishCard()}<div class="card">rent<small>$${rentDue()} due in ${Math.ceil(tm / 60)} min of driving</small></div><div class="card">lifetime<small>$${Math.round(ST.earned)} earned, ${ST.fares} fares</small></div></div>`;
-  { const lc = licenceFor(ST.fares || 0); h += `<h3>licence</h3><div class="grid"><div class="card on">${lc.name}<small>${lc.note}</small></div><div class="card">${lc.next ? 'next: ' + lc.next : 'top licence'}<small>${lc.next ? lc.left + ' more fare' + (lc.left === 1 ? '' : 's') : 'all licences earned'}</small></div></div>`; }
+  { const lc = licenceFor(ST.fares || 0); h += `<h3>licence</h3><div class="grid"><div class="card on">${lc.name}<small>${lc.note}</small></div><div class="card">${lc.next ? 'next: ' + lc.next : 'top licence'}<small>${lc.next ? lc.left + ' more fare' + (lc.left === 1 ? '' : 's') : 'all licences earned'}</small></div>${[1, 2].map(t => { const e = EXAMS[t]; return examAvail(t, ST.fares || 0, SAVE.exams) ? `<button class="card" data-a="exam" data-i="${t}">take the ${e.name}<small>${e.steps.length} checkpoints, ${Math.round(e.limit / 60)} min, pays $${e.pay}</small></button>` : (SAVE.exams || {})[t] ? `<div class="card on">${e.name} \u2713<small>passed</small></div>` : ''; }).join('')}</div>`; }
   { const cr = careerRank(ST.fares || 0); h += `<h3>career rank</h3><div class="grid"><div class="card on">${cr.name}<small>${ST.fares || 0} fare${(ST.fares || 0) === 1 ? '' : 's'} done \u00b7 rank ${cr.i + 1} of ${CAREER.length}</small></div><div class="card">${cr.next ? 'next: ' + cr.next : 'top rank'}<small>${cr.next ? cr.left + ' more fare' + (cr.left === 1 ? '' : 's') + ' \u00b7 pays $20 on arrival' : 'you are a fog city legend'}</small></div></div>`; }
   { const ti = RTIERS.indexOf(st), nx = ti > 0 ? RTIERS[ti - 1] : null; h += `<h3>driver rating</h3><div class="grid"><div class="card on">${st.n}<small>${SAVE.rate.v.toFixed(2)} stars \u00b7 fares pay +${Math.round(st.bonus * 100)}%</small></div><div class="card">${nx ? 'next: ' + nx.n : 'top tier'}<small>${nx ? 'needs ' + nx.min.toFixed(2) + ' stars (' + (nx.min - SAVE.rate.v).toFixed(2) + ' to go) \u00b7 +' + Math.round(nx.bonus * 100) + '% fares' : 'you have the best fare bonus'}</small></div><div class="card${SAVE.rate.v >= 4.6 ? ' on' : ''}">VIP fares<small>${SAVE.rate.v >= 4.6 ? 'unlocked: VIP riders pay +60% and tip for calm rides' : 'unlock at top rated (4.60 stars)'}</small></div></div>`; }
   { const rg = Object.entries(SAVE.reg || {}).sort((x, y) => y[1].n - x[1].n).slice(0, 6); h += `<h3>regular riders</h3>`; if (!rg.length) h += `<div class="row"><div>no regulars yet<small>give a rider 4 stars or more three times and they will call you again (+15% fare)</small></div></div>`; for (const [nm, r] of rg) h += `<div class="row"><div>${nm}${r.n >= 3 ? ' <span class="lvl">regular</span>' : ''}<small>${r.n >= 3 ? r.n + ' great rides: calls you for a +15% fare' : r.n + ' of 3 great rides to become a regular'}</small></div><em>${'\u2605'.repeat(Math.min(5, r.n))}</em></div>`; }
@@ -3225,6 +3241,7 @@ gEl.addEventListener('click', e => {
   if (a === 'close') return closeGarage();
   if (a === 'gview') { if (i === 'show' && testBack >= 0) return; gView = i === 'show' ? 'show' : 'garage'; chime(500); drawGarage(); return; }
   if (a === 'ptab') { pTab = i; drawGarage(); return; }
+  if (a === 'exam') { if (examStart(+i)) closeGarage(); else toast('finish what you are doing first', '#ffd872'); return; }
   if (a === 'froam') { if (activity !== 2) return; if (i[0] === 't') setTime(+i.slice(1)); else { weather = +i.slice(1); setTime(timeIdx); } chime(500); drawGarage(); return; }
   if (a === 'takeoffer') { const o = offers[+i]; if (!o) return; if (job && job.stage !== 'pickup') { toast('finish the fare you are on first', '#ffd872'); return; } if (job) clearJob(); newPickup(o); offers = []; closeGarage(); return; }
   if (a === 'bkcopy') { saveGame(); const t = JSON.stringify(SAVE); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('save copied: keep it somewhere safe', '#7df0a0'), () => { prompt('Copy your save text (ctrl+c):', t); }); chime(540); return; }
