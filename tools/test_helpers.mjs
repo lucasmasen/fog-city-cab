@@ -239,3 +239,21 @@ for (const [t, d] of [[0, -1], [3, -50], [1e4, 7], [2, 123.4]]) { const a = turn
   assert.equal(farMinFor(120, 0.5), 2600, 'permit: most long hauls stay normal');
   console.log('airport run checks ok');
 }
+
+// story missions: which story is offered next
+const storySrc = grabIn('STORIES', /const STORIES = \[[\s\S]*?\n\];\n\/\/ the next story[^\n]*\nconst storyPick = [^\n]*\n/);
+const { STORIES, storyPick } = new Function(storySrc + '\nreturn { STORIES, storyPick };')();
+assert.equal(storyPick([], 3, false), null, 'too few fares: no story yet');
+assert.equal(storyPick([], 8, false).id, 'bag', 'first story unlocks at 8 fares');
+assert.equal(storyPick(['bag'], 20, false), null, 'night story waits for dark');
+assert.equal(storyPick(['bag'], 20, true).id, 'night3', 'night story offered after dark');
+assert.equal(storyPick(['bag', 'night3'], 30, false).id, 'festival');
+assert.equal(storyPick(['bag', 'night3', 'festival'], 99, true), null, 'all finished');
+assert(STORIES.every(s => s.steps.length >= 3 && s.pay > 0 && s.intro), 'every story has steps, pay and intro');
+assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids are unique');
+{ // every story stop is a real landmark
+  const block = src.match(/const PLACES = \[([\s\S]*?)\]\.map\(/)[1], names = [...block.matchAll(/\[(?:'([^']+)'|"([^"]+)"), 37\./g)].map(m => m[1] || m[2]);
+  assert(names.length > 30, 'found the landmark names');
+  for (const s of STORIES) for (const st of s.steps) assert(names.includes(st.at), 'unknown landmark in story ' + s.id + ': ' + st.at);
+  console.log('story checks ok');
+}
