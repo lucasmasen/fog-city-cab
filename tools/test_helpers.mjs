@@ -229,3 +229,13 @@ for (const [t, d] of [[0, -1], [3, -50], [1e4, 7], [2, 123.4]]) { const a = turn
   assert.equal(longHaulChance(0), 0); assert.equal(longHaulChance(39), 0); assert.equal(longHaulChance(40), 0.22);
   console.log('long haul licence checks ok');
 }
+
+{ // airport permit adds very long runs among the long hauls
+  const src = readFileSync(new URL('./game.src.html', import.meta.url), 'utf8');
+  const g = n => new RegExp('const ' + n + ' =[^\\n]*\\n').exec(src)[0];
+  const { farMinFor } = new Function(/const LICENCES[\s\S]*?\nconst licenceFor = [^\n]*\n/.exec(src)[0] + g('farMinFor') + '\nreturn { farMinFor };')();
+  assert.equal(farMinFor(119, 0.1), 2600, 'no airport runs before the permit');
+  assert.equal(farMinFor(120, 0.1), 6500, 'permit: some long hauls are airport runs');
+  assert.equal(farMinFor(120, 0.5), 2600, 'permit: most long hauls stay normal');
+  console.log('airport run checks ok');
+}
