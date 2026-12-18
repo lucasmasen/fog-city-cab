@@ -1225,11 +1225,16 @@ const BADGES = [
   { id: 'dial', n: 'dial surfer', d: 'listen to every radio station for at least 3 minutes each', f: () => RAD.slice(1).every(r => ((SAVE.radT || {})[r.name] || 0) >= 180) },
   { id: 'fog10', n: 'fog city local', d: 'finish 10 fares in thick fog', f: () => (ST.fogFares || 0) >= 10 },
 ];
+const licenceGained = (prev, fares) => { const l = licenceFor(fares); return prev >= 0 && l.i > prev ? l : null; };            // the licence just earned when the tier went up since the saved one, else null
+function licenceCheck() {            // toast once when a new licence tier is reached; saves from before this start at their current tier silently
+  const l = licenceFor(ST.fares || 0), g = licenceGained(SAVE.lic >= 0 ? SAVE.lic : -1, ST.fares || 0); SAVE.lic = l.i;
+  if (g) setTimeout(() => toast('licence earned: ' + g.name + ' - ' + g.note, '#7fd4ff'), 4500);
+}
 function rankCheck() {            // a new career rank pays $20 per rank step once; saves from before ranks existed start at their current rank without a payout
   const r = careerRank(ST.fares || 0); if (!(SAVE.rank >= 0)) { SAVE.rank = r.i; return; } if (r.i <= SAVE.rank) return;
   const pay = 20 * (r.i - SAVE.rank); SAVE.rank = r.i; money += pay; ST.earned += pay; shiftEarn += pay; setTimeout(() => toast('career rank: ' + r.name + '  +$' + pay, '#ffd24a'), 3000);
 }
-function badgeCheck() { rankCheck(); const have = SAVE.badges || (SAVE.badges = {}); let n = 0; for (const b of BADGES) if (!have[b.id] && b.f()) { have[b.id] = dayKey(); money += 25; ST.earned += 25; shiftEarn += 25; setTimeout(() => toast('badge: ' + b.n + '  +$25', '#ffd24a'), 4200 + n * 3400); n++; } }
+function badgeCheck() { rankCheck(); licenceCheck(); const have = SAVE.badges || (SAVE.badges = {}); let n = 0; for (const b of BADGES) if (!have[b.id] && b.f()) { have[b.id] = dayKey(); money += 25; ST.earned += 25; shiftEarn += 25; setTimeout(() => toast('badge: ' + b.n + '  +$25', '#ffd24a'), 4200 + n * 3400); n++; } }
 // daily play streak: the first fare of each day pays $10 per day in a row (up to 7 days); skipping a day starts over
 // per-day earnings log (last 14 days) for the phone career chart
 function noteDay(m, n1) { const dl = SAVE.days || (SAVE.days = {}), k = String(dayKey()); const e = dl[k] || (dl[k] = { m: 0, n: 0 }); e.m += m; e.n++; if (e.m > (ST.bestDay || 0)) ST.bestDay = e.m; const wt = SAVE.wk || (SAVE.wk = {}), wk = String(weekKey()); wt[wk] = (wt[wk] || 0) + m; if (n1) { const wn = SAVE.wkn || (SAVE.wkn = {}); wn[wk] = (wn[wk] || 0) + 1; } { const wks = Object.keys(wt).sort(); while (wks.length > 8) delete wt[wks.shift()]; const wn = SAVE.wkn || {}; for (const k of Object.keys(wn)) if (!(k in wt)) delete wn[k]; } const ks = Object.keys(dl).sort(); while (ks.length > 14) delete dl[ks.shift()]; }
