@@ -335,3 +335,14 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   assert.deepEqual(todBest([30, 200, 60], [3, 2, 3]), { i: 2, avg: 20 }, 'a slot with 2 fares is ignored');
   assert.deepEqual(todAvg([], undefined), [0, 0, 0]);
 }
+
+// fuel economy helper: needs 5 L and 5 km before it reports anything
+{
+  const fe = new Function(grab('fuelEcon') + '\nreturn fuelEcon;')();
+  assert.equal(fe(4, 20000, 10), null, 'under 5 L is not enough data');
+  assert.equal(fe(10, 4000, 20), null, 'under 5 km is not enough data');
+  const r = fe(10, 100000, 25);
+  assert(Math.abs(r.l100 - 10) < 1e-9, '10 L over 100 km is 10 L per 100 km');
+  assert(Math.abs(r.d100 - 25) < 1e-9, '$25 over 100 km is $25 per 100 km');
+  assert.equal(fe(10, 100000).d100, 0, 'missing spend counts as zero');
+}
