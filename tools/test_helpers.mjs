@@ -303,3 +303,14 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   assert.equal(closureRoom(cl, 0, 40, 0, -1, 2), 16, 'approaching: room to the edge minus half a car');
   assert.equal(closureRoom(cl, 0, 23, 0, -1, 2), 0, 'at the edge: stop');
   assert.equal(closureRoom(cl, 0, 10, 0, -1, 2), Infinity, 'already inside: let it leave'); }
+
+// savings account: interest is 2% rounded down, capped at $40, and never paid on nothing
+{
+  const { savInterest, savMove } = new Function(grab('savInterest') + '\n' + grab('savMove') + '\nreturn { savInterest, savMove };')();
+  assert.equal(savInterest(0), 0); assert.equal(savInterest(49), 0, '2% of 49 rounds down to nothing'); assert.equal(savInterest(50), 1);
+  assert.equal(savInterest(1000), 20); assert.equal(savInterest(100000), 40, 'interest is capped'); assert.equal(savInterest(-30), 0);
+  assert.deepEqual(savMove('dep', 250, 10), { cash: 150, sav: 110, amt: 100 }, 'a deposit moves $100');
+  { const r = savMove('dep', 42.6, 0); assert.equal(r.amt, 42, 'small cash moves whole dollars'); assert.equal(r.sav, 42); assert(Math.abs(r.cash - 0.6) < 1e-9); }
+  assert.deepEqual(savMove('dep', -50, 5), { cash: -50, sav: 5, amt: 0 }, 'no deposit while in debt');
+  assert.deepEqual(savMove('wd', 20, 75), { cash: 95, sav: 0, amt: 75 }, 'withdraw takes everything');
+}
