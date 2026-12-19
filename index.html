@@ -2915,7 +2915,7 @@ function hud(dt) {
   if (P.tf && P.tf.trb) { const bx0 = 36, bw = 138; g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(bx0, H - 36, bw, 7); g.fillStyle = boost > 0.85 ? '#ff6b61' : '#7df0a0'; g.fillRect(bx0, H - 36, bw * clamp(boost, 0, 1), 7); text('boost', bx0, H - 40, 10, DIM, 'left', 700); }
   g.restore();
   const barLow = W < 1160 || (!touchOn && W0 / 2 + Math.min(520, W - 44) * k / 2 > W0 - 400);            // the bar drops below the top buttons when it would run under them
-  if (job) {
+  if (job && mode !== 'pause') {            // the pause panel is translucent, so the destination bar would show through its stats
     const jw = Math.min(520, W - 44), jx = W / 2 - jw / 2, jy = barLow ? (touchOn ? Math.max(158, 146 / k) : 158) : 22; panel(jx, jy, jw, 78);
     const dx = job.pt.x - P.x, dz = job.pt.z - P.z, d = Math.hypot(dx, dz), an = Math.atan2(dx * -Math.cos(P.th) + dz * Math.sin(P.th), dx * Math.sin(P.th) + dz * Math.cos(P.th));
     g.save(); g.translate(jx + 42, jy + 39); g.rotate(an); g.fillStyle = (job.stage === 'pickup' || job.stage === 'boarding') ? '#35e06a' : '#ffcc4d'; g.beginPath(); g.moveTo(0, -16); g.lineTo(-11, 12); g.lineTo(0, 5); g.lineTo(11, 12); g.closePath(); g.fill(); g.restore();
@@ -2924,7 +2924,7 @@ function hud(dt) {
   }
   if (titleCard) { titleCard.t -= dt; if (titleCard.t <= 0) titleCard = null; else { const al = Math.min(1, titleCard.t, 4 - titleCard.t); g.globalAlpha = Math.max(0, al); g.fillStyle = 'rgba(10,14,20,.45)'; g.fillRect(0, H * 0.27, W, 92); text(titleCard.a, W / 2, H * 0.27 + 26, 14, DIM, 'center', 700); g.lineJoin = 'round'; g.font = `800 34px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(15,20,28,.8)'; g.lineWidth = 6; g.strokeText(titleCard.b, W / 2, H * 0.27 + 62); g.fillStyle = titleCard.col; g.fillText(titleCard.b, W / 2, H * 0.27 + 62); g.globalAlpha = 1; } }
   let ty = (barLow ? (touchOn ? Math.max(158, 146 / k) : 158) : 22) + 100; for (const t of toastQ) { g.globalAlpha = Math.min(1, t.t); const tp = TOASTS[SAVE.toastS || 0].px; g.font = `700 ${tp}px ${FONT}`; { const tw = g.measureText(t.s).width + 24; g.fillStyle = 'rgba(10,14,20,.5)'; g.beginPath(); g.roundRect(W / 2 - tw / 2, ty - tp * 0.75, tw, tp * 1.5, tp * 0.75); g.fill(); } text(t.s, W / 2, ty, tp, t.color, 'center', 700); ty += tp * 1.5 + 6; t.t -= dt; } g.globalAlpha = 1; while (toastQ.length && toastQ[0].t <= 0) toastQ.shift();
-  if (summ) { summ.t -= dt; if (summ.t <= 0) summ = null; else { const a = Math.min(1, summ.t * 2), cw = 250, cx = 22, cy = 160; g.globalAlpha = a; panel(cx, cy, cw, summ.extras ? 200 : 176);
+  if (summ) { summ.t -= dt; if (summ.t <= 0) summ = null; else if (mode !== 'pause') { const a = Math.min(1, summ.t * 2), cw = 250, cx = 22, cy = 160; g.globalAlpha = a; panel(cx, cy, cw, summ.extras ? 200 : 176);
       text(summ.kind ? summ.kind + ' fare' : 'fare complete', cx + 18, cy + 24, 13, DIM, 'left', 700); text('$' + summ.fare, cx + cw - 18, cy + 28, 28, '#7df0a0', 'right', 800); if (summ.rec) text('new best fare!', cx + cw - 18, cy + 46, 12, '#ffd24a', 'right', 800);
       text(summ.who + '  ·  ' + longDist(summ.dist), cx + 18, cy + 60, 15, INK, 'left', 600);
       text(fmtT(summ.time) + ' of ' + fmtT(summ.par) + ' allowed', cx + 18, cy + 84, 14, DIM, 'left', 600); text('avg ' + spdStr(summ.dist / Math.max(summ.time, 1)) + ' ' + (KPH() ? 'km/h' : 'mph'), cx + cw - 18, cy + 84, 13, DIM, 'right', 600);
