@@ -314,3 +314,14 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   assert.deepEqual(savMove('dep', -50, 5), { cash: -50, sav: 5, amt: 0 }, 'no deposit while in debt');
   assert.deepEqual(savMove('wd', 20, 75), { cash: 95, sav: 0, amt: 75 }, 'withdraw takes everything');
 }
+
+// cab loan: $100 borrowed means $110 owed, owed is capped at $330, repayments never exceed cash, cap or debt
+{
+  const { loanBorrow, loanPay } = new Function(grab('loanBorrow') + '\n' + grab('loanPay') + '\nreturn { loanBorrow, loanPay };')();
+  assert.deepEqual(loanBorrow(0), { amt: 100, owed: 110 }); assert.deepEqual(loanBorrow(220), { amt: 100, owed: 330 });
+  assert.deepEqual(loanBorrow(221), { amt: 0, owed: 221 }, 'over the limit: no loan'); assert.deepEqual(loanBorrow(330), { amt: 0, owed: 330 });
+  assert.deepEqual(loanPay(500, 110, 100), { amt: 100, cash: 400, owed: 10 }, 'repay is capped at $100');
+  assert.deepEqual(loanPay(30.5, 110, 100), { amt: 30, cash: 0.5, owed: 80 }, 'repay is limited by cash');
+  assert.deepEqual(loanPay(500, 40, 100), { amt: 40, cash: 460, owed: 0 }, 'never repay more than owed');
+  assert.deepEqual(loanPay(-20, 50, 100), { amt: 0, cash: -20, owed: 50 }, 'no repayment while in debt');
+}
