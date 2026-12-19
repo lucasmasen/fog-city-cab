@@ -381,3 +381,9 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   assert(run('popStep').drums.length > 50, 'synth pop has drums');
 }
 console.log('radio step checks ok');
+
+// oil service: full pull while the oil is healthy, up to 12% less once it runs thin
+{ const oilPower = new Function(grab('clamp') + '\n' + grab('oilPower') + '\nreturn oilPower;')();
+  assert.equal(oilPower(100), 1); assert.equal(oilPower(31), 1); assert.equal(oilPower(30), 1);
+  assert(Math.abs(oilPower(15) - 0.94) < 1e-12, 'half way through the thin band loses 6%');
+  assert(Math.abs(oilPower(0) - 0.88) < 1e-12, 'empty sump loses 12%'); assert(Math.abs(oilPower(-5) - 0.88) < 1e-12, 'negative oil clamps'); }
