@@ -357,3 +357,27 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   assert.equal(r.avg[1], 50); assert.equal(r.n[1], 2); assert.equal(r.n[3], 0, 'zero-money days are skipped');
   assert.equal(wb(null).best, null, 'missing save data is safe');
 }
+
+// radio stations: run each step function for 8 bars against fake note/drum recorders (no audio needed)
+{
+  const getFn = name => { const m = src.match(new RegExp('^function ' + name + '\\(n, t, bus\\) \\{[\\s\\S]*?\\n\\}$', 'm')); assert(m, name + ' not found'); return m[0]; };
+  const consts = ['LOFI', 'POP', 'JAZZ', 'DRIVE', 'HUM_CH'].map(grabBlock2).join('\n');
+  function grabBlock2(name) { const m = src.match(new RegExp('^const ' + name + ' = [\\s\\S]*?;$', 'm')); assert(m, name + ' not found'); return m[0]; }
+  const lets = 'let jzLast = 72, drLast = 0, humLast = 0;';
+  const stepNames = ['lofiStep', 'popStep', 'jazzStep', 'driveStep', 'ambientStep'];
+  const code = lets + '\n' + consts + '\n' + stepNames.map(getFn).join('\n') + '\nreturn { ' + stepNames.join(', ') + ' };';
+  const run = fn => {
+    const notes = [], drums = []; const radNote = (type, m, t, dur, v) => notes.push({ type, m, t, dur, v }), radDrum = (kind, t, v) => drums.push({ kind, t, v });
+    const steps = new Function('radNote', 'radDrum', 'mtof', code)(radNote, radDrum, m => m);
+    for (let n = 0; n < 128; n++) steps[fn](n, n * 0.25, null);
+    return { notes, drums };
+  };
+  for (const fn of ['lofiStep', 'popStep', 'jazzStep', 'driveStep', 'ambientStep']) {
+    const { notes, drums } = run(fn);
+    assert(notes.length > 20, fn + ' plays notes');
+    assert(notes.every(x => x.m > 12 && x.m < 110 && x.v > 0 && x.v < 0.5 && x.dur > 0), fn + ' notes stay in range with a sane volume and length');
+  }
+  assert.equal(run('ambientStep').drums.length, 0, 'harbor hum is drumless');
+  assert(run('popStep').drums.length > 50, 'synth pop has drums');
+}
+console.log('radio step checks ok');
