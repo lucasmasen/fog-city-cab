@@ -387,3 +387,13 @@ console.log('radio step checks ok');
   assert.equal(oilPower(100), 1); assert.equal(oilPower(31), 1); assert.equal(oilPower(30), 1);
   assert(Math.abs(oilPower(15) - 0.94) < 1e-12, 'half way through the thin band loses 6%');
   assert(Math.abs(oilPower(0) - 0.88) < 1e-12, 'empty sump loses 12%'); assert(Math.abs(oilPower(-5) - 0.88) < 1e-12, 'negative oil clamps'); }
+// night market: the landmark for a date is stable, in range, and only opens at night (time index 2)
+{
+  const { marketIdx, marketOpen } = (() => { const m = src.match(/^function mulberry\(a\) \{.*$/m); assert(m, 'mulberry not found'); return new Function(m[0] + '\n' + grab('marketIdx') + '\n' + grab('marketOpen') + '\nreturn { marketIdx, marketOpen };')(); })();
+  assert.equal(marketIdx(20261219, 40), marketIdx(20261219, 40), 'same date, same landmark');
+  const seen = new Set(); for (let d = 1; d <= 28; d++) { const i = marketIdx(20261200 + d, 40); assert(i >= 0 && i < 40, 'index in range'); seen.add(i); }
+  assert(seen.size > 8, 'landmark changes from day to day');
+  assert(marketOpen(2) && !marketOpen(0) && !marketOpen(1) && !marketOpen(3), 'open only at night');
+  assert(fareExtraMult({ market: true }) === 1.15, 'market fares pay +15%');
+  assert.deepEqual(fareExtras({ market: true }), ['night market +15%']);
+}
