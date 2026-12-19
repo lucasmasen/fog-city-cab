@@ -346,3 +346,14 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   assert(Math.abs(r.d100 - 25) < 1e-9, '$25 over 100 km is $25 per 100 km');
   assert.equal(fe(10, 100000).d100, 0, 'missing spend counts as zero');
 }
+
+// weekday earnings helper: 2026-12-14 and 2026-12-21 are mondays, 2026-12-15 is a tuesday
+{
+  const wb = new Function(grab('weekdayBest') + '\nreturn weekdayBest;')();
+  assert.equal(wb({}).best, null, 'no days, no best');
+  assert.equal(wb({ 20261214: { m: 50, n: 2 }, 20261215: { m: 90, n: 3 } }).best, null, 'one day per weekday is not enough');
+  const r = wb({ 20261214: { m: 40, n: 2 }, 20261221: { m: 60, n: 3 }, 20261215: { m: 30, n: 1 }, 20261222: { m: 20, n: 1 }, 20261216: { m: 0, n: 0 } });
+  assert.equal(r.best, 1, 'monday averages 50, tuesday 25');
+  assert.equal(r.avg[1], 50); assert.equal(r.n[1], 2); assert.equal(r.n[3], 0, 'zero-money days are skipped');
+  assert.equal(wb(null).best, null, 'missing save data is safe');
+}
