@@ -325,3 +325,13 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   assert.deepEqual(loanPay(500, 40, 100), { amt: 40, cash: 460, owed: 0 }, 'never repay more than owed');
   assert.deepEqual(loanPay(-20, 50, 100), { amt: 0, cash: -20, owed: 50 }, 'no repayment while in debt');
 }
+
+// pay by time of day: averages per slot, the best slot needs 3 fares
+{
+  const { todAvg, todBest } = new Function(grab('todAvg') + '\n' + grab('todBest') + '\nreturn { todAvg, todBest };')();
+  assert.deepEqual(todAvg([30, 0, 90], [3, 0, 4]), [10, 0, 22.5], 'empty slot averages 0, no divide by zero');
+  assert.equal(todBest([100, 50, 0], [2, 2, 0]), null, 'fewer than 3 fares in every slot: no best');
+  assert.deepEqual(todBest([30, 90, 60], [3, 3, 3]), { i: 1, avg: 30 });
+  assert.deepEqual(todBest([30, 200, 60], [3, 2, 3]), { i: 2, avg: 20 }, 'a slot with 2 fares is ignored');
+  assert.deepEqual(todAvg([], undefined), [0, 0, 0]);
+}
