@@ -35,7 +35,7 @@ Drive to the person waving, stop next to them, then take them where they want to
 | Esc | pause: career stats, volume, graphics quality, units mph or km/h with I (H on the pause screen lists every key) |
 | N | mute |
 | ` (backtick) | photo mode: hide the hud; [ and ] zoom, Enter saves a png of the view |
-| R | radio: next station, then off |
+| R | radio: in play, next station then off; on the pause screen, opens the station list (0 to 5 picks one) |
 | U | put the cab back on the road |
 
 Backing up (press S again when stopped) plays a soft reverse beep, like a delivery truck, along with the white reverse lamps. It follows the mute key.
