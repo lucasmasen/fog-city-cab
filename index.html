@@ -2915,7 +2915,7 @@ function hud(dt) {
   if (P.tf && P.tf.trb) { const bx0 = 36, bw = 138; g.fillStyle = 'rgba(246,243,230,.16)'; g.fillRect(bx0, H - 36, bw, 7); g.fillStyle = boost > 0.85 ? '#ff6b61' : '#7df0a0'; g.fillRect(bx0, H - 36, bw * clamp(boost, 0, 1), 7); text('boost', bx0, H - 40, 10, DIM, 'left', 700); }
   g.restore();
   const barLow = W < 1160 || (!touchOn && W0 / 2 + Math.min(520, W - 44) * k / 2 > W0 - 400);            // the bar drops below the top buttons when it would run under them
-  if (job && mode !== 'pause') {            // the pause panel is translucent, so the destination bar would show through its stats
+  if (job && mode !== 'pause' && !bigMap) {            // the pause panel and the big map are translucent, so the destination bar would ghost through them
     const jw = Math.min(520, W - 44), jx = W / 2 - jw / 2, jy = barLow ? (touchOn ? Math.max(158, 146 / k) : 158) : 22; panel(jx, jy, jw, 78);
     const dx = job.pt.x - P.x, dz = job.pt.z - P.z, d = Math.hypot(dx, dz), an = Math.atan2(dx * -Math.cos(P.th) + dz * Math.sin(P.th), dx * Math.sin(P.th) + dz * Math.cos(P.th));
     g.save(); g.translate(jx + 42, jy + 39); g.rotate(an); g.fillStyle = (job.stage === 'pickup' || job.stage === 'boarding') ? '#35e06a' : '#ffcc4d'; g.beginPath(); g.moveTo(0, -16); g.lineTo(-11, 12); g.lineTo(0, 5); g.lineTo(11, 12); g.closePath(); g.fill(); g.restore();
