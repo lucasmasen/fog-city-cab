@@ -397,3 +397,10 @@ console.log('radio step checks ok');
   assert(fareExtraMult({ market: true }) === 1.15, 'market fares pay +15%');
   assert.deepEqual(fareExtras({ market: true }), ['night market +15%']);
 }
+
+// shift recap line
+const shiftRecap = new Function(grab('shiftRecap') + '\nreturn shiftRecap;')();
+assert.equal(shiftRecap(120, 4, 905, 150), '$120 from 4 fares in 15 min  ($30 a fare)');
+assert.equal(shiftRecap(200, 1, 60, 150), '$200 from 1 fare in 1 min  ($200 a fare)  goal met');
+assert.equal(shiftRecap(-5, 0, 30, 150), '$0 from 0 fares in 0 min', 'no fares, no per-fare figure, never negative');
+console.log('shift recap ok');
