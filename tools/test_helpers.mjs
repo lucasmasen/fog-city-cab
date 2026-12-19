@@ -404,3 +404,12 @@ assert.equal(shiftRecap(120, 4, 905, 150), '$120 from 4 fares in 15 min  ($30 a 
 assert.equal(shiftRecap(200, 1, 60, 150), '$200 from 1 fare in 1 min  ($200 a fare)  goal met');
 assert.equal(shiftRecap(-5, 0, 30, 150), '$0 from 0 fares in 0 min', 'no fares, no per-fare figure, never negative');
 console.log('shift recap ok');
+
+// pump bill estimate
+const pumpBill = new Function(grab('pumpBill') + '\nreturn pumpBill;')();
+const prices = { fuel: 2, rep: 3, tyre: 0.9, oil: 0.6, wash: 0.15, coffee: 0.12 };
+assert.equal(pumpBill({ cap: 40, fuel: 40, hull: 100, tread: 100, oil: 100, dirt: 0, energy: 100 }, prices), 0, 'nothing to do costs nothing');
+assert(Math.abs(pumpBill({ cap: 40, fuel: 30, hull: 100, tread: 100, oil: 100, dirt: 0, energy: 100 }, prices) - 20) < 1e-9, '10 L at $2');
+assert(Math.abs(pumpBill({ cap: 40, fuel: 40, hull: 90, tread: 50, oil: 50, dirt: 40, energy: 50 }, prices) - (30 + 45 + 30 + 6 + 6)) < 1e-9, 'each item adds up');
+assert.equal(pumpBill({ cap: 40, fuel: 45, hull: 110, tread: 120, oil: 101, dirt: -5, energy: 130 }, prices), 0, 'overfull values never go negative');
+console.log('pump bill ok');
