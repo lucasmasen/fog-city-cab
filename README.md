@@ -63,6 +63,7 @@ Touch screens: touch the screen once and on-screen buttons appear while you driv
 - HUD size: on the pause screen, U (or click the label at the top right) cycles the hud between normal, large and small, handy on small or very large screens. It is saved.
 - Accessibility: on the pause screen, O cycles the size of message text (normal, large, huge) and J turns on high contrast, which gives panels a near-solid background and brightens the dim secondary text. Both are saved, and X resets them.
 - Cab nickname: at home (O), the your cab card lets you name the cab (up to 16 letters). The name shows on the hud next to the cab level and on the phone.
+- Savings account: on the phone's you tab, deposit up to $100 of cash at a time or withdraw it all. Savings earn 2% interest (at most $40) every rent day and are saved with the game.
 - Tips jar (home furniture, $280): smooth-ride tips are 10% bigger.
 - Shift goal: each shift has a cash target ($150, plus $50 per cab level up to $650) shown on the hud next to your shift earnings. Reach it and you get a bonus worth a quarter of the target, once per day. It also shows on the home screen and the phone. The hud also names your active tuning preset when it isn't the balanced one.
 - Personal bests: your best shift, best tip, longest drift and fastest courier run are remembered. Beating one shows a toast, and the phone career tab lists them in a card at the top
