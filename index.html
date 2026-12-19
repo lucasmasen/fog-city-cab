@@ -1335,10 +1335,12 @@ function nearestStation() { let b = null, bd = 1e9; for (const t of STATIONS) { 
 const fuelPrice = () => (hasFlat('card') ? 1.7 : 2) * ((nearestStation() || { st: { pf: 1 } }).st.pf || 1);            // dollars a litre at the nearest pump (a fuel card takes 15% off)
 let coffeeN = 0, coffeeCost = 0, fillL = 0, fillCost = 0, repPct = 0, repCost = 0;
 const REPAIR_BASE = 3, REPAIR_PRICE_FN = () => REPAIR_BASE * (hasFlat('ins') ? 0.6 : 1);            // dollars a percent of body, done by the pump crew while you wait; cab insurance takes 40% off
+const pumpBill = (s, pr) => Math.max(0, s.cap - s.fuel) * pr.fuel + Math.max(0, 100 - s.hull) * pr.rep + Math.max(0, 100 - s.tread) * pr.tyre + Math.max(0, 100 - s.oil) * pr.oil + Math.max(0, s.dirt) * pr.wash + Math.max(0, 100 - s.energy) * pr.coffee;            // dollars for the pump crew to top up everything at once
 let pumpWas = false;
 function stepPump(dt) {            // park by the pumps and the tank fills by itself, a few litres a second
   const n = nearestStation(), cap = tankCap(), at = n && n.d < 32 && Math.hypot(P.vx, P.vz) < 2 && P.air < 0.05;
   if (at && !pumpWas && fuel < cap - 0.5) toast(n.st.name + ': fuel $' + fuelPrice().toFixed(2) + ' a litre' + (n.st.pf < 0.96 ? ' (cheap)' : n.st.pf > 1.1 ? ' (pricey)' : ''), n.st.pf > 1.1 ? '#ffd872' : '#9fd0ff');
+  if (at && !pumpWas) { const bill = pumpBill({ cap, fuel, hull, tread, oil, dirt, energy }, { fuel: fuelPrice(), rep: REPAIR_PRICE_FN(), tyre: TYRE_PRICE, oil: OIL_PRICE, wash: WASH_PRICE, coffee: coffeePrice() }); if (bill >= 5) toast('full service here is about $' + Math.round(bill) + (bill > money ? ' and you have $' + Math.round(money) + ': the crew works down the list until your cash runs out' : ''), bill > money ? '#ffd872' : '#9fd0ff'); }
   pumpWas = !!at;
   if (at && fuel < cap - 0.05 && money >= fuelPrice()) { const l = Math.min(cap - fuel, 4 * dt, money / fuelPrice()); fuel += l; money -= l * fuelPrice(); fillL += l; fillCost += l * fuelPrice(); if (Math.floor(fillL * 4) !== Math.floor((fillL - l) * 4)) tone(300 + 140 * fuel / cap, 0.05, 'square', 0.02); }
   if (at && hull < 99.9 && money >= REPAIR_PRICE_FN()) { const r = Math.min(100 - hull, 8 * dt, money / REPAIR_PRICE_FN()); hull += r; money -= r * REPAIR_PRICE_FN(); repPct += r; repCost += r * REPAIR_PRICE_FN(); if (Math.floor(repPct * 2) !== Math.floor((repPct - r) * 2)) tone(180 + 2 * hull, 0.05, 'square', 0.02); if (hull > 60) hullWarn = Math.min(hullWarn, 0); }
