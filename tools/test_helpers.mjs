@@ -413,3 +413,11 @@ assert(Math.abs(pumpBill({ cap: 40, fuel: 30, hull: 100, tread: 100, oil: 100, d
 assert(Math.abs(pumpBill({ cap: 40, fuel: 40, hull: 90, tread: 50, oil: 50, dirt: 40, energy: 50 }, prices) - (30 + 45 + 30 + 6 + 6)) < 1e-9, 'each item adds up');
 assert.equal(pumpBill({ cap: 40, fuel: 45, hull: 110, tread: 120, oil: 101, dirt: -5, energy: 130 }, prices), 0, 'overfull values never go negative');
 console.log('pump bill ok');
+
+// tyre grip: full above 40% tread, falls linearly to 80% at bald, never below
+{ const tireGrip = new Function('let tread = 100;' + grab('tireGrip') + '\nreturn t => { tread = t; return tireGrip(); };')();
+  assert.equal(tireGrip(100), 1); assert.equal(tireGrip(41), 1); assert.equal(tireGrip(40), 1);
+  assert(Math.abs(tireGrip(20) - 0.9) < 1e-12, 'half way through the worn band loses 10%');
+  assert(Math.abs(tireGrip(0) - 0.8) < 1e-12, 'bald tyres lose 20%');
+  for (let x = 0; x <= 100; x += 5) assert(tireGrip(x) >= 0.8 && tireGrip(x) <= 1, 'grip stays 0.8 to 1');
+  console.log('tyre grip ok'); }
