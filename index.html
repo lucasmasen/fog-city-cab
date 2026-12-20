@@ -1193,6 +1193,7 @@ const todBonusFor = (idx, fares) => (TODB[idx] || 0) + (idx === 2 && licenceFor(
 const todBonus = () => todBonusFor(timeIdx, ST.fares || 0);
 // bad weather pay: rain and storms scare off other cabs, so the riders left in the wet pay extra (weather is declared further down, read at call time)
 const holiday = () => { const d = new Date(), m = d.getMonth(), n = d.getDate(); return (m === 11 && n >= 10) || (m === 0 && n <= 2); }, HOLI_PAY = 0.05;   // festive season: Dec 10 to Jan 2, riders pay a little more
+const wxTraffic = w => w === 4 ? 0.7 : w === 3 ? 0.82 : w === 2 ? 0.9 : 1;            // traffic cruising speed by weather: clear and cloudy 1, fog 0.9, rain 0.82, storm 0.7
 const wxBonus = () => weather === 4 ? 0.2 : weather === 3 ? 0.1 : weather === 2 ? 0.08 : 0, wxName = () => weather === 4 ? 'storm pay' : weather === 3 ? 'rain pay' : weather === 2 ? 'fog pay' : '';
 function restBonus() { return SAVE.rest > 0 ? (hasFlat('cof') ? 0.12 : 0.08) : 0; }            // a good night makes the first minutes of the next shift pay a little more
 const cabNick = () => { const n = (SAVE.nick || '').trim(); return n ? n : 'your cab'; }, cleanNick = t => String(t || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
@@ -1482,7 +1483,7 @@ const DBG = window.__dbg = { cross: 0, red: 0, overlap: 0 };
 function stepTraffic(dt) {
   spawnTraffic();
   for (let n = traffic.length - 1; n >= 0; n--) {
-    const c = traffic[n], e = edges[c.ei]; let target = SPEED[e.c] * c.slow;
+    const c = traffic[n], e = edges[c.ei]; let target = SPEED[e.c] * c.slow * wxTraffic(weather);            // other drivers ease off in fog, rain and storms
     const endK = c.dir > 0 ? e.b : e.a, left = e.len - c.s, sgi = nodes[endK][3], nkey = c.ei * 2 + (c.dir > 0 ? 1 : 0);
     if (c.nk !== nkey && left < 45) { c.nk = nkey; const op = inc[endK].filter(([ei, end]) => ei !== c.ei && (end === 0 || !edges[ei].o) && !(c.priv && edges[ei].mk)); if (op.length) { const q = op[Math.floor(rnd() * op.length)]; c.nei = q[0]; c.nend = q[1]; } else c.nei = -1; }            // choose the next street early, so the car can see a queue on it before turning in
     if (c.nk === nkey && c.nei >= 0) { const nd = c.nend === 0 ? 1 : -1; for (const o of traffic) if (o !== c && o.ei === c.nei && o.dir === nd && o.s < 30) { const gap = left + o.s - (o.L + c.L) / 2 + 4.4; if (gap < 9 + c.v * c.v / 7) target = Math.min(target, Math.sqrt(9 * Math.max(0, gap - 7)) + o.v * 0.5); } }
