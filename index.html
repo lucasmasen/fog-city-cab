@@ -2008,12 +2008,12 @@ const oilPower = o => o > 30 ? 1 : 0.88 + 0.12 * clamp(o, 0, 30) / 30;          
 function stepOil(dt) {
   if (testBack >= 0) return; const sp = Math.hypot(P.vx, P.vz); if (sp < 1 || P.air > 0.05) return;
   oil = Math.max(0, oil - sp * dt * 0.0007 * (1 + 0.8 * (P.thr || 0)));
-  if (oil < 8 && oilWarn < 2) { oilWarn = 2; toast('engine oil is gone: the cab is sluggish. get a service at the pumps', '#ff6b61'); } else if (oil < 25 && oilWarn < 1) { oilWarn = 1; toast('oil service is due: power is dropping', '#ffd872'); }
+  if (oil < 8 && oilWarn < 2) { oilWarn = 2; toast('engine oil is gone: the cab is sluggish. get a service at the pumps' + fuelHint().replace(/ \(.* is cheaper\)$/, ''), '#ff6b61'); } else if (oil < 25 && oilWarn < 1) { oilWarn = 1; toast('oil service is due: power is dropping' + fuelHint().replace(/ \(.* is cheaper\)$/, ''), '#ffd872'); }
 }
 function stepTread(dt) {
   if (testBack >= 0) return; const sp = Math.hypot(P.vx, P.vz); if (sp < 1 || P.air > 0.05) return;
   tread = Math.max(0, tread - sp * dt * 0.0016 * (hasFlat('rack') ? 0.7 : 1) * (1 + 3 * (P.slip || 0) + 1.5 * (P.brake || 0)));
-  if (tread < 12 && treadWarn < 2) { treadWarn = 2; toast('tyres are bald: the cab slides. fit new ones at the pumps', '#ff6b61'); } else if (tread < 30 && treadWarn < 1) { treadWarn = 1; toast('tyres are wearing thin: grip is dropping', '#ffd872'); }
+  if (tread < 12 && treadWarn < 2) { treadWarn = 2; toast('tyres are bald: the cab slides. fit new ones at the pumps' + fuelHint().replace(/ \(.* is cheaper\)$/, ''), '#ff6b61'); } else if (tread < 30 && treadWarn < 1) { treadWarn = 1; toast('tyres are wearing thin: grip is dropping' + fuelHint().replace(/ \(.* is cheaper\)$/, ''), '#ffd872'); }
 }
 let energy = typeof SAVE.energy === 'number' ? clamp(SAVE.energy, 0, 100) : 100, energyWarn = 0;            // driver energy, 100 = fresh: drains while you drive, coffee and sleep bring it back
 function stepEnergy(dt) {
