@@ -27,6 +27,7 @@ assert.deepEqual(fareExtras({ long: false, quiet: true }), ['quiet +15%'], 'fals
 assert.equal(fareExtraMult({}), 1);
 assert.equal(fareExtraMult({ work: true }), 1.14, 'work +14% is exactly 1.14');
 assert.equal(fareExtraMult({ vip: true, group: true }), 1.6 * 1.2);
+assert.equal(fareExtraMult({ errand: true }), 1.14, 'errand stop +14%'); assert.deepEqual(fareExtras({ errand: true }), ['errand +14%']);
 assert(Math.abs(fareExtraMult({ long: true, hurry: true, bags: true }) - 1.3 * 1.35 * 1.18) < 1e-12);
 // fare speed multiplier: slow rides floor at 0.5x, on-par pays 1x, faster than par cubes
 assert.equal(fareMult(0.1), 0.5); assert.equal(fareMult(0.8), 0.8); assert.equal(fareMult(1), 1);
