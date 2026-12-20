@@ -451,3 +451,13 @@ console.log('pump bill ok');
   assert.equal(oilKmLeft(25), 0, 'at the service line nothing is left'); assert.equal(oilKmLeft(5), 0, 'overdue oil never goes negative');
   assert(Math.abs(oilKmLeft(100) - 75 / 0.98) < 1e-9, 'fresh oil is about 76 km');
   assert(oilKmLeft(60) < oilKmLeft(80), 'less oil, shorter range'); }
+
+// shift pace record: needs ten minutes of driving, then dollars per hour
+{
+  const shiftPace = new Function(grab('shiftPace') + '\nreturn shiftPace;')();
+  assert.equal(shiftPace(50, 599), 0, 'under ten minutes never counts');
+  assert.equal(shiftPace(0, 3600), 0, 'no earnings no pace');
+  assert.equal(shiftPace(50, 600), 300, '$50 in ten minutes is $300 an hour');
+  assert.equal(shiftPace(100, 3600), 100);
+  console.log('shiftPace ok');
+}
