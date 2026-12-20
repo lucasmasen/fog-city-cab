@@ -3286,6 +3286,9 @@ function fuelEconCard() { const e = fuelEcon(SAVE.fuelL || 0, ST.meters || 0, SA
 const weekdayBest = days => { const t = [0, 0, 0, 0, 0, 0, 0], c = [0, 0, 0, 0, 0, 0, 0]; for (const k of Object.keys(days || {})) { const n = +k, e = days[k]; if (!e || !(e.m > 0)) continue; const w = new Date(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100).getDay(); t[w] += e.m; c[w]++; } const avg = t.map((m, i) => c[i] ? m / c[i] : 0); let best = null; for (let i = 0; i < 7; i++) if (c[i] >= 2 && (best === null || avg[i] > avg[best])) best = i; return { avg, n: c, best }; };
 // which rider personality tips best: tip as a share of the fare, needs 3 rides of a type before it counts; null when none qualify
 const bestTipper = pt => { let best = null, bp = 0; for (const k of Object.keys(pt || {})) { const e = pt[k]; if (!e || e.n < 3 || !(e.f > 0)) continue; const r = e.t / e.f; if (best === null || r > bp) { best = k; bp = r; } } return best === null ? null : { pers: best, pct: Math.round(bp * 100), n: pt[best].n }; };
+// rating trend over the saved trips (newest first): average stars of the newest half vs the older half; null under 6 trips
+const starTrend = tl => { const v = (tl || []).map(q => +q.s).filter(x => x >= 1 && x <= 5); if (v.length < 6) return null; const h = Math.floor(v.length / 2), avg = a => a.reduce((x, y) => x + y, 0) / a.length, now = avg(v.slice(0, h)), before = avg(v.slice(h)); return { now, before, diff: now - before, dir: now - before > 0.25 ? 'up' : now - before < -0.25 ? 'down' : 'steady' }; };
+function trendCard() { const tl = SAVE.trips || [], t = starTrend(tl); if (!t) return ''; const oldest = tl.slice().reverse(); return `<div class="card">rating trend<small>last ${tl.length} fares: ${t.now.toFixed(1)} stars lately vs ${t.before.toFixed(1)} before (${t.dir === 'up' ? 'climbing' : t.dir === 'down' ? 'slipping, drive smoother' : 'steady'})</small>${payBars(oldest.map(q => q.s), oldest.map(q => q.s), -1)}</div>`; }
 function tipperCard() { const b = bestTipper(SAVE.persTip); if (!b) return ''; return `<div class="card">best tippers<small>${b.pers} riders tip about ${b.pct}% of the fare over ${b.n} rides</small></div>`; }
 // which drop-off landmark pays most per fare: average of fare plus tip, needs 3 drops there before it counts; null when none qualify
 const bestDrop = dp => { let best = null, ba = 0; for (const k of Object.keys(dp || {})) { const e = dp[k]; if (!e || e.n < 3 || !(e.m > 0)) continue; const a = e.m / e.n; if (best === null || a > ba) { best = k; ba = a; } } return best === null ? null : { name: best, avg: ba, n: dp[best].n }; };
@@ -3337,6 +3340,7 @@ function drawPhone() {
   }
   if (pTab === 'trips') {
   h += `<h3>recent trips</h3>`; const tl = SAVE.trips || []; if (!tl.length) h += `<div class="row"><div>no trips yet<small>your last ten fares show up here</small></div></div>`;
+  { const tc = trendCard(); if (tc) h += `<div class="grid">${tc}</div>`; }
   for (const q of tl) h += `<div class="row"><div>${q.w} to ${q.to} <span class="lvl">${'\u2605'.repeat(q.s)}</span><small>${fmtT(q.t)}${q.k ? ' \u00b7 ' + q.k : ''}</small></div><em>$${q.m}</em></div>`;
   h += `<h3>messages</h3>`; const ms = SAVE.msgs || []; if (!ms.length) h += `<div class="row"><div>no messages yet<small>riders who loved or hated the ride text you after the drop-off</small></div></div>`;
   for (const q of ms) h += `<div class="row"><div>${q.new ? '\u25CF ' : ''}${q.w} <span class="lvl">${'\u2605'.repeat(q.s)}</span><small>"${q.t}"</small></div><em>$${q.m}</em></div>`;
