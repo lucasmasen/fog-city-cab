@@ -426,3 +426,12 @@ console.log('pump bill ok');
 { const scenicTip = new Function(grab('scenicTip') + '\nreturn scenicTip;')();
   assert.equal(scenicTip(90, 100), 1.5); assert.equal(scenicTip(70, 100), 1.1); assert.equal(scenicTip(30, 100), 0.7); assert.equal(scenicTip(0, 0), 1.5);
   console.log('scenicTip ok'); }
+
+// best tipping rider personality: 3 rides minimum, highest tip share of the fare wins
+{ const bestTipper = new Function(grab('bestTipper') + '\nreturn bestTipper;')();
+  assert.equal(bestTipper({}), null); assert.equal(bestTipper(undefined), null);
+  assert.equal(bestTipper({ chatty: { n: 2, t: 50, f: 50 } }), null, 'two rides is too few');
+  assert.equal(bestTipper({ chatty: { n: 4, t: 8, f: 40 }, quiet: { n: 3, t: 9, f: 30 } }).pers, 'quiet');
+  assert.deepEqual(bestTipper({ quiet: { n: 3, t: 9, f: 30 } }), { pers: 'quiet', pct: 30, n: 3 });
+  assert.equal(bestTipper({ odd: { n: 5, t: 5, f: 0 } }), null, 'zero fare is skipped');
+  console.log('bestTipper ok'); }
