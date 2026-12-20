@@ -478,3 +478,11 @@ console.log('pump bill ok');
   assert(wxTraffic(4) >= 0.5, 'a storm never stops traffic dead');
   console.log('wxTraffic ok');
 }
+{
+  const { AD_EVERY, AD_LINES, adPay, adLine } = new Function(grab('AD_EVERY') + '\n' + grab('adPay') + '\nreturn { AD_EVERY, AD_LINES, adPay, adLine };')();
+  assert.equal(AD_EVERY, 300); assert.equal(adPay(0), 2); assert.equal(adPay(4), 3); assert.equal(adPay(1000), 5, 'sponsor pay tops out at $5');
+  for (let n = 0; n < 40; n++) assert(adLine(n).length > 10 && adPay(n) >= adPay(Math.max(0, n - 1)));
+  assert.equal(adLine(0), adLine(AD_LINES.length), 'lines cycle');
+  assert.equal(new Set(AD_LINES).size, AD_LINES.length, 'no duplicate ads');
+  console.log('radio ads ok');
+}
