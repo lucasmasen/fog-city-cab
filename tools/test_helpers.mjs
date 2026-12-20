@@ -506,3 +506,18 @@ console.log('pump bill ok');
   for (const r of RANKS) assert(src.includes("['" + r + "',") , 'rank is a real landmark: ' + r);
   console.log('taxi rank ok');
 }
+
+// rating trend: newest half vs older half of the saved trips (newest first), needs 6 trips
+{
+  const st = new Function(grab('starTrend') + '\nreturn starTrend;')();
+  const T = a => a.map(s => ({ s }));
+  assert.equal(st(T([5, 5, 5])), null, 'under 6 trips gives no trend');
+  assert.equal(st(null), null);
+  assert.equal(st(T([5, 5, 5, 3, 3, 3])).dir, 'up', 'newest trips better than older ones');
+  assert.equal(st(T([2, 2, 2, 5, 5, 5])).dir, 'down');
+  assert.equal(st(T([4, 4, 4, 4, 4, 4])).dir, 'steady');
+  assert.equal(st(T([5, 5, 5, 3, 3, 3])).now, 5);
+  assert.equal(st([{ s: 5 }, { s: 0 }, { s: 9 }, { s: 4 }, { s: 4 }, { s: 4 }, { s: 4 }]), null, 'out of range stars are dropped, leaving 5 valid trips');
+  assert.equal(st([{ s: 5 }, { s: 5 }, { s: 0 }, { s: 9 }, { s: 4 }, { s: 4 }, { s: 4 }, { s: 4 }]).now, 14 / 3, 'bad entries do not count');
+  console.log('star trend ok');
+}
