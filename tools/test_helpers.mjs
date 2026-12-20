@@ -421,3 +421,8 @@ console.log('pump bill ok');
   assert(Math.abs(tireGrip(0) - 0.8) < 1e-12, 'bald tyres lose 20%');
   for (let x = 0; x <= 100; x += 5) assert(tireGrip(x) >= 0.8 && tireGrip(x) <= 1, 'grip stays 0.8 to 1');
   console.log('tyre grip ok'); }
+
+// scenic rider tip: easy pace wins, rushing loses
+{ const scenicTip = new Function(grab('scenicTip') + '\nreturn scenicTip;')();
+  assert.equal(scenicTip(90, 100), 1.5); assert.equal(scenicTip(70, 100), 1.1); assert.equal(scenicTip(30, 100), 0.7); assert.equal(scenicTip(0, 0), 1.5);
+  console.log('scenicTip ok'); }
