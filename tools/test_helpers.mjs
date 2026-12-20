@@ -496,3 +496,13 @@ console.log('pump bill ok');
   assert(h.includes('height:34px'), 'tallest bar is 34px'); assert(h.includes('height:17px'), 'half bar is 17px'); assert(h.includes('height:3px'), 'zero bar keeps a 3px stub');
   assert.equal((h.match(/pb top/g) || []).length, 1, 'exactly one best bar');
 }
+
+// taxi rank queue: 1 to 3 cabs ahead, a fixed number of seconds each, only busy landmarks
+{
+  const { RANKS, rankAhead, RANK_SEC } = new Function(grab('RANKS') + '\n' + grab('rankAhead').replace(/^const rankAhead/, 'const rankAhead') + '\nreturn { RANKS, rankAhead, RANK_SEC };')();
+  for (let s = 0; s < 500; s++) { const n = rankAhead(s * 7919 + 3); assert(n >= 1 && n <= 3, 'between 1 and 3 cabs ahead'); }
+  assert.equal(rankAhead(10), rankAhead(10), 'same rider, same queue'); assert.equal(RANK_SEC, 4);
+  assert.equal(new Set(RANKS).size, RANKS.length, 'no duplicate ranks');
+  for (const r of RANKS) assert(src.includes("['" + r + "',") , 'rank is a real landmark: ' + r);
+  console.log('taxi rank ok');
+}
