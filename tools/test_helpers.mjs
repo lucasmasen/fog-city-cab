@@ -435,3 +435,9 @@ console.log('pump bill ok');
   assert.deepEqual(bestTipper({ quiet: { n: 3, t: 9, f: 30 } }), { pers: 'quiet', pct: 30, n: 3 });
   assert.equal(bestTipper({ odd: { n: 5, t: 5, f: 0 } }), null, 'zero fare is skipped');
   console.log('bestTipper ok'); }
+
+// oil range to the service line (half throttle wear is 0.0007 * 1.4 percent a metre)
+{ const oilKmLeft = new Function(grab('oilKmLeft') + '\nreturn oilKmLeft;')();
+  assert.equal(oilKmLeft(25), 0, 'at the service line nothing is left'); assert.equal(oilKmLeft(5), 0, 'overdue oil never goes negative');
+  assert(Math.abs(oilKmLeft(100) - 75 / 0.98) < 1e-9, 'fresh oil is about 76 km');
+  assert(oilKmLeft(60) < oilKmLeft(80), 'less oil, shorter range'); }
