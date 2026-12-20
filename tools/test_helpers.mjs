@@ -487,3 +487,12 @@ console.log('pump bill ok');
   assert.equal(new Set(AD_LINES).size, AD_LINES.length, 'no duplicate ads');
   console.log('radio ads ok');
 }
+
+// pay bars chart helper: tallest bar 34px, best one lit, empty data gives nothing
+{
+  const pb = new Function(grab('payBars') + '\nreturn payBars;')();
+  assert.equal(pb([0, 0], ['a', 'b'], -1), '', 'no pay, no chart');
+  const h = pb([10, 20, 0], ['a', 'b', 'c'], 1);
+  assert(h.includes('height:34px'), 'tallest bar is 34px'); assert(h.includes('height:17px'), 'half bar is 17px'); assert(h.includes('height:3px'), 'zero bar keeps a 3px stub');
+  assert.equal((h.match(/pb top/g) || []).length, 1, 'exactly one best bar');
+}
