@@ -471,3 +471,10 @@ console.log('pump bill ok');
   assert.equal(keyStripAlpha(10, true), 0, 'tips off hides the strip');
   console.log('keyStripAlpha ok');
 }
+{
+  const wxTraffic = new Function(grab('wxTraffic') + '\nreturn wxTraffic;')();
+  assert.equal(wxTraffic(0), 1); assert.equal(wxTraffic(1), 1, 'cloud does not slow traffic');
+  assert(wxTraffic(2) > wxTraffic(3) && wxTraffic(3) > wxTraffic(4), 'worse weather, slower cars');
+  assert(wxTraffic(4) >= 0.5, 'a storm never stops traffic dead');
+  console.log('wxTraffic ok');
+}
