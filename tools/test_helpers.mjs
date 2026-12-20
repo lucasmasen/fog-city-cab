@@ -461,3 +461,13 @@ console.log('pump bill ok');
   assert.equal(shiftPace(100, 3600), 100);
   console.log('shiftPace ok');
 }
+
+// key hint strip fades after two minutes of play and disappears when tips are off
+{
+  const keyStripAlpha = new Function(grab('keyStripAlpha') + '\nreturn keyStripAlpha;')();
+  assert.equal(keyStripAlpha(0, false), 1); assert.equal(keyStripAlpha(120, false), 1, 'full for two minutes');
+  assert(keyStripAlpha(150, false) < 1 && keyStripAlpha(150, false) > 0.4, 'eases down after');
+  assert.equal(keyStripAlpha(1000, false), 0.4, 'never fully gone while tips are on');
+  assert.equal(keyStripAlpha(10, true), 0, 'tips off hides the strip');
+  console.log('keyStripAlpha ok');
+}
