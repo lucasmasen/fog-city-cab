@@ -358,6 +358,16 @@ assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids ar
   assert.equal(wb(null).best, null, 'missing save data is safe');
 }
 
+// best drop-off spot helper: needs 3 drops at a place, picks the highest average pay
+{
+  const bd = new Function(grab('bestDrop') + '\nreturn bestDrop;')();
+  assert.equal(bd({}), null, 'no drops, no best');
+  assert.equal(bd({ a: { n: 2, m: 100 } }), null, 'two drops is not enough');
+  const r = bd({ a: { n: 3, m: 30 }, b: { n: 4, m: 60 }, c: { n: 2, m: 500 }, d: { n: 3, m: 0 } });
+  assert.equal(r.name, 'b'); assert.equal(r.avg, 15); assert.equal(r.n, 4);
+  assert.equal(bd(null), null, 'missing save data is safe');
+}
+
 // radio stations: run each step function for 8 bars against fake note/drum recorders (no audio needed)
 {
   const getFn = name => { const m = src.match(new RegExp('^function ' + name + '\\(n, t, bus\\) \\{[\\s\\S]*?\\n\\}$', 'm')); assert(m, name + ' not found'); return m[0]; };
