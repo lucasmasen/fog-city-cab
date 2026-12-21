@@ -31,7 +31,7 @@ assert.equal(fareExtraMult({ errand: true }), 1.14, 'errand stop +14%'); assert.
 assert(Math.abs(fareExtraMult({ long: true, hurry: true, bags: true }) - 1.3 * 1.35 * 1.18) < 1e-12);
 // fare speed multiplier: slow rides floor at 0.5x, on-par pays 1x, faster than par cubes
 assert.equal(fareMult(0.1), 0.5); assert.equal(fareMult(0.8), 0.8); assert.equal(fareMult(1), 1);
-assert.equal(fareMult(2), 8); assert(fareMult(1.5) > fareMult(1.2), 'faster never pays less');
+assert.equal(fareMult(2), 8); assert.equal(fareMult(500), 8, 'multiplier is capped'); assert(fareMult(1.5) > fareMult(1.2), 'faster never pays less');
 // stars: calm and fast earns 5, rough and slow earns 1, always 1 to 5
 assert.equal(rideStars(1, 1.5), 5); assert.equal(rideStars(0, 0.5), 1); assert.equal(rideStars(0.5, 1), 3);
 for (let c = 0; c <= 1; c += 0.1) for (const m of [0.5, 1, 3, 50]) { const r = rideStars(c, m); assert(r >= 1 && r <= 5 && Number.isInteger(r)); }
