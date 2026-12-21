@@ -2910,7 +2910,7 @@ function photoSpot() {            // a picture taken within 140 m of a landmark:
   let best = null, bd = 140; for (const q of PLACES) { const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < bd) { bd = d; best = q; } } if (!best) return;
   const ph = SAVE.photos || (SAVE.photos = {}); if (ph[best.name]) { photoMsg += '  (' + best.name + ' again)'; return; } ph[best.name] = 1; money += 20; ST.earned += 20; photoMsg += '  ' + best.name + ': first photo, +$20'; saveGame(); }
 function hud(dt) {
-  DIM = SAVE.hiCon ? '#f6f3e6' : DIM0; const W0 = hudC.width, H0 = hudC.height, k = clamp(Math.min(W0 / 1100, H0 / 760) * HUDS[SAVE.hudS || 0].m, touchOn && innerHeight > innerWidth * 1.1 ? 0.62 : 0.5, 1.5), W = W0 / k, H = H0 / k; hudK = k; hits = [];
+  DIM = SAVE.hiCon ? '#f6f3e6' : DIM0; const W0 = hudC.width, H0 = hudC.height, k = clamp(Math.min(W0 / 1100, H0 / 760) * HUDS[SAVE.hudS || 0].m, (touchOn || innerWidth < 760) && innerHeight > innerWidth * 1.1 ? 0.62 : 0.5, 1.5), W = W0 / k, H = H0 / k; hudK = k; hits = [];
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W0, H0); g.setTransform(k, 0, 0, k, 0, 0);
   { const sv = mode === 'play' && !photo ? 'visible' : 'hidden'; if (touchEl.style.visibility !== sv) touchEl.style.visibility = sv; }            // touch buttons only while driving
   if (photo && mode !== 'play') photo = false;
