@@ -521,3 +521,14 @@ console.log('pump bill ok');
   assert.equal(st([{ s: 5 }, { s: 5 }, { s: 0 }, { s: 9 }, { s: 4 }, { s: 4 }, { s: 4 }, { s: 4 }]).now, 14 / 3, 'bad entries do not count');
   console.log('star trend ok');
 }
+
+// bridge tolls: empty cab pays (capped at cash), rider aboard covers it, unknown bridges are free
+{
+  const { bridgeToll } = new Function(grab('BRIDGE_TOLL') + '\n' + grab('bridgeToll') + '\nreturn { bridgeToll };')();
+  assert.deepEqual(bridgeToll('golden gate', false, 50), { cost: 4, rider: false, short: false });
+  assert.deepEqual(bridgeToll('bay bridge', false, 50), { cost: 3, rider: false, short: false });
+  assert.deepEqual(bridgeToll('golden gate', true, 50), { cost: 0, rider: true, short: false }, 'rider pays');
+  assert.deepEqual(bridgeToll('golden gate', false, 2.7), { cost: 2, rider: false, short: true }, 'capped at cash');
+  assert.deepEqual(bridgeToll('golden gate', false, 0), { cost: 0, rider: false, short: true });
+  assert.deepEqual(bridgeToll('nowhere', false, 50), { cost: 0, rider: false, short: false });
+}
