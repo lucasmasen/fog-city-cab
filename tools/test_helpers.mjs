@@ -531,4 +531,7 @@ console.log('pump bill ok');
   assert.deepEqual(bridgeToll('golden gate', false, 2.7), { cost: 2, rider: false, short: true }, 'capped at cash');
   assert.deepEqual(bridgeToll('golden gate', false, 0), { cost: 0, rider: false, short: true });
   assert.deepEqual(bridgeToll('nowhere', false, 50), { cost: 0, rider: false, short: false });
+  assert.deepEqual(bridgeToll('golden gate', false, 50, 3), { cost: 0, rider: false, short: false, pass: true }, 'pass covers an empty crossing');
+  assert.deepEqual(bridgeToll('golden gate', true, 50, 3), { cost: 0, rider: true, short: false }, 'rider still pays, pass kept');
+  assert.deepEqual(bridgeToll('golden gate', false, 50, 0), { cost: 4, rider: false, short: false }, 'empty pass pays toll');
 }
