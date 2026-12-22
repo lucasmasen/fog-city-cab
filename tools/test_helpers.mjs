@@ -558,3 +558,11 @@ console.log('pump bill ok');
   assert.equal(nyeShow(new Date(2026, 11, 30), 2), false, 'dec 30 night');
   assert.equal(nyeShow(new Date(2027, 0, 2), 2), false, 'jan 2 night');
 }
+// celebrating riders: a honk near the drop-off lifts the tip, no honk lowers it, and the +10% tag matches
+{
+  const { partyTip, partyNear } = new Function(grab('partyTip') + '\n' + grab('partyNear') + '\nreturn { partyTip, partyNear };')();
+  assert.equal(partyTip(true), 1.5); assert.equal(partyTip(false), 0.8);
+  assert(partyNear(59, 'drop')); assert(!partyNear(61, 'drop')); assert(!partyNear(10, 'pickup'), 'only counts while riding to the drop-off');
+  assert.deepEqual(fareExtras({ party: true }), ['celebrating +10%']); assert(Math.abs(fareExtraMult({ party: true }) - 1.1) < 1e-9);
+  console.log('celebrating rider checks ok');
+}
