@@ -187,6 +187,7 @@ none
 2026-12-18 22h Pacific: fuel economy card on the phone career tab (L and $ per 100 km, tested helper; build, node tests and module parse only, no browser; quota 12, stopped short: remaining items need hands-on play, no padding). issue #141 opened; PR #142 opened and merged via gh api.
 2026-12-19 19h Pacific: oil service range on the phone cab card (~km to the 25% service line, oilKmLeft helper with node checks; build, node tests and module parse only, no browser). 1 feature commit plus this log (quota 10, stopped short: remaining items need hands-on play or a real browser, no padding). issue #177 opened; PR #178 opened and merged via gh api.
 2026-12-20 18h Pacific: no build this hour (quota 10, stopped short): checked daily goal, weekly goal, lost items, parcel runs, quiet rides, taxi ranks and rating trends, all already built; what is left needs hands-on play on a real machine, so no padding. 1 commit (this log), no issues or PRs opened.
+2026-12-21 17h Pacific: no build this hour (quota 12, stopped short): index.html rebuilds identical, module script parses, node helper tests and riders check pass; tyre grip, oil, dirt, energy and tolls already built, remaining roadmap items need hands-on play on a real machine, no padding. 1 commit (this log). no issues or PRs.
 
 ## waiting on lucas
 - 2026-12-15: gh auth status reports the token invalid, but `gh api` rest calls work, so issues and PRs are done through gh api. gh pr and gh issue porcelain do not work here.
