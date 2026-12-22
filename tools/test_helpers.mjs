@@ -539,6 +539,12 @@ console.log('pump bill ok');
 // new year's eve fireworks only on the night of Dec 31 and Jan 1, never by day or on other dates
 {
   const nyeShow = new Function(grab('nyeShow') + '\nreturn nyeShow;')();
+  const holiLit = new Function(grab('holiLit') + '\nreturn holiLit;')();
+  assert.equal(holiLit(new Date(2026, 11, 22), 2), true, 'dec 22 night');
+  assert.equal(holiLit(new Date(2026, 11, 22), 0), false, 'daytime has no bulbs');
+  assert.equal(holiLit(new Date(2026, 11, 9), 2), false, 'before dec 10');
+  assert.equal(holiLit(new Date(2027, 0, 2), 1), true, 'jan 2 sunset');
+  assert.equal(holiLit(new Date(2027, 0, 3), 1), false, 'after jan 2');
   assert.equal(nyeShow(new Date(2026, 11, 31), 2), true, 'dec 31 night');
   assert.equal(nyeShow(new Date(2027, 0, 1), 2), true, 'jan 1 night');
   assert.equal(nyeShow(new Date(2026, 11, 31), 0), false, 'dec 31 by day');
