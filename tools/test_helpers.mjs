@@ -535,3 +535,13 @@ console.log('pump bill ok');
   assert.deepEqual(bridgeToll('golden gate', true, 50, 3), { cost: 0, rider: true, short: false }, 'rider still pays, pass kept');
   assert.deepEqual(bridgeToll('golden gate', false, 50, 0), { cost: 4, rider: false, short: false }, 'empty pass pays toll');
 }
+
+// new year's eve fireworks only on the night of Dec 31 and Jan 1, never by day or on other dates
+{
+  const nyeShow = new Function(grab('nyeShow') + '\nreturn nyeShow;')();
+  assert.equal(nyeShow(new Date(2026, 11, 31), 2), true, 'dec 31 night');
+  assert.equal(nyeShow(new Date(2027, 0, 1), 2), true, 'jan 1 night');
+  assert.equal(nyeShow(new Date(2026, 11, 31), 0), false, 'dec 31 by day');
+  assert.equal(nyeShow(new Date(2026, 11, 30), 2), false, 'dec 30 night');
+  assert.equal(nyeShow(new Date(2027, 0, 2), 2), false, 'jan 2 night');
+}
