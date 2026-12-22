@@ -124,12 +124,16 @@ assert.equal(wishPct(-50, 600), 0); assert.equal(wishPct(10, 0), 1);
 // nervous rider tip: x1.4 with no scares, 0.9 after one close call, 0.5 after more; the fare tag and pay bonus come from FARE_EXTRAS
 const nervousTip = new Function(grab('nervousTip') + '\nreturn nervousTip;')();
 assert.equal(nervousTip(0), 1.4); assert.equal(nervousTip(undefined), 1.4); assert.equal(nervousTip(1), 0.9); assert.equal(nervousTip(2), 0.5); assert.equal(nervousTip(9), 0.5);
+const talkTip = new Function(grab('talkTip') + '\nreturn talkTip;')();
+assert.equal(talkTip(3, 3), 1.5); assert.equal(talkTip(2, 3), 1.2); assert.equal(talkTip(1, 3), 0.9); assert.equal(talkTip(0, 3), 0.6); assert.equal(talkTip(0, 0), 1, 'no questions asked, no change');
 assert.deepEqual(fareExtras({ nervous: true }), ['nervous +12%']); assert(Math.abs(fareExtraMult({ nervous: true }) - 1.12) < 1e-9);
 console.log('nervous rider checks ok');
 
 // thrill rider: +12% pay from FARE_EXTRAS, tip x1.5 after a drift on the ride, x0.9 without one
 assert.deepEqual(fareExtras({ thrill: true }), ['thrill +12%']); assert(Math.abs(fareExtraMult({ thrill: true }) - 1.12) < 1e-9);
 console.log('thrill rider fare tag checks ok');
+assert.deepEqual(fareExtras({ talkative: true }), ['talkative +10%']); assert(Math.abs(fareExtraMult({ talkative: true }) - 1.1) < 1e-9);
+console.log('talkative rider fare tag checks ok');
 // job tip multiplier (pulled out of the drop-off code): plain rides keep 1, each rider type tips by its own rule
 const jobTipMult = new Function(grab('jobTipMult') + '\nreturn jobTipMult;')();
 assert.equal(jobTipMult({}, 0.5, false, false, 1), 1, 'plain ride');
@@ -156,6 +160,9 @@ const seq = vals => { let i = 0; return () => vals[i++ % vals.length]; };
   const m = { par: 1 }; assert.equal(rollJobKind(m, seq([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.01, 0.99]), 3, 4), 'music'); assert.equal(m.music, 1 + Math.floor(0.99 * 3), 'music picks a station but never the off slot'); assert.equal(m.tune, 0);
   const t = { par: 1 }; assert.equal(rollJobKind(t, seq([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.01]), 3, 4), 'thrill'); assert.equal(t.slid, 0);
   const odds = JOB_ROLLS.map(r => r.p); assert(odds.every(p => p > 0 && p < 0.2), 'each type stays rare');
+}
+{
+  const k = { par: 100 }; assert.equal(rollJobKind(k, seq([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.01]), 3, 4), 'talkative'); assert.equal(k.nAsk, 0); assert.equal(k.nAns, 0); assert(Math.abs(k.par - 106) < 1e-9);
 }
 console.log('job roll ok');
 
