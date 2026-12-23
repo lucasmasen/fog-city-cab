@@ -586,3 +586,15 @@ console.log('pump bill ok');
     assert.deepEqual(fareExtras({ stickler: true }), ['stickler +10%']); assert(Math.abs(fareExtraMult({ stickler: true }) - 1.1) < 1e-9); }
   console.log('celebrating rider checks ok');
 }
+{ // every special rider type that can roll must show a fare tag, pay its bonus and have a row in the phone rider guide
+  const guideName = { pet: 'dog', work: 'business', vip: 'VIP', long: 'long haul', bags: 'heavy bags' };
+  for (const r of JOB_ROLLS) {
+    if (r.k !== 'gentle' && r.k !== 'music') {   // gentle pays through a double tip; music's bonus is applied in fareFor while their station plays
+      const tags = fareExtras({ [r.k]: true });
+      assert(tags.length === 1 && /\+\d+%$/.test(tags[0]), 'no fare tag for rider type ' + r.k);
+      assert(fareExtraMult({ [r.k]: true }) > 1, 'no pay bonus for rider type ' + r.k);
+    }
+    assert(src.includes("  ['" + (guideName[r.k] || r.k) + "', '"), 'no rider guide row for ' + r.k);
+  }
+  console.log('rider types all have tag, bonus and guide row ok');
+}
