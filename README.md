@@ -111,7 +111,14 @@ Tourist tours: about one rider in six is a tourist who wants a landmark stop fir
 - Business rider fares: someone on a work call wants quiet. Switch the radio off (R) for most of the ride and the fare pays 14% more with a 30% bigger tip; leave the music on and the tip drops by 30%. Shown on the hud, counted in the career tab and in a daily challenge.
 - Nervous riders: about one fare in ten is a nervous rider (+12% fare). Every close call with traffic during the ride scares them: no scares gives a x1.4 tip, one scare x0.9, more x0.5. A daily challenge asks for scare-free nervous rides.
 - Thrill riders: about one fare in ten wants excitement (+12% fare). Hold a drift with the handbrake during the ride and they tip x1.5; a flat ride tips x0.9. A daily challenge asks for a few of them.
-- Rider guide: the last phone tab explains every rider type (regulars, VIP, group, long haul, tour, hurry, gentle, quiet, heavy bags, dog, music lover, business, sleepy, carsick, nervous, thrill, booked): the pay bonus, what to do for a tip, and how many of each you have finished.
+- Scenic riders (+10%): they want to enjoy the view. Stay under about 45 km/h for most of the ride for a x1.5 tip; rushing tips x0.7.
+- Celebrating riders (+10%): honk the horn (E) in the last 60 m of the ride for a x1.5 tip; no honk tips x0.8.
+- Punctual riders (+10%): finish within 15% of the estimated time for a x1.5 tip; rushing or crawling tips x0.9.
+- Eco riders (+10%): keep the pedal on the floor for under a fifth of the ride for a x1.5 tip; a lead foot tips x0.7.
+- Fussy riders (+10%): keep the cab body free of any hit all ride for a x1.5 tip; one scrape tips x0.6.
+- Stickler riders (+10%): stay under the posted speed limit all ride for a x1.5 tip; speeding for more than three seconds tips x0.7. They only appear with the speed warning on.
+- Talkative riders (+10%): they ask up to three small-talk questions; answer each with 1 for a x1.5 tip, ignore them and it tips x0.6.
+- Rider guide: the last phone tab explains every rider type (regulars, VIP, group, long haul, tour, hurry, gentle, quiet, heavy bags, dog, music lover, business, sleepy, carsick, nervous, thrill, scenic, celebrating, punctual, eco, fussy, stickler, talkative, booked): the pay bonus, what to do for a tip, and how many of each you have finished.
 - Fare offers: the phone's fare offers tab lists three nearby riders with their distance. Take one and you head to that rider next. Booked fares pay 10% more than a rider who flags you down, and there is a daily challenge for them. Ask for new offers any time.
 - Gentle rides: some riders ask for a smooth trip. Keep it calm for double tips; a rough ride earns no tip at all.
 - Long hauls: about one rider in five wants a trip right across the city. The toast says so, and the fare pays 30% more.
