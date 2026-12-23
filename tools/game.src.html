@@ -2071,7 +2071,7 @@ const fussTip = dinged => dinged ? 0.6 : 1.5;   // a fussy rider tips x1.5 if th
 const puncTip = (t, par) => t >= par * 0.85 && t <= par * 1.15 ? 1.5 : 0.9;   // a punctual rider tips x1.5 if the ride takes within 15% of the estimated time, x0.9 if you rush or crawl
 const talkTip = (ans, asks) => asks ? (ans >= asks ? 1.5 : ans / asks >= 0.6 ? 1.2 : ans ? 0.9 : 0.6) : 1;   // tip multiplier for a talkative rider: how many of their questions got an answer
 const nervousTip = scares => scares ? (scares === 1 ? 0.9 : 0.5) : 1.4;   // tip multiplier for a nervous rider: none, one, or more close calls on the ride
-// one roll per fare, in this order: the first type that hits wins (plain rides are what is left). p is the chance, par scales the clock
+// special rider types: p is the weight of each type in the pick (see rollJobKind), par scales the clock
 const JOB_ROLLS = [
   { k: 'hurry', p: 0.14, par: 0.72 },
   { k: 'gentle', p: 0.14, par: 1.15 },
@@ -2094,16 +2094,17 @@ const JOB_ROLLS = [
   { k: 'fussy', p: 0.1, par: 1.05, init: { dinged: false } },
   { k: 'stickler', p: 0.1, par: 1.1, ok: (rate, noLimit) => !noLimit },   // needs the speed limit warning on, or there is nothing to follow
 ];
+const SPECIAL_CHANCE = 0.5;   // share of fares that get a special rider type; the rest are plain rides (before this, the 20 rolls in a row made about 91% of rides special)
 function rollJobKind(job, rnd, rate, nRadio, noLimit) {
-  for (const r of JOB_ROLLS) {
-    if ((r.ok && !r.ok(rate, noLimit)) || !(rnd() < r.p)) continue;
-    job[r.k] = r.k === 'music' ? 1 + Math.floor(rnd() * (nRadio - 1)) : true;
-    if (r.k === 'music') job.tune = 0;
-    if (r.init) Object.assign(job, r.init);
-    job.par *= r.par;
-    return r.k;
-  }
-  return '';
+  if (!(rnd() < SPECIAL_CHANCE)) return '';
+  const ok = JOB_ROLLS.filter(r => !r.ok || r.ok(rate, noLimit)), tot = ok.reduce((a, r) => a + r.p, 0);
+  let x = rnd() * tot, r = ok[ok.length - 1];
+  for (const c of ok) { if (x < c.p) { r = c; break; } x -= c.p; }   // one weighted pick among the types that can apply
+  job[r.k] = r.k === 'music' ? 1 + Math.floor(rnd() * (nRadio - 1)) : true;
+  if (r.k === 'music') job.tune = 0;
+  if (r.init) Object.assign(job, r.init);
+  job.par *= r.par;
+  return r.k;
 }
 const FARE_EXTRAS = [['airport', 'airport run', 10], ['long', 'long haul', 30], ['tourFare', 'tour', 25], ['errand', 'errand', 14], ['rank', 'taxi rank', 8], ['hurry', 'hurry', 35], ['vip', 'vip', 60], ['group', 'group', 20], ['quiet', 'quiet', 15], ['bags', 'bags', 18], ['pet', 'dog', 12], ['work', 'work', 14], ['sleepy', 'sleepy', 10], ['carsick', 'carsick', 10], ['nervous', 'nervous', 12], ['thrill', 'thrill', 12], ['scenic', 'scenic', 10], ['talkative', 'talkative', 10], ['party', 'celebrating', 10], ['stickler', 'stickler', 10], ['punctual', 'punctual', 10], ['fussy', 'fussy', 10], ['eco', 'eco', 10], ['regular', 'regular', 15], ['booked', 'booked', 10], ['market', 'night market', 15]];
 const fareExtras = j => FARE_EXTRAS.filter(e => j[e[0]]).map(e => e[1] + ' +' + e[2] + '%');
