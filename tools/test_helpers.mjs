@@ -564,6 +564,9 @@ console.log('pump bill ok');
   assert.equal(partyTip(true), 1.5); assert.equal(partyTip(false), 0.8);
   assert(partyNear(59, 'drop')); assert(!partyNear(61, 'drop')); assert(!partyNear(10, 'pickup'), 'only counts while riding to the drop-off');
   assert.deepEqual(fareExtras({ party: true }), ['celebrating +10%']); assert(Math.abs(fareExtraMult({ party: true }) - 1.1) < 1e-9);
+  { const { puncTip } = new Function(grab('puncTip') + '\nreturn { puncTip };')();
+    assert.equal(puncTip(100, 100), 1.5); assert.equal(puncTip(86, 100), 1.5); assert.equal(puncTip(114, 100), 1.5); assert.equal(puncTip(80, 100), 0.9); assert.equal(puncTip(130, 100), 0.9);
+    assert.deepEqual(fareExtras({ punctual: true }), ['punctual +10%']); assert(Math.abs(fareExtraMult({ punctual: true }) - 1.1) < 1e-9); }
   { const { stickTip } = new Function(grab('stickTip') + '\nreturn { stickTip };')();
     assert.equal(stickTip(false), 1.5); assert.equal(stickTip(true), 0.7);
     { const o = { par: 1 }, w = JOB_ROLLS.slice(0, JOB_ROLLS.findIndex(r => r.k === 'stickler')).filter(r => !r.ok || r.ok(3, false)).length; const seqv = [...Array(w).fill(0.5), 0.01]; let i = 0; const rn = () => seqv[i++] ?? 0.5; assert.equal(rollJobKind(o, rn, 3, 4, false), 'stickler'); i = 0; assert.equal(rollJobKind({ par: 1 }, rn, 3, 4, true), '', 'no stickler when the speed limit warning is off'); }
