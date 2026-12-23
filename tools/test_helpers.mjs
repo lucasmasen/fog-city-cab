@@ -7,7 +7,7 @@ const grabBlock = name => { const m = src.match(new RegExp('^const ' + name + ' 
 const grabIn = (name, re) => { const m = src.match(re); assert(m, name + ' not found'); return m[0]; };
 const fareMultSrc = grabIn('fareMult', /const fareMult = r => [^;]*;/);
 const make = new Function(fareMultSrc + '\n' + grab('rideStars') + '\n' + grab('fmtT') + '\n' + grab('RTIERS') + '\n' + grab('weekKeyOf') + '\n' + grab('clamp') + '\n' + grab('wishPct') + '\n' + grab('turnAng') + '\n' + grab('CAREER') + '\n' + grab('careerRank') + '\n' + grabBlock('FARE_EXTRAS') + '\n' + grab('fareExtras') + '\n' + grab('fareExtraMult') + '\nreturn { turnAng, orbitPos, wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS };');
-const rollSrc = grabIn('rollJobKind', /\/\/ one roll per fare[\s\S]*?\nfunction rollJobKind[\s\S]*?\n}\n/);
+const rollSrc = grabIn('rollJobKind', /\/\/ special rider types[\s\S]*?\nfunction rollJobKind[\s\S]*?\n}\n/);
 const { rollJobKind, JOB_ROLLS } = new Function(rollSrc + '\nreturn { rollJobKind, JOB_ROLLS };')();
 const { turnAng, orbitPos, wishPct, CAREER, careerRank, weekKeyOf, clamp, fareExtras, fareExtraMult, fareMult, rideStars, fmtT, RTIERS } = make();
 
@@ -149,20 +149,28 @@ assert.equal(jobTipMult({ nervous: true }, 1, 0, 0, 0.9), 0.9); assert.equal(job
 assert(Math.abs(jobTipMult({ vip: true, bags: true, pet: true }, 0.9, 0, 0, 1) - 1.5 * 1.4 * 1.3) < 1e-9, 'flags multiply');
 console.log('job tip multiplier checks ok');
 
-// fare type roll: first hit in table order wins, odds and clock changes come from the table
+// fare type roll: one gate for special rides, then one weighted pick among the types that apply
 const seq = vals => { let i = 0; return () => vals[i++ % vals.length]; };
+// the random number that makes the weighted pick land on type k (after the gate): cumulative weights, midpoint of k's slice
+const pickFor = (k, rate = 5, noLimit = false) => { const ok = JOB_ROLLS.filter(r => !r.ok || r.ok(rate, noLimit)), tot = ok.reduce((a, r) => a + r.p, 0); let c = 0; for (const r of ok) { if (r.k === k) return (c + r.p / 2) / tot; c += r.p; } throw new Error('type not eligible ' + k); };
 {
-  const j = { par: 100 }; assert.equal(rollJobKind(j, seq([0.99]), 5, 4), '', 'all misses is a plain ride'); assert.equal(j.par, 100);
-  const h = { par: 100 }; assert.equal(rollJobKind(h, seq([0.01]), 5, 4), 'hurry', 'first type hits first'); assert(h.hurry && !h.gentle); assert(Math.abs(h.par - 72) < 1e-9);
-  const g = { par: 100 }; assert.equal(rollJobKind(g, seq([0.2, 0.1]), 5, 4), 'gentle', 'misses hurry then hits gentle'); assert(g.gentle && !g.hurry);
-  assert.equal(rollJobKind({ par: 1 }, seq([0.2, 0.2, 0.01]), 4.5, 4), 'group', 'vip is skipped without rolling below 4.6 stars');
-  assert.equal(rollJobKind({ par: 1 }, seq([0.2, 0.2, 0.01]), 4.8, 4), 'vip', 'vip rolls at 4.6 stars and up');
-  const m = { par: 1 }; assert.equal(rollJobKind(m, seq([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.01, 0.99]), 3, 4), 'music'); assert.equal(m.music, 1 + Math.floor(0.99 * 3), 'music picks a station but never the off slot'); assert.equal(m.tune, 0);
-  const t = { par: 1 }; assert.equal(rollJobKind(t, seq([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.01]), 3, 4), 'thrill'); assert.equal(t.slid, 0);
+  const j = { par: 100 }; assert.equal(rollJobKind(j, seq([0.99]), 5, 4), '', 'missing the gate is a plain ride'); assert.equal(j.par, 100);
+  const h = { par: 100 }; assert.equal(rollJobKind(h, seq([0.01, pickFor('hurry')]), 5, 4), 'hurry'); assert(h.hurry && !h.gentle); assert(Math.abs(h.par - 72) < 1e-9);
+  const g = { par: 100 }; assert.equal(rollJobKind(g, seq([0.01, pickFor('gentle')]), 5, 4), 'gentle'); assert(g.gentle && !g.hurry);
+  assert.equal(rollJobKind({ par: 1 }, seq([0.01, pickFor('group', 4.5)]), 4.5, 4), 'group');
+  assert.equal(rollJobKind({ par: 1 }, seq([0.01, pickFor('vip', 4.8)]), 4.8, 4), 'vip', 'vip is eligible at 4.6 stars and up');
+  assert.throws(() => pickFor('vip', 4.5), /not eligible/, 'vip is not in the pool below 4.6 stars');
+  const m = { par: 1 }; assert.equal(rollJobKind(m, seq([0.01, pickFor('music', 3), 0.99]), 3, 4), 'music'); assert.equal(m.music, 1 + Math.floor(0.99 * 3), 'music picks a station but never the off slot'); assert.equal(m.tune, 0);
+  const t = { par: 1 }; assert.equal(rollJobKind(t, seq([0.01, pickFor('thrill', 3)]), 3, 4), 'thrill'); assert.equal(t.slid, 0);
   const odds = JOB_ROLLS.map(r => r.p); assert(odds.every(p => p > 0 && p < 0.2), 'each type stays rare');
+  assert.equal(rollJobKind({ par: 1 }, seq([0.01, 0.9999]), 5, 4, true) !== '', true, 'the last eligible type is reachable');
+  assert.equal(rollJobKind({ par: 1 }, seq([0.01, pickFor('stickler')]), 3, 4, false), 'stickler'); assert.throws(() => pickFor('stickler', 3, true), /not eligible/, 'no stickler when the speed limit warning is off');
+  // over many seeded rolls about half the rides are plain and every type shows up
+  let s1 = 12345; const rn = () => (s1 = (s1 * 1664525 + 1013904223) % 4294967296) / 4294967296; const seen = {}; let plain = 0, n = 20000; for (let i = 0; i < n; i++) { const kk = rollJobKind({ par: 1 }, rn, 5, 4, false); if (!kk) plain++; else seen[kk] = (seen[kk] || 0) + 1; }
+  assert(plain / n > 0.45 && plain / n < 0.55, 'about half of rides are plain, got ' + plain / n); assert.equal(Object.keys(seen).length, JOB_ROLLS.length, 'every type can roll');
 }
 {
-  const k = { par: 100 }; assert.equal(rollJobKind(k, seq([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.01]), 3, 4), 'talkative'); assert.equal(k.nAsk, 0); assert.equal(k.nAns, 0); assert(Math.abs(k.par - 106) < 1e-9);
+  const k = { par: 100 }; assert.equal(rollJobKind(k, seq([0.01, pickFor('talkative', 3)]), 3, 4), 'talkative'); assert.equal(k.nAsk, 0); assert.equal(k.nAns, 0); assert(Math.abs(k.par - 106) < 1e-9);
 }
 console.log('job roll ok');
 
@@ -575,7 +583,6 @@ console.log('pump bill ok');
     assert.deepEqual(fareExtras({ eco: true }), ['eco +10%']); assert(Math.abs(fareExtraMult({ eco: true }) - 1.1) < 1e-9); }
   { const { stickTip } = new Function(grab('stickTip') + '\nreturn { stickTip };')();
     assert.equal(stickTip(false), 1.5); assert.equal(stickTip(true), 0.7);
-    { const o = { par: 1 }, w = JOB_ROLLS.slice(0, JOB_ROLLS.findIndex(r => r.k === 'stickler')).filter(r => !r.ok || r.ok(3, false)).length; const seqv = [...Array(w).fill(0.5), 0.01]; let i = 0; const rn = () => seqv[i++] ?? 0.5; assert.equal(rollJobKind(o, rn, 3, 4, false), 'stickler'); i = 0; assert.equal(rollJobKind({ par: 1 }, rn, 3, 4, true), '', 'no stickler when the speed limit warning is off'); }
     assert.deepEqual(fareExtras({ stickler: true }), ['stickler +10%']); assert(Math.abs(fareExtraMult({ stickler: true }) - 1.1) < 1e-9); }
   console.log('celebrating rider checks ok');
 }
