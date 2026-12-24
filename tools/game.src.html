@@ -1028,6 +1028,7 @@ const wishPct = (have, cost) => cost > 0 ? Math.max(0, Math.min(1, have / cost))
 const turnAng = (t, drag) => (((t * 0.35 + drag) % 6.2832) + 6.2832) % 6.2832, orbitPos = (cx, cz, ang, r) => [cx + Math.sin(ang) * r, cz + Math.cos(ang) * r];            // showroom turntable: slow spin plus the player's drag, always 0 to 2pi; a point on a circle round the cab
 try { const o = JSON.parse(localStorage.getItem('fogcab-save') || 'null'); if (o && Array.isArray(o.owned)) { if (!o.v) o.owned = GARAGE.map((_, i) => i); cleanSave(o, GARAGE.length); Object.assign(SAVE, o); SAVE.v = 2; } } catch (err) {}
 try { if (SAVE.noShake === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) SAVE.noShake = true; } catch (err) {}            // players who ask their system for less motion start with camera shake off (V on the pause screen turns it back on)            // saves from before cars cost money keep every car
+try { if (SAVE.hiCon === undefined && window.matchMedia && matchMedia('(prefers-contrast: more)').matches) SAVE.hiCon = true; } catch (err) {}            // players who ask their system for more contrast start with the high contrast hud (J on the pause screen turns it off)
 if (SAVE.radio === undefined) SAVE.radio = 0; if (typeof SAVE.rvol !== 'number') SAVE.rvol = 0.8;
 if (!SAVE.stats) SAVE.stats = { fares: 0, earned: 0, best: 0, bestMult: 0, meters: 0, secs: 0, ped: 0 };
 const ST = SAVE.stats; if (!ST.tips) ST.tips = 0; if (!Array.isArray(ST.stories)) ST.stories = [];            // ids of finished story missions
