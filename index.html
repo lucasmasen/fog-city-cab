@@ -1196,7 +1196,7 @@ const NIGHT_LICENCE_PAY = 0.05;            // the night shift licence (40 lifeti
 const todBonusFor = (idx, fares) => (TODB[idx] || 0) + (idx === 2 && licenceFor(fares).i >= 1 ? NIGHT_LICENCE_PAY : 0);
 const todBonus = () => todBonusFor(timeIdx, ST.fares || 0);
 // bad weather pay: rain and storms scare off other cabs, so the riders left in the wet pay extra (weather is declared further down, read at call time)
-const xmasTip = d => d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25) ? 1.15 : 1;   // riders tip 15% more on Christmas Eve and Christmas Day
+const xmasTip = d => (d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25 || d.getDate() === 31)) || (d.getMonth() === 0 && d.getDate() === 1) ? 1.15 : 1;   // riders tip 15% more on Christmas Eve, Christmas Day, New Year's Eve and New Year's Day
 const holiday = () => { const d = new Date(), m = d.getMonth(), n = d.getDate(); return (m === 11 && n >= 10) || (m === 0 && n <= 2); }, HOLI_PAY = 0.05;   // festive season: Dec 10 to Jan 2, riders pay a little more
 const wxTraffic = w => w === 4 ? 0.7 : w === 3 ? 0.82 : w === 2 ? 0.9 : 1;            // traffic cruising speed by weather: clear and cloudy 1, fog 0.9, rain 0.82, storm 0.7
 const wxBonus = () => weather === 4 ? 0.2 : weather === 3 ? 0.1 : weather === 2 ? 0.08 : 0, wxName = () => weather === 4 ? 'storm pay' : weather === 3 ? 'rain pay' : weather === 2 ? 'fog pay' : '';
