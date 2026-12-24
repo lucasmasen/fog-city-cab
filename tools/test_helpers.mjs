@@ -605,5 +605,6 @@ console.log('pump bill ok');
   assert.equal(xmasTip(new Date(2026, 11, 24)), 1.15, 'dec 24');
   assert.equal(xmasTip(new Date(2026, 11, 25)), 1.15, 'dec 25');
   assert.equal(xmasTip(new Date(2026, 11, 26)), 1, 'dec 26');
+  assert.equal(xmasTip(new Date(2026, 11, 31)), 1.15, 'new year\'s eve'); assert.equal(xmasTip(new Date(2027, 0, 1)), 1.15, 'new year\'s day'); assert.equal(xmasTip(new Date(2027, 0, 2)), 1, 'jan 2'); assert.equal(xmasTip(new Date(2026, 11, 30)), 1, 'dec 30');
   assert.equal(xmasTip(new Date(2026, 10, 24)), 1, 'nov 24');
 }
