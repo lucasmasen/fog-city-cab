@@ -598,3 +598,12 @@ console.log('pump bill ok');
   }
   console.log('rider types all have tag, bonus and guide row ok');
 }
+
+// christmas eve and day: tips x1.15, no other day
+{
+  const xmasTip = new Function(grab('xmasTip') + '\nreturn xmasTip;')();
+  assert.equal(xmasTip(new Date(2026, 11, 24)), 1.15, 'dec 24');
+  assert.equal(xmasTip(new Date(2026, 11, 25)), 1.15, 'dec 25');
+  assert.equal(xmasTip(new Date(2026, 11, 26)), 1, 'dec 26');
+  assert.equal(xmasTip(new Date(2026, 10, 24)), 1, 'nov 24');
+}
