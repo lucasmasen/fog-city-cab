@@ -642,3 +642,18 @@ console.log('pump bill ok');
   for (let t = 1.3; t < 20; t += 0.7) assert(driftPayJS(t + 0.7) >= driftPayJS(t), 'a longer slide never pays less');
   console.log('chase tip, mood word and drift pay ok');
 }
+
+// 0-60 timer: waits for a standing start, counts to 26.8 m/s, ignores later runs, restarts after a stop
+{
+  const { accelStep, ACC_GOAL } = new Function(grab('ACC_GOAL') + '\n' + grabIn('accelStep', /^function accelStep.*$/m) + '\nreturn { accelStep, ACC_GOAL };')();
+  let a = { t: -1, done: 0 };
+  accelStep(a, 20, 0.1); assert.equal(a.t, -1, 'rolling past at speed does not start the timer');
+  accelStep(a, 0.2, 0.1); accelStep(a, 0.3, 0.1); assert.equal(a.t, -0.5, 'standing still readies the timer');
+  accelStep(a, 5, 0.1); assert.equal(a.t, 0, 'pulling away starts the clock');
+  for (let i = 0; i < 40; i++) accelStep(a, 5 + i, 0.25);
+  assert.equal(a.done, 5.75, 'finished at the first sample past 60 mph');
+  const d = a.done; accelStep(a, 0, 0.1); accelStep(a, 30, 5); assert.equal(a.done, d, 'a finished timer is kept');
+  let b = { t: -1, done: 0 }; accelStep(b, 0, 0.1); accelStep(b, 8, 0.1); accelStep(b, 12, 1); accelStep(b, 0.1, 0.1); assert.equal(b.t, -0.5, 'stopping again resets an unfinished run');
+  assert.equal(ACC_GOAL, 26.8);
+  console.log('0-60 timer ok');
+}
