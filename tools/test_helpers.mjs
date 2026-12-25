@@ -670,3 +670,16 @@ console.log('pump bill ok');
   const d = b.done; brakeStep(b, 30, 1); brakeStep(b, 0, 1); assert.equal(b.done, d, 'a finished stop is kept');
   console.log('60-0 braking ok');
 }
+
+// quarter mile: needs a standing start, counts time to 402.3 m, keeps the first finished run
+{
+  const { qmStep, QM_LEN } = new Function(grab('QM_LEN') + '\n' + grabIn('qmStep', /^function qmStep.*$/m) + '\nreturn { qmStep, QM_LEN };')();
+  let q = { arm: false, on: false, d: 0, t: 0, done: 0 };
+  qmStep(q, 20, 0.1); assert.equal(q.on, false, 'rolling past does not start a run');
+  qmStep(q, 0.2, 0.1); qmStep(q, 10, 1); assert.equal(q.on, true, 'pulling away from a stop starts it'); assert.equal(q.d, 10);
+  qmStep(q, 0.1, 1); assert.equal(q.d, 0, 'stopping again resets an unfinished run');
+  qmStep(q, 10, 1); for (let i = 0; i < 100 && !q.done; i++) qmStep(q, 40, 0.5);
+  assert(q.done > 10 && q.done < 30, 'finishes after 402.3 m'); const d = q.done; qmStep(q, 0, 1); qmStep(q, 30, 5); assert.equal(q.done, d, 'a finished run is kept');
+  assert.equal(QM_LEN, 402.3);
+  console.log('quarter mile ok');
+}
