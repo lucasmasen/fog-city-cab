@@ -657,3 +657,16 @@ console.log('pump bill ok');
   assert.equal(ACC_GOAL, 26.8);
   console.log('0-60 timer ok');
 }
+
+// 60-0 braking: counts distance from dropping under 60 mph to a stop, restarts if the car speeds back up
+{
+  const { brakeStep, ACC_GOAL } = new Function(grab('ACC_GOAL') + '\n' + grabIn('brakeStep', /^function brakeStep.*$/m) + '\nreturn { brakeStep, ACC_GOAL };')();
+  let b = { on: false, d: 0, done: 0 };
+  brakeStep(b, 10, 0.1); assert.equal(b.on, false, 'slow driving does not arm it');
+  brakeStep(b, ACC_GOAL + 1, 0.1); assert.equal(b.on, true, 'reaching 60 arms it');
+  brakeStep(b, 20, 1); brakeStep(b, 10, 1); assert.equal(b.d, 30, 'distance adds speed times time');
+  brakeStep(b, ACC_GOAL, 0.1); assert.equal(b.d, 0, 'back to 60 restarts the count');
+  brakeStep(b, 20, 1); brakeStep(b, 0.2, 1); assert.equal(b.done, 20.2); assert.equal(b.on, false);
+  const d = b.done; brakeStep(b, 30, 1); brakeStep(b, 0, 1); assert.equal(b.done, d, 'a finished stop is kept');
+  console.log('60-0 braking ok');
+}
