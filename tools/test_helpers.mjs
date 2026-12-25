@@ -608,3 +608,13 @@ console.log('pump bill ok');
   assert.equal(xmasTip(new Date(2026, 11, 31)), 1.15, 'new year\'s eve'); assert.equal(xmasTip(new Date(2027, 0, 1)), 1.15, 'new year\'s day'); assert.equal(xmasTip(new Date(2027, 0, 2)), 1, 'jan 2'); assert.equal(xmasTip(new Date(2026, 11, 30)), 1, 'dec 30');
   assert.equal(xmasTip(new Date(2026, 10, 24)), 1, 'nov 24');
 }
+
+// fare receipt: one chunk per bonus that changed the fare, none for x1
+{
+  const receiptParts = new Function(grab('receiptParts') + '\nreturn receiptParts;')();
+  assert.deepEqual(receiptParts({}), [], 'no bonuses, no chunks');
+  assert.deepEqual(receiptParts({ speed: 1, rating: 1, rest: 1, time: 1, weather: 1, holiday: 1, extras: 1, music: 1, hot: 1 }), [], 'x1 everywhere is empty');
+  assert.deepEqual(receiptParts({ speed: 1.3, streak: 3, time: 1.2, weather: 1.1 }), ['speed +30%', 'streak x3', 'time of day +20%', 'weather +10%'], 'order follows the fare card');
+  assert.deepEqual(receiptParts({ speed: 0.7, streak: 1 }), ['speed -30%'], 'slow rides show a cut; a streak of 1 is hidden');
+  assert.deepEqual(receiptParts({ extras: 1.6 * 1.2, hot: 1.2 }), ['rider type +92%', 'hot spot +20%'], 'stacked rider bonuses show the product');
+}
