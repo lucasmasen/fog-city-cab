@@ -683,3 +683,16 @@ console.log('pump bill ok');
   assert.equal(QM_LEN, 402.3);
   console.log('quarter mile ok');
 }
+
+// lap timer
+{
+  const lapStep = new Function(grabIn('lapStep', /^function lapStep.*$/m) + '\nreturn lapStep;')();
+  const l = {}; lapStep(l, 100, 100, 0.1);
+  assert.equal(l.gx, 100, 'first call sets the gate');
+  lapStep(l, 110, 100, 5); assert.equal(l.n, 0, 'near the gate without leaving is no lap');
+  lapStep(l, 300, 100, 10); lapStep(l, 105, 100, 10);
+  assert.equal(l.n, 1); assert.equal(l.best, 25); assert.equal(l.t, 0, 'timer restarts');
+  lapStep(l, 300, 100, 5); lapStep(l, 100, 100, 5); assert.equal(l.best, 10, 'faster lap becomes best');
+  lapStep(l, 300, 100, 30); lapStep(l, 100, 100, 30); assert.equal(l.best, 10, 'slower lap keeps best'); assert.equal(l.n, 3);
+  console.log('lap timer ok');
+}
