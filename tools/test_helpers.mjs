@@ -618,3 +618,12 @@ console.log('pump bill ok');
   assert.deepEqual(receiptParts({ speed: 0.7, streak: 1 }), ['speed -30%'], 'slow rides show a cut; a streak of 1 is hidden');
   assert.deepEqual(receiptParts({ extras: 1.6 * 1.2, hot: 1.2 }), ['rider type +92%', 'hot spot +20%'], 'stacked rider bonuses show the product');
 }
+
+// street hail: the hail point sits straight ahead of the cab, and a hail adds an 8% fare tag
+{
+  const hailAhead = new Function(grab('hailAhead') + '\nreturn hailAhead;')();
+  const a = hailAhead(10, 20, 0, 200); assert(Math.abs(a.x - 10) < 1e-9 && Math.abs(a.z - 220) < 1e-9, 'heading 0 runs along +z');
+  const b = hailAhead(0, 0, Math.PI / 2, 100); assert(Math.abs(b.x - 100) < 1e-9 && Math.abs(b.z) < 1e-9, 'heading pi/2 runs along +x');
+  assert.deepEqual(fareExtras({ hail: true }), ['street hail +8%']); assert(Math.abs(fareExtraMult({ hail: true }) - 1.08) < 1e-9);
+  console.log('street hail ok');
+}
