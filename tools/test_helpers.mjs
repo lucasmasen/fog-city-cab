@@ -627,3 +627,18 @@ console.log('pump bill ok');
   assert.deepEqual(fareExtras({ hail: true }), ['street hail +8%']); assert(Math.abs(fareExtraMult({ hail: true }) - 1.08) < 1e-9);
   console.log('street hail ok');
 }
+
+// police chase tips: no chase is x1, grumpy riders almost stop tipping, chatty ones barely mind
+{
+  const { chaseTip, MOODW, driftPayJS } = new Function(grab('chaseTip') + '\n' + grab('MOODW') + '\n' + grab('driftPayJS') + '\nreturn { chaseTip, MOODW, driftPayJS };')();
+  assert.equal(chaseTip({}), 1, 'no chase leaves the tip alone');
+  assert.equal(chaseTip({ chased: true, pers: 'chatty' }), 1.1); assert.equal(chaseTip({ chased: true, pers: 'grumpy' }), 0.2);
+  assert.equal(chaseTip({ chased: true, pers: 'something new' }), 0.6, 'unknown personalities use the default cut');
+  // rider mood word steps down at 4.5, 3.5, 2.5 and 1.5 stars
+  assert.equal(MOODW(5), 'happy'); assert.equal(MOODW(4.5), 'happy'); assert.equal(MOODW(4.4), 'fine'); assert.equal(MOODW(3.5), 'fine');
+  assert.equal(MOODW(2.5), 'nervous'); assert.equal(MOODW(1.5), 'angry'); assert.equal(MOODW(1.4), 'furious'); assert.equal(MOODW(0), 'furious');
+  // drift pay needs a slide longer than 1.2 s, then pays about $14 a second
+  assert.equal(driftPayJS(1.2), 0, 'exactly 1.2 s pays nothing'); assert.equal(driftPayJS(1.21), 17); assert.equal(driftPayJS(5), 70);
+  for (let t = 1.3; t < 20; t += 0.7) assert(driftPayJS(t + 0.7) >= driftPayJS(t), 'a longer slide never pays less');
+  console.log('chase tip, mood word and drift pay ok');
+}
