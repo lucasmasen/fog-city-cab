@@ -696,3 +696,13 @@ console.log('pump bill ok');
   lapStep(l, 300, 100, 30); lapStep(l, 100, 100, 30); assert.equal(l.best, 10, 'slower lap keeps best'); assert.equal(l.n, 3);
   console.log('lap timer ok');
 }
+
+{ // peak cornering g from the change in travel direction
+  const gStep = new Function(grabIn('gStep', /^function gStep.*$/m) + '\nreturn gStep;')();
+  const o = {}; gStep(o, 20, 0, 0.1); gStep(o, 20, 0, 0.1); assert(!o.peak, 'straight line has no cornering g');
+  const w = 0.5; let a = 0; const c = {}; for (let i = 0; i < 20; i++) { a += w * 0.05; gStep(c, 20 * Math.cos(a), 20 * Math.sin(a), 0.05); }
+  assert(Math.abs(c.peak - 0.5 * 20 / 9.81) < 0.01, 'steady turn at 0.5 rad/s and 20 m/s is about 1.02 g, got ' + c.peak);
+  const s = {}; gStep(s, 3, 0, 0.1); gStep(s, 0, 3, 0.1); assert(!s.peak, 'creeping speed is ignored');
+  const wr = {}; gStep(wr, -20, 0.5, 0.1); gStep(wr, -20, -0.5, 0.1); assert(Math.abs(wr.peak - 1.02) < 0.05, 'a small turn across pi reads as a small angle, not a 2pi spike, got ' + wr.peak);
+  console.log('gStep ok');
+}
