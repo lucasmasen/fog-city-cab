@@ -706,3 +706,14 @@ console.log('pump bill ok');
   const wr = {}; gStep(wr, -20, 0.5, 0.1); gStep(wr, -20, -0.5, 0.1); assert(Math.abs(wr.peak - 1.02) < 0.05, 'a small turn across pi reads as a small angle, not a 2pi spike, got ' + wr.peak);
   console.log('gStep ok');
 }
+// test drive personal bests: first result is just recorded, only beating an old one counts as new
+{
+  const k = grabIn('TB_KEYS', /^const TB_KEYS = .*$/m), f = grabIn('noteTestBests', /^function noteTestBests.*$/m);
+  const note = new Function(k + '\n' + f + '\nreturn noteTestBests;')();
+  const tb = {};
+  assert.deepEqual(note(tb, { acc: 9, top: 40, g: 0.8 }), [], 'first run records quietly');
+  assert.equal(tb.acc, 9); assert.equal(tb.top, 40);
+  assert.deepEqual(note(tb, { acc: 8.5, top: 38, g: 0.9 }), ['0-60', 'cornering g'], 'faster 0-60 and higher g are bests, lower top speed is not');
+  assert.equal(tb.top, 40, 'worse result keeps old best'); assert.equal(tb.acc, 8.5);
+  assert.deepEqual(note(tb, { acc: 0, qm: 0 }), [], 'zero means no result and is ignored');
+}
