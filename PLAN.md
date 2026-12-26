@@ -194,6 +194,7 @@ none
 2026-12-22 18h Pacific: no build this hour (quota 8, stopped short): index.html rebuilds identical, node helper tests pass, every rider-type helper already has a node test; the remaining unchecked roadmap items need hands-on play on a real machine and no new gap turned up, no padding. 1 commit (this log). no issues or PRs.
 2026-12-22 19h Pacific: no build this hour (quota 9, stopped short): index.html rebuilds identical, module script parses, node helper tests and riders check pass; the remaining unchecked roadmap items need hands-on play on a real machine and no new gap turned up that is not already built, no padding. 1 commit (this log). no issues or PRs.
 2026-12-25 20h Pacific: no game build this hour (quota 10, stopped short): index.html rebuilds identical, module script parses, node helper and rider tests pass; holiday lights, fireworks, test drive stats and every ideas-queue item are already built, and what is left needs hands-on play on a real machine, no padding. 1 commit (this log). no issues or PRs.
+2026-12-26 8h Pacific: no game build this hour (quota 6, stopped short): index.html rebuilds identical, module script parses, node helper and rider tests pass; car wash/dirt, wear, fatigue and every queue idea are already built, and what is left needs hands-on play on a real machine, no padding. 1 commit (this log). no issues or PRs.
 
 ## waiting on lucas
 - 2026-12-15: gh auth status reports the token invalid, but `gh api` rest calls work, so issues and PRs are done through gh api. gh pr and gh issue porcelain do not work here.
