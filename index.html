@@ -988,8 +988,9 @@ function makeCar(color, kind, taxi, opt) {
   paint.castShadow = rest.castShadow = true; grp.add(paint, rest, new THREE.Mesh(G.front, frontMat), tail);
   const wheels = G.wpos.map(([x, z]) => { const pivot = new THREE.Group(); pivot.position.set(x, sp.r, z); const m = new THREE.Mesh(opt.rim ? wheelGeo(sp.r, opt.rim) : G.wheel, wheelMat); m.castShadow = true; pivot.add(m); grp.add(pivot); return { pivot, mesh: m, front: z > 0 }; });
   if (opt.tint) { const tg = G.glass.clone(); tg.computeBoundingBox(); const c = tg.boundingBox.getCenter(new THREE.Vector3()), tm = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: TINTS[opt.tint].a, depthWrite: false })); tm.scale.setScalar(1.012); tm.position.copy(c).multiplyScalar(-0.012); grp.add(tm); }
-  if (opt.liv && LIVS[opt.liv]) { const lp = []; for (const x of [-1, 1]) for (const [c, hh, f] of LIVS[opt.liv].s) lp.push([bx(0.03, hh, sp.L * 0.76, x * (sp.W / 2 + 0.012), G.h0 + sp.bh * f, -0.05), c]); const lm = new THREE.Mesh(mergeGeo(lp), wheelMat); grp.add(lm); grp.userData.ext.push(lm); }
-  grp.userData = { tl, wheels, r: sp.r, L: sp.L, W: sp.W, ext: [paint, rest] };
+  let livM = null;
+  if (opt.liv && LIVS[opt.liv]) { const lp = []; for (const x of [-1, 1]) for (const [c, hh, f] of LIVS[opt.liv].s) lp.push([bx(0.03, hh, sp.L * 0.76, x * (sp.W / 2 + 0.012), G.h0 + sp.bh * f, -0.05), c]); const lm = new THREE.Mesh(mergeGeo(lp), wheelMat); grp.add(lm); livM = lm; }
+  grp.userData = { tl, wheels, r: sp.r, L: sp.L, W: sp.W, ext: [paint, rest] }; if (livM) grp.userData.ext.push(livM);
   { const b = new THREE.Mesh(BLOBGEO, BLOBMAT); b.scale.set(sp.W * 1.45, 1, sp.L * 1.22); b.position.y = 0.05; b.renderOrder = 1; grp.add(b); grp.userData.blob = b; }
   if (taxi && taxi !== 'meplain') {
     const sg = SIGNS[(typeof SAVE !== 'undefined' && SAVE.sign) | 0] || SIGNS[0], sign = new THREE.Mesh(new THREE.BoxGeometry(sg.w, sg.h, sg.d), new THREE.MeshBasicMaterial({ color: sg.c })); sign.position.set(0, G.top + sp.cab[2] + sg.h / 2 + 0.07, -0.3); sign.userData.lit = sg.c; if (taxi === 'me') grp.userData.sign = sign; grp.add(sign); grp.userData.ext.push(sign);
