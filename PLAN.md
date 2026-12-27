@@ -1,4 +1,5 @@
 # plan
+2026-12-26 18h Pacific: no build this hour (quota 12, stopped short): index.html rebuilds identical, module script parses, node helper tests pass; every open roadmap item still needs hands-on play on a real machine, no padding. 1 log commit. no issues or PRs.
 
 fog city cab is built a little every day with claude code. a daily build agent reads this file to pick its work, and a 9am check-in updates it.
 
