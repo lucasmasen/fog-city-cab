@@ -717,3 +717,10 @@ console.log('pump bill ok');
   assert.equal(tb.top, 40, 'worse result keeps old best'); assert.equal(tb.acc, 8.5);
   assert.deepEqual(note(tb, { acc: 0, qm: 0 }), [], 'zero means no result and is ignored');
 }
+// compass: the cab's forward is (sin th, cos th) and north is -z, so th = pi faces north and th = pi/2 faces east
+{
+  const cs = grabIn('COMPASS', /^const COMPASS = .*$/m), cd = grabIn('compassDir', /^function compassDir\(\) \{.*$/m);
+  const dirAt = th => new Function('P', cs + '\n' + cd + '\nreturn compassDir();')({ th });
+  const want = [[Math.PI, 'N'], [Math.PI * 0.75, 'NE'], [Math.PI / 2, 'E'], [Math.PI / 4, 'SE'], [0, 'S'], [-Math.PI / 4, 'SW'], [-Math.PI / 2, 'W'], [-Math.PI * 0.75, 'NW'], [3 * Math.PI, 'N']];
+  for (const [th, d] of want) assert.equal(dirAt(th), d, 'heading ' + th.toFixed(2) + ' faces ' + d);
+}
