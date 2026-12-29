@@ -287,7 +287,9 @@ assert.equal(storyPick(['bag', 'night3', 'festival', 'film'], 45, false).id, 'ma
 assert.equal(storyPick(['bag', 'night3', 'festival', 'film', 'market'], 54, true), null, 'harbour pilot waits for 55 fares');
 assert.equal(storyPick(['bag', 'night3', 'festival', 'film', 'market'], 55, false).id, 'harbour', 'harbour pilot unlocks at 55 fares');
 assert.equal(storyPick(['bag', 'night3', 'festival', 'film', 'market', 'harbour'], 65, false).id, 'sunrise', 'sunrise unlocks at 65 fares');
-assert.equal(storyPick(STORIES.map(s => s.id), 99, true), null, 'all finished');
+assert.equal(storyPick(STORIES.filter(s => s.id !== 'bridge').map(s => s.id), 100, true).id, 'bridge', 'bridge day is the last story, at 100 fares');
+assert.equal(storyPick(STORIES.filter(s => s.id !== 'bridge').map(s => s.id), 99, true), null, 'bridge day waits for 100 fares');
+assert.equal(storyPick(STORIES.map(s => s.id), 120, true), null, 'all finished');
 assert.equal(storyNext([], 5), 'the lost courier bag in 3 more fares');
 assert.equal(storyNext(['bag'], 14), 'a night of three fares in 1 more fare');
 assert.equal(storyNext(['bag'], 20), 'a night of three fares (offered after dark)');
