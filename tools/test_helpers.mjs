@@ -759,3 +759,8 @@ console.log('pump bill ok');
   const r = areaRank({ a: { e: 100, n: 4 }, b: { e: 90, n: 2 }, c: { e: 500, n: 1 }, d: null });
   assert.deepEqual(r.map(q => q.k), ['b', 'a'], 'ranked by average, one-fare areas left out'); assert.equal(r[0].avg, 45);
   assert.deepEqual(areaRank(undefined), [], 'no data gives an empty list'); }
+// pickup wait meter: no tip penalty inside a minute, then 0.5% off per second, floored at 30% off
+{ const waitTip = new Function(grabIn('waitTip', /^const waitTip = .*$/m) + '\nreturn waitTip;')();
+  assert.equal(waitTip(0), 1); assert.equal(waitTip(60), 1, 'a full minute is still free');
+  assert(Math.abs(waitTip(80) - 0.9) < 1e-12, '20 s over is 10% off'); assert.equal(waitTip(500), 0.7, 'the trim stops at 30%');
+  assert(waitTip(70) > waitTip(90), 'waiting longer never tips more'); }
