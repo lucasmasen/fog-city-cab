@@ -2993,6 +2993,7 @@ function stepArea(dt) {            // driving through a landmark's neighbourhood
   a[ar] = dayKey(); money += 8; ST.earned += 8; shiftEarn += 8; chime(960);
   toast('new area: ' + ar + '  +$8  (' + Object.keys(a).length + ' of ' + PLACES.length + ')', '#9fd0ff'); dcBump('explore', 1); badgeCheck(); saveGame();
 }
+const kerbSide = pt => { if (!pt || pt.ax === undefined) return ''; const dx = pt.kx - pt.x, dz = pt.kz - pt.z; return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'east' : 'west') : (dz > 0 ? 'south' : 'north'); };            // which side of the street the rider stands on, as a compass word (the map is north-up with north at -z)
 function compassDir() { const deg = (Math.atan2(Math.sin(P.th), -Math.cos(P.th)) * 180 / Math.PI + 360) % 360; return COMPASS[Math.round(deg / 45) % 8]; }            // the map is north-up with north at -z
 let photo = false, photoT = 0, shotReq = false, photoZoom = 1;
 function saveShot() {            // photo mode: Enter downloads the frame just drawn as a png (called right after drawScene so the buffer is still full)
@@ -3079,7 +3080,7 @@ function hud(dt) {
     const jw = Math.min(520, W - 44), jx = W / 2 - jw / 2, jy = barLow ? (touchOn || narrow ? Math.max(158, 146 / k) : 158) : 22; panel(jx, jy, jw, 78);
     const dx = job.pt.x - P.x, dz = job.pt.z - P.z, d = Math.hypot(dx, dz), an = Math.atan2(dx * -Math.cos(P.th) + dz * Math.sin(P.th), dx * Math.sin(P.th) + dz * Math.cos(P.th));
     g.save(); g.translate(jx + 42, jy + 39); g.rotate(an); g.fillStyle = (job.stage === 'pickup' || job.stage === 'boarding') ? '#35e06a' : '#ffcc4d'; g.beginPath(); g.moveTo(0, -16); g.lineTo(-11, 12); g.lineTo(0, 5); g.lineTo(11, 12); g.closePath(); g.fill(); g.restore();
-    text(job.stage === 'race' ? 'sprint to ' + job.pt.name + '    ' + fmtT(job.t) + ' / ' + fmtT(job.par) : ((job.stage === 'pickup' || job.stage === 'boarding') ? 'pick up ' + job.who + ' at ' : 'take ' + job.who + ' to ') + job.pt.name + (job.stage === 'pickup' && job.wait < 20 ? '  (' + Math.ceil(job.wait) + 's)' : ''), jx + jw / 2 + 20, jy + 28, 18, INK, 'center', 700);
+    text(job.stage === 'race' ? 'sprint to ' + job.pt.name + '    ' + fmtT(job.t) + ' / ' + fmtT(job.par) : ((job.stage === 'pickup' || job.stage === 'boarding') ? 'pick up ' + job.who + ' at ' : 'take ' + job.who + ' to ') + job.pt.name + (job.stage === 'pickup' && job.wait < 20 ? '  (' + Math.ceil(job.wait) + 's)' : job.stage === 'pickup' && kerbSide(job.pt) && Math.hypot(job.pt.x - P.x, job.pt.z - P.z) < 160 ? '  (' + kerbSide(job.pt) + ' kerb)' : ''), jx + jw / 2 + 20, jy + 28, 18, INK, 'center', 700);
     text(d > 1000 ? longDist(d) : Math.round(d) + ' m', jx + jw / 2 + 20, jy + 56, 14, DIM, 'center');
   }
   if (titleCard) { titleCard.t -= dt; if (titleCard.t <= 0) titleCard = null; else { const al = Math.min(1, titleCard.t, 4 - titleCard.t); g.globalAlpha = Math.max(0, al); g.fillStyle = 'rgba(10,14,20,.45)'; g.fillRect(0, H * 0.27, W, 92); text(titleCard.a, W / 2, H * 0.27 + 26, 14, DIM, 'center', 700); g.lineJoin = 'round'; g.font = `800 34px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = 'rgba(15,20,28,.8)'; g.lineWidth = 6; g.strokeText(titleCard.b, W / 2, H * 0.27 + 62); g.fillStyle = titleCard.col; g.fillText(titleCard.b, W / 2, H * 0.27 + 62); g.globalAlpha = 1; } }
