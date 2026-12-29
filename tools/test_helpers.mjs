@@ -754,3 +754,8 @@ console.log('pump bill ok');
   assert.equal(kerbSide({ ax: 0, az: 1, x: 0, z: 0, kx: 6, kz: 1 }), 'east', 'bigger x offset wins');
   assert.equal(kerbSide({ ax: 0, az: 1, x: 0, z: 0, kx: -6, kz: 1 }), 'west');
   assert.equal(kerbSide({ x: 0, z: 0, kx: 4, kz: 0 }), '', 'a spot with no street has no side'); assert.equal(kerbSide(null), ''); }
+
+{ const { areaRank } = new Function(grab('areaRank') + '\nreturn { areaRank };')();
+  const r = areaRank({ a: { e: 100, n: 4 }, b: { e: 90, n: 2 }, c: { e: 500, n: 1 }, d: null });
+  assert.deepEqual(r.map(q => q.k), ['b', 'a'], 'ranked by average, one-fare areas left out'); assert.equal(r[0].avg, 45);
+  assert.deepEqual(areaRank(undefined), [], 'no data gives an empty list'); }
