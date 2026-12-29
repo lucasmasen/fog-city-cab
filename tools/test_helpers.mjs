@@ -737,3 +737,12 @@ console.log('pump bill ok');
   assert.equal(new Set(keys).size, keys.length, 'no duplicate guide rows');
   for (const r of PAY_GUIDE) assert(r[1].length > 10, r[0] + ' has a real explanation');
 }
+
+// exam replay line: split per checkpoint, verdict and clock
+{
+  const f = new Function(grab('examReplay') + '\nreturn examReplay;')();
+  const e = { limit: 480, steps: ['union square', 'the haight', 'the ferry building'] };
+  assert.equal(f(e, null), '', 'no attempt, no line');
+  assert.equal(f(e, { ok: 1, t: 305, splits: [90, 200, 305] }), 'union square 1:30 \u00b7 the haight 3:20 \u00b7 the ferry building 5:05 \u00b7 passed in 5:05 of 8:00');
+  assert.equal(f(e, { ok: 0, t: 62, splits: [58] }), 'union square 0:58 \u00b7 the haight - \u00b7 the ferry building - \u00b7 failed at 1:02 of 8:00', 'unreached checkpoints show a dash');
+}
