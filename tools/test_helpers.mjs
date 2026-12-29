@@ -724,3 +724,16 @@ console.log('pump bill ok');
   const want = [[Math.PI, 'N'], [Math.PI * 0.75, 'NE'], [Math.PI / 2, 'E'], [Math.PI / 4, 'SE'], [0, 'S'], [-Math.PI / 4, 'SW'], [-Math.PI / 2, 'W'], [-Math.PI * 0.75, 'NW'], [3 * Math.PI, 'N']];
   for (const [th, d] of want) assert.equal(dirAt(th), d, 'heading ' + th.toFixed(2) + ' faces ' + d);
 }
+
+// the pay guide explains every label the fare receipt can print
+{
+  const guideSrc = grabIn('PAY_GUIDE', /^const PAY_GUIDE = \[[\s\S]*?\n\];/m);
+  const PAY_GUIDE = new Function(guideSrc + '\nreturn PAY_GUIDE;')();
+  const receiptParts = new Function(grab('receiptParts') + '\nreturn receiptParts;')();
+  const labels = receiptParts({ speed: 1.3, streak: 3, rating: 1.1, rest: 1.1, time: 1.1, weather: 1.1, holiday: 1.1, extras: 1.1, music: 1.1, hot: 1.1 }).map(p => p.replace(/ [+x-]?\d+%?$/, '').replace(/ x\d+$/, ''));
+  assert.equal(labels.length, 10, 'receipt printed every label');
+  const keys = PAY_GUIDE.map(r => r[0]);
+  for (const l of labels) assert(keys.includes(l), 'pay guide explains "' + l + '"');
+  assert.equal(new Set(keys).size, keys.length, 'no duplicate guide rows');
+  for (const r of PAY_GUIDE) assert(r[1].length > 10, r[0] + ' has a real explanation');
+}

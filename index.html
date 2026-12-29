@@ -3367,8 +3367,22 @@ const RGUIDE = [   // what each special rider type means: name, pay bonus, how t
   ['talkative', '+10%', 'asks up to three questions on the ride: answer each with 1 for a x1.5 tip; ignoring them tips x0.6'],
   ['booked', '+10%', 'picked from the phone offers tab'],
 ];
+// how a fare is paid: one row per label the fare receipt can print (see receiptParts), so the receipt never shows a bonus the guide does not explain
+const PAY_GUIDE = [
+  ['speed', 'a quick drop-off pays up to +30%; arriving late cuts the fare'],
+  ['streak', 'back-to-back fares without a crash or a late arrival build a streak'],
+  ['rating', 'your driver rating tier: preferred +10%, top rated +20%, elite +30%'],
+  ['rested', 'a night at home pays +8% for a while after you wake (+12% with the espresso machine)'],
+  ['time of day', 'rush hour at sunset +20%, night owls +10%, plus a little more with the night shift licence'],
+  ['weather', 'fog +8%, rain +10%, storm +20%'],
+  ['holiday', 'festive season from December 10 to January 2: +5%'],
+  ['rider type', 'the special rider tags listed below'],
+  ['radio', 'a music lover rider who liked the station you kept on: +12%'],
+  ['hot spot', 'a pickup inside a glowing hot spot on the map pays x1.2'],
+];
+function payGuide() { let h = `<h3>how fares are paid</h3>`; for (const [k, t] of PAY_GUIDE) h += `<div class="row"><div>${k}<small>${t}</small></div></div>`; return h; }
 function guideTab() {
-  const kd = SAVE.kinds || {}; let h = `<h3>rider guide</h3>`;
+  const kd = SAVE.kinds || {}; let h = payGuide() + `<h3>rider guide</h3>`;
   for (const [k, b, t] of RGUIDE) h += `<div class="row"><div>${k}${kd[k] ? ' <span class="lvl">' + kd[k] + ' done</span>' : ''}<small>${t}</small></div><em>${b || 'tips'}</em></div>`;
   return h;
 }
