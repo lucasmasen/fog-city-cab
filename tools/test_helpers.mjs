@@ -746,3 +746,11 @@ console.log('pump bill ok');
   assert.equal(f(e, { ok: 1, t: 305, splits: [90, 200, 305] }), 'union square 1:30 \u00b7 the haight 3:20 \u00b7 the ferry building 5:05 \u00b7 passed in 5:05 of 8:00');
   assert.equal(f(e, { ok: 0, t: 62, splits: [58] }), 'union square 0:58 \u00b7 the haight - \u00b7 the ferry building - \u00b7 failed at 1:02 of 8:00', 'unreached checkpoints show a dash');
 }
+
+// which kerb the rider stands on: the offset from the cab lane to the kerb, as a compass side (north is -z)
+{ const kerbSide = new Function(grabIn('kerbSide', /^const kerbSide = .*$/m) + '\nreturn kerbSide;')();
+  assert.equal(kerbSide({ ax: 1, az: 0, x: 0, z: 0, kx: 0, kz: -6 }), 'north', 'kerb at -z is the north side');
+  assert.equal(kerbSide({ ax: 1, az: 0, x: 0, z: 0, kx: 0, kz: 6 }), 'south');
+  assert.equal(kerbSide({ ax: 0, az: 1, x: 0, z: 0, kx: 6, kz: 1 }), 'east', 'bigger x offset wins');
+  assert.equal(kerbSide({ ax: 0, az: 1, x: 0, z: 0, kx: -6, kz: 1 }), 'west');
+  assert.equal(kerbSide({ x: 0, z: 0, kx: 4, kz: 0 }), '', 'a spot with no street has no side'); assert.equal(kerbSide(null), ''); }
