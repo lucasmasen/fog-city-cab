@@ -10,13 +10,15 @@ point starts at today's height, then all of them are solved together:
   - ends that join a city street stay at that street's height;
   - CLEAR metres between a freeway and any road it crosses over or under (city bridges over a freeway may rise a little to help);
   - lanes that lie side by side (merges, the two halves of a freeway) end up level with each other;
-  - tunnels stay under their hill.
+  - tunnels stay under their hill;
+  - where tools/overpasses.json says which road is on top (read from the public map, because preprocess.py drops short underpasses), that is
+    the way it is built: the street below dips, together with the streets that lead into it, or the street above climbs ("move": "top").
 Changed pieces get `h` (metres at every point) and `g`: 1 = lies on the ground (the game shapes the hill to meet it), 0 = bridge or tunnel.
 Trunk roads with traffic lights (Van Ness, 19th Avenue, Lombard...) are city streets: they are left lying on the ground, without `h`."""
 import collections, heapq, json, math, os, struct, sys
 T = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(T, '..', 'data'); KEEP = os.path.join(T, 'backups', 'roads_before_smoothing.json')
 STEP = 12.0; CLEAR = 6.2; DECKS = 7.0; SIDE = 1.5; FREE = {'motorway', 'trunk', 'motorway_link', 'trunk_link'}
-GRADE = {'motorway': 0.055, 'trunk': 0.06, 'motorway_link': 0.088, 'trunk_link': 0.088}; STREET_GRADE = 0.09
+GRADE = {'motorway': 0.055, 'trunk': 0.06, 'motorway_link': 0.088, 'trunk_link': 0.088}; STREET_GRADE = 0.12; UNDER = 5.2; LEAD = 130.0            # a dug street needs less room than a freeway; and how far back a street may start to dip or climb
 m = json.load(open(os.path.join(D, 'meta.json'))); R = json.load(open(os.path.join(D, 'roads.json')))
 N, E, names, cls = R['nodes'], R['edges'], R['names'], m['classes']; nx, nz = m['nx'], m['nz']
 dem = struct.unpack('<%dh' % (nx * nz), open(os.path.join(D, 'dem.bin'), 'rb').read()[:nx * nz * 2])
@@ -32,12 +34,12 @@ for i, e in enumerate(E):
     if 'g' not in e: continue
     p, h = keep[str(i)]; e['p'] = p; del e['g']
     if h: e['h'] = h
-    else: del e['h']
-kind = [cls[e['c']] for e in E]
+    else: e.pop('h', None)
+kind = [cls[e['c']] for e in E]; had = [e.get('h') is not None for e in E]
 width = [max(e['w'] * 1.25, 11) if e['c'] <= 1 else max(e['w'] * 1.15, 6.5) if k.endswith('_link') and k in FREE else e['w'] for e, k in zip(E, kind)]            # the game widens freeways and ramps
 inc = collections.defaultdict(list)
 for i, e in enumerate(E): inc[e['a']].append(i); inc[e['b']].append(i)
-solve = {i for i, e in enumerate(E) if kind[i] in FREE and not (kind[i] == 'trunk' and 'h' not in e)}
+solve = {i for i, e in enumerate(E) if 'h' in e or kind[i] in FREE and kind[i] != 'trunk'}
 
 # every straight bit of road in 60 m cells, to find what crosses or runs beside what
 CELL = 60.0; cells = collections.defaultdict(list); segs = []
@@ -51,21 +53,46 @@ def old(i, k, t, x, z): h = E[i].get('h'); return h[k] + (h[k + 1] - h[k]) * t i
 crossings = []; seen = set()
 for l in cells.values():
     for s in l:
-        if segs[s][0] not in solve: continue
         for q in l:
+            if s >= q: continue
             A, B = segs[s], segs[q]; key = (min(s, q), max(s, q))
             if A[0] == B[0] or key in seen: continue
             ux, uz, vx, vz = A[4] - A[2], A[5] - A[3], B[4] - B[2], B[5] - B[3]; c = ux * vz - uz * vx
             if abs(c) < 1e-6: continue
             wx, wz = B[2] - A[2], B[3] - A[3]; t = (wx * vz - wz * vx) / c; u = (wx * uz - wz * ux) / c
             if not (0 <= t <= 1 and 0 <= u <= 1) or {E[A[0]]['a'], E[A[0]]['b']} & {E[B[0]]['a'], E[B[0]]['b']}: continue
-            seen.add(key); x, z = A[2] + ux * t, A[3] + uz * t; crossings.append((A[0], A[1], t, B[0], B[1], u, x, z, abs(c) / (math.hypot(ux, uz) * math.hypot(vx, vz) or 1)))
-# city bridges that cross or touch a freeway are solved too, whole bridge at a time
-grow = [c[3] for c in crossings if 'h' in E[c[3]]] + [j for i in solve for n in (E[i]['a'], E[i]['b']) for j in inc[n] if 'h' in E[j]]
-while grow:
-    i = grow.pop()
-    if i in solve: continue
-    solve.add(i); grow += [j for n in (E[i]['a'], E[i]['b']) for j in inc[n] if 'h' in E[j] and j not in solve]
+            if A[0] not in solve and B[0] in solve: A, B, t, u = B, A, u, t            # the first one is always solved
+            seen.add(key); x, z = A[2] + (A[4] - A[2]) * t, A[3] + (A[5] - A[3]) * t; crossings.append((A[0], A[1], t, B[0], B[1], u, x, z, abs(c) / (math.hypot(ux, uz) * math.hypot(vx, vz) or 1)))
+# which road is on top, from the public map
+name = lambda i: names[E[i]['n']] or kind[i]
+def bearing(i, k): p = E[i]['p']; return math.degrees(math.atan2(p[2 * k + 2] - p[2 * k], -(p[2 * k + 3] - p[2 * k + 1]))) % 180
+apart = lambda a, b: min((a - b) % 180, (b - a) % 180)
+LIST = json.load(open(os.path.join(T, 'overpasses.json'))); TOP, RULE = {}, {}; dig = []
+for o in LIST:
+    ox, oz = (o['at'][1] - m['lon0']) * m['kx'], -(o['at'][0] - m['lat0']) * m['kz']; best = None
+    for A, k, t, B, q, u, x, z, sn in crossings:
+        d = math.hypot(x - ox, z - oz)
+        if d > 9: continue
+        for top, kt, low, kl in ((A, k, B, q), (B, q, A, k)):
+            if name(top) != o['top'] or name(low) != o['under']: continue
+            sc = d + 0.4 * (apart(bearing(top, kt), o['top_bearing']) + apart(bearing(low, kl), o['under_bearing'])) + (4 if (A, B) in TOP or (B, A) in TOP else 0)
+            if best is None or sc < best[0]: best = (sc, top, low, x, z)
+    if best is None or best[0] > 18: sys.exit('overpasses.json: no such crossing any more: %s' % o)
+    _, top, low, x, z = best; TOP[top, low] = TOP[low, top] = top; RULE[top, low] = RULE[low, top] = o; move = o.get('move', 'under')
+    if move != 'top' and kind[low] not in FREE - {'trunk'}: dig.append((low, x, z))
+    if move != 'under' and kind[top] not in FREE - {'trunk'}: dig.append((top, x, z))
+def chain(i, x, z):            # this street and the ones that lead straight into it, so the slope has room
+    got = {i}; todo = [E[i]['a'], E[i]['b']]; done = set()
+    while todo:
+        nd = todo.pop()
+        if nd in done or math.dist(N[nd][:2], (x, z)) >= LEAD: continue
+        done.add(nd)
+        if len(inc[nd]) > 2 and not all(kind[j].endswith('_link') or j in solve and kind[j] in FREE for j in inc[nd]): continue            # a real street corner stays where it is
+        for j in inc[nd]:
+            if j not in got: got.add(j); todo.append(E[j]['b'] if E[j]['a'] == nd else E[j]['a'])
+    return got
+for q in dig: solve |= chain(*q)
+crossings = [c if c[0] in solve else (c[3], c[4], c[5], c[0], c[1], c[2], *c[6:]) for c in crossings if c[0] in solve or c[3] in solve]
 solve = sorted(solve); insolve = set(solve)
 
 # ------------------------------------------------------------ points
@@ -92,7 +119,11 @@ for i in solve:
         for v, k, t in row: hi[v] = min(hi[v], max(tgt[v], ground(X[v], Z[v]) - 9)); lo[v] = max(lo[v], tgt[v] - 5)
 for nd, v in nodept.items():
     out = [j for j in inc[nd] if j not in insolve]
-    if out: y = E[out[0]]['h'][0 if E[out[0]]['a'] == nd else -1] if all('h' in E[j] for j in out) else ground(X[v], Z[v]); lo[v] = hi[v] = tgt[v] = y; fixed[v] = y
+    if out or (len(inc[nd]) > 2 and any(2 <= E[j]['c'] <= 7 for j in inc[nd])): y = E[out[0]]['h'][0 if E[out[0]]['a'] == nd else -1] if out and all('h' in E[j] for j in out) else ground(X[v], Z[v]); lo[v] = hi[v] = tgt[v] = y; fixed[v] = y
+for i in solve:
+    if not E[i].get('t'):
+        for v, _, _ in pts[i]:
+            if v not in fixed: lo[v] = max(lo[v], 1.2)            # nothing is dug below the bay
 print('pieces solved %d, points %d, ends held at street height %d' % (len(solve), len(X), len(fixed)))
 def locate(i, k, t):            # the two solved points around a spot on a piece
     row = pts[i]; f = k + t
@@ -105,11 +136,19 @@ clear, level, flat, over = [], [], [], collections.defaultdict(list)            
 def rank(i): return -1 if E[i].get('t') else 1 if 'h' in E[i] else 0
 for A, k, t, B, q, u, x, z, sn in crossings:
     ya, yb = old(A, k, t, x, z), old(B, q, u, x, z)
-    if rank(A) == rank(B) == 0 or (sn < 0.42 and abs(ya - yb) < 3 and B in insolve):            # drawn crossing on the flat (an underpass the map data has lost), or lanes weaving into each other
-        flat.append((abs(ya - yb), names[E[A]['n']] or kind[A], names[E[B]['n']] or kind[B], where(x, z), B in insolve)); continue
-    up = ya > yb if abs(ya - yb) > 1 or rank(A) == rank(B) else rank(A) > rank(B); sa, sb = locate(A, k, t), locate(B, q, u) if B in insolve else yb
-    over[A, B].append((x, z, up)); over[B, A].append((x, z, not up))
-    clear.append((sa, sb, True, A, B) if up else (sb, sa, True, B, A) if B in insolve else (yb, sa, True, B, A))
+    listed = TOP.get((A, B)); o = RULE.get((A, B))
+    if listed is None and rank(A) == rank(B) == 0: flat.append((abs(ya - yb), name(A), name(B), where(x, z), B in insolve)); continue            # nobody knows: left as it is
+    up = listed == A if listed is not None else ya > yb if abs(ya - yb) > 1 or rank(A) == rank(B) else rank(A) > rank(B); sa, sb = locate(A, k, t), locate(B, q, u) if B in insolve else yb
+    over[A, B].append((x, z, up)); over[B, A].append((x, z, not up)); hi_, lo_ = (A, B) if up else (B, A)
+    gap = UNDER if o and kind[lo_] not in FREE - {'trunk'} else CLEAR; share = 0.0 if o and o['layers'][1] < 0 and o.get('move') is None else 1.0 if o and o.get('move') == 'top' else None
+    clear.append((sa, sb, True, A, B, gap, share) if up else (sb, sa, True, B, A, gap, share))
+# the next piece of the same road counts as crossing too, or it would be pulled level right beside the overpass
+for (A, B), l in list(over.items()):
+    for i in (A,):
+        for nd in (E[i]['a'], E[i]['b']):
+            if len(inc[nd]) != 2: continue
+            j = next((j for j in inc[nd] if j != i), i)
+            if j != i and j != B: over[j, B] += l; over[B, j] += [(x, z, not up) for x, z, up in l]
 pairs = collections.defaultdict(list)
 for i in solve:
     if kind[i] not in FREE: continue
@@ -144,7 +183,7 @@ for (i, j), l in sorted(pairs.items()):
         near = [o for o in over[i, j] if math.dist(o[:2], (X[v], Z[v])) < 90]            # close to where one passes over the other, so not level lanes
         if near or (abs(diff) > 8 and not bridge):
             if d < 0.7 * half: clear.append((me, it, False, i, j) if (near[0][2] if near else diff > 0) else (it, me, False, j, i))
-        elif bridge or d < 0.6 * half or (abs(diff) < 3.5 and kind[i] == kind[j]): level.append((v, sp))            # a ramp still on top of the lane it leaves, or two halves of one road
+        elif bridge or d < 0.6 * half or (kind[i] != kind[j] and abs(diff) < 6 and d < max(width[i], width[j]) / 2 + 1) or (abs(diff) < 3.5 and kind[i] == kind[j]): level.append((v, sp))            # a ramp still on top of the lane it leaves, or two halves of one road
 for v, y in moved.items():
     if v not in fixed: tgt[v] = y
 print('crossings to keep clear %d, side by side points %d' % (len(clear), len(level)))
@@ -199,15 +238,15 @@ def fit(sweeps):
         h = n
     return h, L, U, tight
 at = lambda h, s: s if isinstance(s, float) else h[s[0]] + (h[s[1]] - h[s[0]]) * s[2]
-clear = [(q[0] if isinstance(q[0], tuple) else float(q[0]), q[1] if isinstance(q[1], tuple) else float(q[1]), *q[3:5], q[5] if len(q) > 5 else CLEAR) for q in clear]
+clear = [(q[0] if isinstance(q[0], tuple) else float(q[0]), q[1] if isinstance(q[1], tuple) else float(q[1]), *q[3:5], q[5] if len(q) > 5 else CLEAR, q[6] if len(q) > 6 else None) for q in clear]
 for turn in range(14):
     last = turn == 13; h, L, U, tight = fit(120 if last else 40); short = 0; worst = 0
     if last: break
-    for u, l, a, b, gap in clear:            # where the gap is too small, lift the upper road and lower the other, as far as each can go
+    for u, l, a, b, gap, give in clear:            # where the gap is too small, lift the upper road and lower the other, as far as each can go
         need = gap - (at(h, u) - at(h, l))
         if need <= 0.03: continue
         short += 1; worst = max(worst, need); yu, yl = at(h, u), at(h, l); room = max(0.0, min(U[u[0]], U[u[1]]) - yu) if isinstance(u, tuple) else 0.0; drop = max(0.0, yl - max(L[l[0]], L[l[1]])) if isinstance(l, tuple) else 0.0
-        share = 0.7 if E[a].get('h') else 0.5; du = min(room, need * share); dl = min(drop, need - du); du = min(room, need - dl)
+        share = give if give is not None else 0.7 if E[a].get('h') else 0.5; du = min(room, need * share); dl = min(drop, need - du); du = min(room, need - dl)
         if du > 0:
             for v in u[:2]:
                 if v not in fixed: lo[v] = max(lo[v], min(yu + du + (h[v] - yu), hi[v]))
@@ -218,7 +257,18 @@ for turn in range(14):
     if not short and turn < 12: h, L, U, tight = fit(120); break
 
 # ------------------------------------------------------------ write back: the old points, plus only as many new ones as the curve needs
-store = {}; added = 0
+store = {}; added = 0; FREEWAY = {cls.index(q) for q in ('motorway', 'motorway_link')}; ends = collections.defaultdict(list)
+for A, k, t, B, q, u, x, z, sn in crossings:            # a road on the ground that passes over another becomes a bridge there: give it a point where each end of that bridge stands
+    for i, j in ((A, B), (B, A)): ends[i].append((x, z, (width[j] / 2 + 3.7) / max(sn, 0.25) + width[i] / 2 * math.sqrt(1 - min(sn, 1) ** 2) / max(sn, 0.25)))
+def stand(P, H, x, z, off):
+    S = [0.0]; best = (9e9, 0)
+    for k in range(1, len(H)):
+        ax, az, bx, bz = P[2 * k - 2:2 * k + 2]; L = math.hypot(bx - ax, bz - az); t = max(0, min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / (L * L or 1))); d = math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z)
+        if d < best[0]: best = (d, S[-1] + L * t)
+        S.append(S[-1] + L)
+    for s in (best[1] - off, best[1] + off):
+        if not 2 < s < S[-1] - 2 or min(abs(s - q) for q in S) < 1.5: continue
+        k = next(k for k in range(1, len(S)) if S[k] >= s); f = (s - S[k - 1]) / (S[k] - S[k - 1]); P[2 * k:2 * k] = [round(P[2 * k - 2] + (P[2 * k] - P[2 * k - 2]) * f, 1), round(P[2 * k - 1] + (P[2 * k + 1] - P[2 * k - 1]) * f, 1)]; H.insert(k, round(H[k - 1] + (H[k] - H[k - 1]) * f, 2)); S.insert(k, s)
 for i in solve:
     e = E[i]; row = pts[i]; p0 = e['p']; store[str(i)] = [p0, e.get('h')]; P, H = [], []; start = [r for r, q in enumerate(row) if q[2] == 0.0]
     for a, b in zip(start, start[1:]):
@@ -233,12 +283,20 @@ for i in solve:
             parts += 1
         x1, z1, x2, z2 = X[row[a][0]], Z[row[a][0]], X[row[b][0]], Z[row[b][0]]; added += parts - 1
         for q in range(parts): P += [round(x1 + (x2 - x1) * q / parts, 1), round(z1 + (z2 - z1) * q / parts, 1)]; H.append(round(prof(T_ * q / parts), 2))
-    P += p0[-2:]; H.append(round(h[row[-1][0]], 2)); fill = [h[v] - ground(X[v], Z[v]) for v, _, _ in row]; g = 0 if 'h' in e or (max(fill) > 5 and sum(fill) / len(fill) > 2.5) else 1; e['p'] = P; e['h'] = H; e['g'] = g
+    P += p0[-2:]; H.append(round(h[row[-1][0]], 2)); fill = [h[v] - ground(X[v], Z[v]) for v, _, _ in row]; g = 0 if had[i] or (e['c'] in FREEWAY and max(fill) > 5 and sum(fill) / len(fill) > 2.5) else 1; 
+    if g:
+        for q in ends[i]: stand(P, H, *q)
+    e['p'] = P; e['h'] = H; e['g'] = g
+for A, k, t, B, q, u, x, z, sn in crossings:            # a plain street that a dug one passes under
+    if B not in insolve and TOP.get((A, B)) == B:
+        e = E[B]
+        if str(B) not in store: store[str(B)] = [e['p'][:], None]; e['g'] = 2
+        P = e['p'][:]; H = [0.0] * (len(P) // 2); [stand(P, H, *q_) for q_ in ends[B] if math.dist(q_[:2], (x, z)) < 1]; e['p'] = P
 json.dump(store, open(KEEP, 'w'), separators=(',', ':')); json.dump(R, open(os.path.join(D, 'roads.json'), 'w'), separators=(',', ':'))
 print('points added %d' % added)
 
 # ------------------------------------------------------------ what could not be met
-low = sorted((at(h, u) - at(h, l), names[E[a]['n']] or kind[a], names[E[b]['n']] or kind[b], where(X[(u if isinstance(u, tuple) else l)[0]], Z[(u if isinstance(u, tuple) else l)[0]])) for u, l, a, b, gap in clear if at(h, u) - at(h, l) < 5)
+low = sorted((at(h, u) - at(h, l), names[E[a]['n']] or kind[a], names[E[b]['n']] or kind[b], where(X[(u if isinstance(u, tuple) else l)[0]], Z[(u if isinstance(u, tuple) else l)[0]])) for u, l, a, b, gap, give in clear if at(h, u) - at(h, l) < 4.9)
 print('crossings with less than 5 m: %d of %d' % (len(low), len(clear)))
 steps = sorted(((abs(h[v] - at(h, s)), where(X[v], Z[v])) for v, s in level if abs(h[v] - at(h, s)) > 0.4), reverse=True)
 print('side by side lanes more than 0.4 m apart in height: %d of %d' % (len(steps), len(level)))
