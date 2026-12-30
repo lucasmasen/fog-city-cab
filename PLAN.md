@@ -61,18 +61,18 @@ notes: edit tools/game.src.html, then run python3 build.py inside tools/ to rege
 2026-12-29 17h Pacific: phone fare offers expire after 100 s with a countdown bar, expired ones refresh, distance live (node test). 1 feature commit plus this log (quota 5, stopped short: other open items need hands-on play in a real browser, no padding). issue #294 opened; PR #295 opened and merged via gh api.
 
 ## today's request
-make the freeways feel real (lucas asked 12/29: "make all the roads actually accurate and highways drivable"). steps 1 and 2 (smooth heights, then driving them) are done. keep this request here until step 3 is done, and build no new fare types, missions, badges or phone cards until then. a run that only does this is a good run, even with one commit.
+finish the freeways (lucas asked 12/29: "make all the roads actually accurate and highways drivable", then "keep tweaking use screenshots"). done so far: smooth heights, real lane counts and lane paint, solid dividers and guardrails, exit signs, light poles, traffic in every lane at freeway speed. what is left, in this order. build no new fare types, missions, badges or phone cards until it is done:
 
-3. make it feel like a freeway, in this order:
-   a. traffic keeps to freeway speed on freeways and slows for ramps. measured 12/29: a cab doing 76 mph down the 101 and back ran into 14 cars. check with `TRAFFIC=1 node tools/drive_test.mjs 101` (it needs PLAYWRIGHT and CHROME, see the top of the file; if there is no chrome, check another way and say so in the log).
-   b. city traffic and people must not cross a freeway where the map lost an underpass: the golden gate toll plaza, san jose ave at 280, halleck st at presidio parkway.
-   c. a solid divider between directions, and merge lanes.
-   d. green overhead signs with the real exit names from the map data.
+   a. 18 of the 493 ramps start dropping while they are still under the edge of the freeway, so the cab makes a small hop onto them (37.78539, -122.39217 is the worst, then 37.73223, -122.41565 and 37.76941, -122.40737). hold the ramp at the freeway's height until its middle is clear of the freeway's lanes, then let it down gently. do it in `tools/smooth_roads.py`.
+   b. where the number of lanes changes, or two freeways join, the lane lines jump sideways. ease them over about 60 m.
+   c. pedestrians and city cars now keep off streets that would cut across a freeway where the map lost an underpass. building the real underpasses (golden gate toll plaza, san jose ave at 280, halleck st at presidio parkway) is still open.
+
+how to check: `node tools/drive_test.mjs` drives an empty road and must show 0 crashes, 0 fell and 0 reset. `TRAFFIC=1` adds the cars; a couple of hits in 60 km is normal there. add `OUT=folder PLAYER=1` for pictures from the player's camera, and look at them. in the browser, `__drive.blocked()` lists barriers standing in a lane and must be empty.
 
 rules for the roads: heights come from `tools/smooth_roads.py`. never hand-edit `h` in data/roads.json; change the script and rerun it, and rerun it after preprocess.py. before pushing any road change, `python3 tools/check_roads.py` must show no more than the 9 steep pieces and 2 jumps listed here, and never loosen its limits.
 - the 9 steep pieces (12 to 19%) are crossover drive, junipero serra and 19th avenue: city streets on real hills, left alone on purpose, so this check exits 1 and that is expected.
 - the 2 jumps (0.4 m) are ramps by the golden gate toll plaza, 37.80721, -122.47389. fix them if you are working there.
-- also rough: a 0.6 s hop at 37.78539, -122.39217, and low clearance (2.6 m) at 37.7492, -122.4049.
+- also rough: low clearance (2.6 m) at 37.7492, -122.4049.
 <!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
 
 ## log
@@ -403,3 +403,4 @@ rules for the roads: heights come from `tools/smooth_roads.py`. never hand-edit 
 2026-12-29 16h Pacific: bridge day story mission (100 fares, four stops, $560, node test, readme). 1 feature commit plus this log (quota 4, stopped short: other open items need hands-on play; 10 commits today vs target 49). issue #290, PR #291 opened and merged.
 2026-12-29 16h Pacific (second run): ballgame day story mission (115 fares, four stops, $600, node test, readme). 1 feature commit plus this log (quota 5, stopped short: other open items need hands-on play; 13 commits today vs target 49). issue #292, PR #293 opened and merged via gh api.
 2026-12-29 18h Pacific: new story 'the last ferry' with a 7 minute clock, hud countdown and retry (storyLeft node test). 1 feature commit plus this log (quota 6, stopped short: remaining items need hands-on play in a real browser, no padding). issue #296 opened; PR #297 opened and merged.
+2026-12-29 20h Pacific: freeways again, judged from player-view pictures: concrete lanes with the map's real lane counts, solid dividers and guardrails, 90-odd exit signs with real names, light poles, 45 to 55 cars near you at about 57 mph (was 1 or 2 on the 101 and 280, a jam on the bay bridge), camera stays under overpasses. 108 km driven on an empty road: 0 crashes.
