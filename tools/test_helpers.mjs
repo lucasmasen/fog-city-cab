@@ -775,3 +775,15 @@ console.log('pump bill ok');
 { const { offerLeft, OFFER_TTL } = new Function(grabIn('offerLeft', /^const OFFER_TTL = .*$/m) + '\nreturn { offerLeft, OFFER_TTL };')();
   assert.equal(OFFER_TTL, 100); assert.equal(offerLeft({ t0: 50 }, 50), 1); assert.equal(offerLeft({ t0: 50 }, 100), 0.5);
   assert.equal(offerLeft({ t0: 50 }, 150), 0, 'expired at 100 s'); assert.equal(offerLeft({ t0: 50 }, 900), 0, 'stays at zero'); assert.equal(offerLeft({ t0: 50 }, 10), 1, 'clock never reads above full'); }
+// graphics that look after themselves: screen refresh, automatic sharpness, and the new player's step from low to medium
+{ const { drawGap, sharpStep, gfxTrial } = new Function(grabIn('drawGap', /^const drawGap = .*$/m) + '\n' + grabIn('sharpStep', /^function sharpStep[\s\S]*?return s\.k !== k0; }$/m) + '\n' + grabIn('gfxTrial', /^function gfxTrial[\s\S]*?\n  return 0; }$/m) + '\nreturn { drawGap, sharpStep, gfxTrial };')();
+  for (const [hz, fps] of [[60, 60], [75, 75], [90, 90], [100, 50], [120, 60], [144, 72], [165, 55], [240, 60]]) assert.equal(Math.round(1000 / drawGap(1000 / hz)), fps, hz + ' Hz screen');
+  const fresh = () => ({ k: 1, bad: 0, good: 0, need: 8, up: 0, hold: 0, from: null }), run = (s, f, n) => { const ks = []; for (let i = 0; i < n; i++) { sharpStep(s, f(s.k, i), 0.6); ks.push(s.k); } return ks; };
+  assert(run(fresh(), () => 1, 60).every(k => k === 1), 'a smooth game stays sharp');
+  { const s = fresh(), ks = run(s, k => Math.max(1, 1.5 * k * k), 400); assert(ks.at(-1) > 0.7 && ks.at(-1) < 0.9, 'a slow graphics chip settles where it keeps up'); let flips = 0; for (let i = 201; i < 400; i++) if (ks[i] !== ks[i - 1]) flips++; assert(flips <= 14, 'and does not keep flickering: ' + flips); }
+  { const s = fresh(), ks = run(s, () => 1.6, 40); assert.equal(ks.at(-1), 1, 'if fewer pixels do not help, the sharpness comes back'); assert(Math.min(...ks) >= 0.6); }
+  { const s = fresh(); run(s, () => 1.5, 6); assert(s.k < 1); run(s, () => 1, 200); assert.equal(s.k, 1, 'sharp again once the slow patch is over'); }
+  { const t = { t: 1, n: 0, b: 0 }; assert.deepEqual([1, 0, 1, 1, 1].map(g => gfxTrial(t, !!g, false)), [0, 0, 0, 0, 1], 'three smooth checks in a row'); assert.deepEqual([gfxTrial(t, false, true), gfxTrial(t, false, true), t.t], [0, -1, 0], 'medium too slow: back to low for good'); }
+  { const t = { t: 2, n: 0, b: 0 }; for (let i = 0; i < 6; i++) assert.equal(gfxTrial(t, true, false), 0); assert.equal(t.t, 0, 'medium kept'); }
+  { const t = { t: 1, n: 0, b: 0 }; for (let i = 0; i < 50; i++) gfxTrial(t, false, true); assert.equal(t.t, 1, 'a slow computer stays on low'); }
+  console.log('self-adjusting graphics ok'); }

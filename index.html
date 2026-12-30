@@ -53,10 +53,9 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { OutputShader } from 'three/addons/shaders/OutputShader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 { const C = THREE.ShaderChunk;            /* fog weather is a low layer: a negative fogNear means "the layer tops out at this height", so towers and hilltops stand clear of it */
   C.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying float vFogY;\n#endif';
@@ -311,10 +310,20 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0xc6d8e6); s
 const camera = new THREE.PerspectiveCamera(66, 1, 0.6, 14000);
 const ROADMATS = [];
 // glow: anything brighter than white (the sun, lamps, headlights, lit windows at night) spills a soft halo into the picture around it
-let composer = null, bloomPass = null, bloomOn = true;
-try { composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, camera));
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.25, 0.55, 1.5); composer.addPass(bloomPass); composer.addPass(new OutputPass()); } catch (err) { composer = null; }
-function drawScene() { if (composer && bloomOn) composer.render(); else renderer.render(scene, camera); }
+let bloomPass = null, bloomOn = true, hdr = null, outMat = null, outQuad = null;
+try { hdr = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.25, 0.55, 1.5);
+  outMat = new THREE.RawShaderMaterial({ uniforms: { tDiffuse: { value: hdr.texture }, tGlow: { value: bloomPass.renderTargetsHorizontal[0].texture }, toneMappingExposure: { value: 1 } }, vertexShader: OutputShader.vertexShader, depthTest: false, depthWrite: false, defines: { SRGB_TRANSFER: '', ACES_FILMIC_TONE_MAPPING: '' },
+    fragmentShader: OutputShader.fragmentShader.replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse, tGlow;').replace('gl_FragColor = texture2D( tDiffuse, vUv );', 'gl_FragColor = texture2D( tDiffuse, vUv ); vec4 glow = texture2D( tGlow, vUv ); gl_FragColor.rgb += glow.rgb * glow.a;') }); outQuad = new FullScreenQuad(outMat);
+  if (!outMat.fragmentShader.includes('tGlow, vUv )')) hdr = null; } catch (err) { hdr = null; }
+// the picture goes: scene (smoothed edges) > small blurred copies of its bright parts > one last pass that adds the glow, the tone and the colour. three's own glow pass draws the glow back into the big smoothed picture, which costs as much as drawing the city again
+function drawGlow() {
+  const b = bloomPass, q = b.fsQuad, pass = (mat, to) => { q.material = mat; renderer.setRenderTarget(to); q.render(renderer); }, ac = renderer.autoClear;
+  renderer.setRenderTarget(hdr); renderer.render(scene, camera); renderer.autoClear = false;
+  b.highPassUniforms.tDiffuse.value = hdr.texture; b.highPassUniforms.luminosityThreshold.value = b.threshold; pass(b.materialHighPassFilter, b.renderTargetBright);
+  let from = b.renderTargetBright; for (let i = 0; i < b.nMips; i++) { const m = b.separableBlurMaterials[i], H = b.renderTargetsHorizontal[i], V = b.renderTargetsVertical[i], u = m.uniforms; u.colorTexture.value = from.texture; u.direction.value = UnrealBloomPass.BlurDirectionX; pass(m, H); u.colorTexture.value = H.texture; u.direction.value = UnrealBloomPass.BlurDirectionY; pass(m, V); from = V; }
+  const c = b.compositeMaterial.uniforms; c.bloomStrength.value = b.strength; c.bloomRadius.value = b.radius; c.bloomTintColors.value = b.bloomTintColors; pass(b.compositeMaterial, b.renderTargetsHorizontal[0]);
+  outMat.uniforms.toneMappingExposure.value = renderer.toneMappingExposure; renderer.setRenderTarget(null); outQuad.render(renderer); renderer.autoClear = ac; }
+function drawScene() { if (hdr && bloomOn) drawGlow(); else renderer.render(scene, camera); }
 const hemi = new THREE.HemisphereLight(0xe6f1ff, 0x6f6a5e, 1.7), sun = new THREE.DirectionalLight(0xfff0d2, 2.3);
 scene.add(hemi, sun, sun.target);
 const SHR = 175, shR = new THREE.Vector3(), shU = new THREE.Vector3(), shUp = new THREE.Vector3(0, 1, 0);
@@ -369,7 +378,8 @@ function setTime(n) {
   if (bloomPass) { bloomPass.threshold = 1.5 - 0.7 * T.night; bloomPass.strength = 0.22 + 0.4 * T.night; bloomPass.radius = 0.55; }
   U.uNight.value = T.night; if (headLamp) { headLamp.intensity = T.head * (highBeam ? 1.15 : 0.42); headLamp.distance = highBeam ? 260 : 95; headLamp.angle = highBeam ? 0.66 : 0.5; headLamp.target.position.set(0, highBeam ? 0.1 : -0.9, 40); } for (const m of nightMats) m.emissive.copy(m.color).multiplyScalar(T.night * T.night * (m.userData.glow || 0.5)); for (const q of nightPts) { q.visible = T.night > 0.3; q.material.opacity = T.night; } if (typeof applyWeather === 'function') applyWeather(); if (typeof lampGlow !== 'undefined') { lampGlow.visible = T.night > 0.3; lampGlow.material.opacity = T.night * 0.6; }
 }
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); hudC.width = w; hudC.height = h; if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); hudC.width = w; hudC.height = h; sizeHdr(); }
+function sizeHdr() { if (hdr) { const k = renderer.getPixelRatio(), w = Math.floor(innerWidth * k), h = Math.floor(innerHeight * k); hdr.setSize(w, h); bloomPass.setSize(w, h); } }
 addEventListener('resize', resize);
 
 // ---------------------------------------------------------------- terrain and water
@@ -2950,9 +2960,9 @@ function press(code) {
   if (mode === 'pause' && code === 'KeyL') { toggleLimit(); return; }
   if (mode === 'pause' && code === 'KeyB') { SAVE.noMeter = !SAVE.noMeter; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyV') { SAVE.noShake = !SAVE.noShake; saveGame(); chime(500); return; }
-  if (mode === 'pause' && code === 'KeyF') { SAVE.noAuto = !SAVE.noAuto; perfBadWindows = 0; saveGame(); chime(500); return; }
+  if (mode === 'pause' && code === 'KeyF') { SAVE.noAuto = !SAVE.noAuto; sharp = newSharp(); setSharp(); perfBadWindows = 0; saveGame(); chime(500); return; }
   if (mode === 'pause' && code === 'KeyN') { toggleMute(); return; }
-  if (mode === 'pause' && code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); return; }
+  if (mode === 'pause' && code === 'KeyK') { pickGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); return; }
   if (mode === 'pause') { if (code === 'Escape' || code === 'Space' || code === 'Enter') resumeDrive(); return; }
   if (code === 'Escape' && mode === 'play') { mode = 'pause'; for (const k in keys) keys[k] = false; saveGame(); chime(330); return; }
   if (mode === 'menu') { if (code === 'Space' || code === 'Enter') { mode = 'play'; chime(440); } return; }
@@ -2980,7 +2990,7 @@ function press(code) {
   if (code === 'KeyP') openGarage();
   if (code === 'KeyO') openHome();
   if (code === 'KeyL') openPhone();
-  if (code === 'KeyK') { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); toast('graphics: ' + GFX[SAVE.gfx].n, '#9fd0ff'); }
+  if (code === 'KeyK') { pickGfx((SAVE.gfx + 1) % GFX.length); saveGame(); toast('graphics: ' + GFX[SAVE.gfx].n, '#9fd0ff'); }
   if (code === 'Digit1' && job && job.stage === 'drop' && job.reply > 0 && !job.talked) { job.talked = true; if (job.talkative) job.nAns++; job.reply = 0; toast('you: "' + pick(REPLY) + '"', '#bfe3ff'); mood = Math.min(5, mood + 0.2); job.back = 1.6; SAVE.chats = (SAVE.chats || 0) + 1; }            // answer the rider's small talk
   if (code === 'KeyT') { activity = (activity + 1) % ACTS.length; clearJob(); toast('mode: ' + ACTS[activity], '#9fd0ff'); }
   if (code === 'KeyJ' && P.air === 0 && !P.hold && !P.tun) { P.air = 0.01; P.yv = 13.2; P.jmp = true; P.over = 0; P.lastOver = null; }
@@ -3357,9 +3367,9 @@ function hud(dt) {
     { const pl = pbLine(PB); if (pl) text(pl, W / 2, py + 418, 12, '#ffcc4d', 'center', 700); }
     text('volume (A D, N mutes)' + (muted ? ' muted' : ''), px + 32, py + 444, 18, INK, 'left', 600); hits.push({ x: px + 32, y: py + 428, w: 230, h: 24, fn: toggleMute }); const bx = px + pw - 32 - 200; g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(bx, py + 436, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(bx, py + 436, Math.max(16, 200 * vol), 16, 8); g.fill(); text(Math.round(vol * 100) + '%', bx - 12, py + 444, 14, DIM, 'right', 700);
     { const rb = px + pw - 32 - 200, R = RAD[radIdx]; text('radio (W S): ' + (radIdx ? R.name : 'off'), px + 32, py + 480, 18, INK, 'left', 600); text('station list (R)', px + 32, py + 497, 11, '#ffcc4d', 'left', 700); hits.push({ x: px + 32, y: py + 487, w: 110, h: 14, fn: () => { pauseRadio = true; chime(480); } }); g.fillStyle = 'rgba(246,243,230,.18)'; g.beginPath(); g.roundRect(rb, py + 472, 200, 16, 8); g.fill(); g.fillStyle = muted ? DIM : '#ffcc4d'; g.beginPath(); g.roundRect(rb, py + 472, Math.max(16, 200 * SAVE.rvol), 16, 8); g.fill(); text(Math.round(SAVE.rvol * 100) + '%', rb - 12, py + 480, 14, DIM, 'right', 700); hits.push({ x: rb - 8, y: py + 464, w: 216, h: 32, fn: mx => setRvol((mx - rb) / 200) }); }
-    text('graphics (K)', px + 32, py + 512, 18, INK, 'left', 600); text(GFX[SAVE.gfx].n + (fpsNow ? '  ·  ' + fpsNow + ' fps' : ''), px + pw - 32, py + 512, 18, '#ffcc4d', 'right', 800);
+    text('graphics (K)', px + 32, py + 512, 18, INK, 'left', 600); text(GFX[SAVE.gfx].n + (sharp.k < 0.995 ? ' at ' + Math.round(sharp.k * 100) + '%' : '') + (fpsNow ? '  ·  ' + fpsNow + ' fps' : ''), px + pw - 32, py + 512, 18, '#ffcc4d', 'right', 800);
     text('camera shake: ' + (SAVE.noShake ? 'off' : 'on') + ' (V)', px + 32, py + 531, 12, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 518, w: 170, h: 18, fn: () => { SAVE.noShake = !SAVE.noShake; saveGame(); chime(500); } });
-    text('auto-lower when slow: ' + (SAVE.noAuto ? 'off' : 'on') + ' (F)', px + pw - 32, py + 531, 12, DIM, 'right', 700); hits.push({ x: px + pw - 260, y: py + 518, w: 230, h: 18, fn: () => { SAVE.noAuto = !SAVE.noAuto; perfBadWindows = 0; saveGame(); chime(500); } });
+    text('auto graphics: ' + (SAVE.noAuto ? 'off' : 'on') + ' (F)', px + pw - 32, py + 531, 12, DIM, 'right', 700); hits.push({ x: px + pw - 260, y: py + 518, w: 230, h: 18, fn: () => { SAVE.noAuto = !SAVE.noAuto; sharp = newSharp(); setSharp(); perfBadWindows = 0; saveGame(); chime(500); } });
         text('keyboard steering: ' + STEERS[SAVE.steerS || 0].n + ' (T)', px + 32, py + 553, 12, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 541, w: 220, h: 18, fn: cycleSteer });
     text('chase camera distance: ' + CAMD[SAVE.camD || 0].n + ' (Y)', px + pw - 32, py + 553, 12, DIM, 'right', 700); text('reset comfort (X)', px + pw / 2, py + 632, 11, DIM, 'center', 700); text('meter tick: ' + (SAVE.noMeter ? 'off' : 'on') + ' (B)', px + 32, py + 632, 11, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 620, w: 150, h: 16, fn: () => { SAVE.noMeter = !SAVE.noMeter; saveGame(); chime(500); } }); hits.push({ x: px + pw / 2 - 70, y: py + 620, w: 140, h: 18, fn: resetComfort }); text('driving tips: ' + (SAVE.noHints ? 'off' : 'on') + ' (G)', px + pw - 32, py + 632, 11, DIM, 'right', 700); hits.push({ x: px + pw - 182, y: py + 620, w: 150, h: 16, fn: toggleHints }); hits.push({ x: px + pw - 260, y: py + 541, w: 230, h: 18, fn: cycleCamD });
     text('speeding warning and fines: ' + (SAVE.noLimit ? 'off' : 'on') + ' (L)', px + 32, py + 652, 11, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 642, w: 220, h: 16, fn: toggleLimit });
@@ -3368,7 +3378,7 @@ function hud(dt) {
     text('high contrast: ' + (SAVE.hiCon ? 'on' : 'off') + ' (J)', px + pw - 32, py + (touchOn ? 700 : 672), 11, DIM, 'right', 700); hits.push({ x: px + pw - 202, y: py + (touchOn ? 692 : 664), w: 170, h: 16, fn: toggleHiCon });
     if (touchOn) { text('tilt steering: ' + (SAVE.tilt ? 'on' : 'off'), px + 32, py + 676, 11, DIM, 'left', 700); hits.push({ x: px + 32, y: py + 664, w: 150, h: 16, fn: () => { SAVE.tilt = !SAVE.tilt; saveGame(); setTilt(SAVE.tilt); chime(500); if (SAVE.tilt) toast('hold the phone like a wheel; this angle is straight ahead', '#9fd0ff'); } });
       text('vibrate on crashes: ' + (SAVE.noBuzz ? 'off' : 'on'), px + pw - 32, py + 676, 11, DIM, 'right', 700); hits.push({ x: px + pw - 212, y: py + 664, w: 180, h: 16, fn: () => { SAVE.noBuzz = !SAVE.noBuzz; saveGame(); chime(500); if (!SAVE.noBuzz) buzz(40); } }); }
-    { const bw = (pw - 76) / 3; btn(px + 32, py + 572, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 572, bw, 40, 'graphics (K)', () => { setGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 572, bw, 40, 'resume (esc)', resumeDrive, true); }
+    { const bw = (pw - 76) / 3; btn(px + 32, py + 572, bw, 40, 'controls (H)', () => { pauseHelp = true; chime(480); }); btn(px + 44 + bw, py + 572, bw, 40, 'graphics (K)', () => { pickGfx((SAVE.gfx + 1) % GFX.length); saveGame(); chime(520); }); btn(px + 56 + bw * 2, py + 572, bw, 40, 'resume (esc)', resumeDrive, true); }
     hits.push({ x: bx - 8, y: py + 428, w: 216, h: 32, fn: (mx) => setVol((mx - bx) / 200) });
     return;
   }
@@ -3463,26 +3473,47 @@ function render(dt, snap) {
   drawScene(); if (shotReq) { shotReq = false; saveShot(); } hud(dt);
 }
 let lastT = performance.now();
-function frame(now) { if (now - lastT < 15.5) { requestAnimationFrame(frame); return; }            /* 60 a second at most: a 120 Hz screen would double the work for nothing */
-  const dt = Math.min(0.05, (now - lastT) / 1000); const raw = now - lastT; lastT = now; perfWatch(raw); tick(dt); render(dt, false); requestAnimationFrame(frame); }
+// how long one drawn frame should take on this screen: about 60 a second, always a whole number of screen refreshes (75 Hz draws every one, 120 Hz every second one, 144 Hz every second one)
+const drawGap = T => Math.max(1, Math.floor(20.5 / T)) * T;
+let scrT = 1000 / 60, scrBuf = [], lastRaf = 0;
+function frame(now) { requestAnimationFrame(frame);
+  const rg = now - lastRaf; lastRaf = now; if (rg > 3 && rg < 50) { scrBuf.push(rg); if (scrBuf.length >= 90) { scrBuf.sort((a, b) => a - b); scrT = Math.min(scrT, scrBuf[9]); scrBuf = []; } }            /* learn the screen's own refresh time. the shortest gaps count, because a slow game only makes gaps longer */
+  if (now - lastT < drawGap(scrT) - scrT * 0.4) return;
+  const dt = Math.min(0.05, (now - lastT) / 1000), raw = now - lastT; lastT = now; perfWatch(raw); tick(dt); render(dt, false); }
+// automatic sharpness, checked once a second. load = how long frames take next to how long they should. falling behind: draw a few less pixels. keeping up: slowly give them back. if fewer pixels do not help, the graphics chip is not the slow part, so the sharpness comes back
+function sharpStep(s, load, min) {
+  const k0 = s.k; if (s.hold > 0) s.hold--; if (s.up > 0) s.up--;
+  if (load > 1.12) { s.good = 0; if (++s.bad >= 2) { s.bad = 0; if (s.up > 0) s.need = Math.min(64, s.need * 2);            /* the last step up was too much: wait longer before the next try */
+      if (s.hold <= 0) { if (!s.from) s.from = { k: s.k, load }; if (s.k > min + 0.001) s.k = Math.max(min, s.k * 0.88); else if (load > s.from.load * 0.93) { s.k = s.from.k; s.from = null; s.hold = 60; } } } }
+  else { s.bad = 0; s.from = null; if (load < 1.04 && s.k < 1) { if (++s.good >= s.need) { s.good = 0; s.k = Math.min(1, s.k * 1.07); s.up = 6; } } else s.good = 0; }
+  return s.k !== k0; }
+// a new player starts on low. three smooth checks in a row (12 s of driving) try medium; if medium struggles it goes back to low and stays there. returns +1, -1 or 0
+function gfxTrial(t, good, slow) {
+  if (t.t === 1) { t.n = good ? t.n + 1 : 0; if (t.n >= 3) { t.t = 2; t.n = t.b = 0; return 1; } }
+  else if (t.t === 2) { t.n++; t.b = slow ? t.b + 1 : 0; if (t.b >= 2) { t.t = 0; return -1; } if (t.n >= 6 && !t.b) t.t = 0; }
+  return 0; }
 // frame-time watch: while driving, average the frame gap over 4 seconds; show it as fps on the pause screen, and if the picture stays under ~24 fps step the graphics down one notch (once per notch, not while paused)
-let fpsNow = 0, perfSum = 0, perfN = 0, perfBadWindows = 0;
+let fpsNow = 0, perfSum = 0, perfN = 0, perfBadWindows = 0, shSum = 0, shN = 0; const newSharp = () => ({ k: 1, bad: 0, good: 0, need: 8, up: 0, hold: 0, from: null }), trial = { t: 0, n: 0, b: 0 }; let sharp = newSharp();
+function setSharp() { const pr = Math.min(GFX[SAVE.gfx].pr, window.devicePixelRatio || 1); renderer.setPixelRatio(pr * sharp.k); sizeHdr(); }
 function perfWatch(ms) {
-  if (mode !== 'play' || ms > 250) { perfSum = 0; perfN = 0; return; }              // paused, or a tab-switch gap: not a real sample
-  perfSum += ms; perfN++;
+  if (mode !== 'play' || ms > 250) { perfSum = perfN = shSum = shN = 0; return; }              // paused, or a tab-switch gap: not a real sample
+  perfSum += ms; perfN++; shSum += ms; shN++; const want = drawGap(scrT);
+  if (shSum >= 1000) { const load = shSum / shN / want; shSum = shN = 0; if (!SAVE.noAuto && sharpStep(sharp, load, Math.max(0.6, 0.6 / Math.min(GFX[SAVE.gfx].pr, window.devicePixelRatio || 1)))) setSharp(); }
   if (perfSum < 4000) return;
-  fpsNow = Math.round(1000 / (perfSum / perfN)); perfSum = 0; perfN = 0;
+  const load = perfSum / perfN / want; fpsNow = Math.round(1000 / (perfSum / perfN)); perfSum = 0; perfN = 0;
+  if (trial.t && !SAVE.noAuto) { const d = gfxTrial(trial, load < 1.06 && sharp.k === 1, load > 1.2 || sharp.k < 0.8); SAVE.gfxTry = trial.t; if (d) { setGfx(d > 0 ? 1 : 0); perfBadWindows = 0; toast(d > 0 ? 'running smooth: graphics set to medium (K to change)' : 'back to low graphics to keep it smooth (K to change)', '#9fd0ff'); } saveGame(); if (d) return; }
   perfBadWindows = fpsNow < 24 ? perfBadWindows + 1 : 0;
-  if (perfBadWindows >= 2 && SAVE.gfx > 0 && !SAVE.noAuto) { perfBadWindows = 0; setGfx(SAVE.gfx - 1); saveGame(); toast('running slow (' + fpsNow + ' fps): graphics set to ' + GFX[SAVE.gfx].n + ' (K to change)', '#ffb74d'); }
+  if (perfBadWindows >= 2 && SAVE.gfx > 0 && !SAVE.noAuto) { perfBadWindows = 0; trial.t = SAVE.gfxTry = 0; setGfx(SAVE.gfx - 1); saveGame(); toast('running slow (' + fpsNow + ' fps): graphics set to ' + GFX[SAVE.gfx].n + ' (K to change)', '#ffb74d'); }
 }
+function pickGfx(i) { trial.t = SAVE.gfxTry = 0; setGfx(i); }            // the player chose: stop trying levels for them
 resize(); setTime(0); camPos.set(P.x, P.y + 6, P.z); car.position.set(P.x, P.y + 0.26, P.z); car.rotation.y = P.th;
 requestAnimationFrame(frame);
 
 // small hook so the game can be checked without a keyboard
 // ---------------------------------------------------------------- garage: cars, paint, upgrades and tunes, bought with fare and stunt money
 const gEl = document.getElementById('garage'), gBtn = document.getElementById('gbtn'), SWATCH = [0xff6a13, 0xe0241b, 0xf5c518, 0x2fbf5a, 0x16b8a6, 0x2a6df4, 0x7a3fe0, 0xff5fa2, 0xf2f2ee, 0x8b9199, 0x17181b];
-const GFX = [{ n: 'low', d: 'softest picture, no glow, coolest laptop', pr: 0.85, sh: 1024, bl: false }, { n: 'medium', d: 'the picture you have had so far', pr: 1.25, sh: 2048, bl: true }, { n: 'high', d: 'full-sharpness picture and crisper shadows; runs hotter', pr: 2, sh: 4096, bl: true }];
-function setGfx(i) { SAVE.gfx = i; const q = GFX[i]; bloomOn = q.bl; renderer.setPixelRatio(Math.min(q.pr, window.devicePixelRatio || 1)); resize(); if (sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
+const GFX = [{ n: 'low', d: 'softest picture, no glow, coolest laptop', pr: 0.85, sh: 1024, bl: false }, { n: 'medium', d: 'sharper picture, with glow', pr: 1.25, sh: 2048, bl: true }, { n: 'high', d: 'full-sharpness picture and crisper shadows; runs hotter', pr: 2, sh: 4096, bl: true }];
+function setGfx(i) { SAVE.gfx = i; sharp = newSharp(); const q = GFX[i]; bloomOn = q.bl; renderer.setPixelRatio(Math.min(q.pr, window.devicePixelRatio || 1)); resize(); if (sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
 // toll on the big bridges: an empty cab pays it (never more than the cash on hand), a rider aboard covers it
 const BRIDGE_TOLL = { 'golden gate': 4, 'bay bridge': 3 };
 const BRIDGE_PASS = { price: 24, trips: 8, max: 16 };            // prepaid pass bought in the garage: each empty crossing uses one trip instead of paying the toll
@@ -3549,7 +3580,7 @@ function drawGarage() {
   h += `<h3>horn (E)</h3><div class="grid">`; { const cur = hornIdx(); HORNS.forEach((q, i) => { const has = i === 0 || (SAVE.hornOwn || []).includes(i); h += `<button class="card${i === cur ? ' on' : ''}" data-a="horn" data-i="${i}">${q.name}<small>${i === cur ? 'fitted' : has ? 'owned · click to fit' : money >= q.cost ? 'buy for $' + q.cost : '$' + q.cost + ' · need $' + (q.cost - money) + ' more'}</small></button>`; }); } h += `</div>`;
   h += `<h3>exhaust sound</h3><div class="grid">`; { const own = exOwned(garI), cur = exFor(garI); EXH.forEach((q, i) => { const has = own.includes(i); h += `<button class="card${i === cur ? ' on' : ''}" data-a="exh" data-i="${i}">${q.name}<small>${i === cur ? 'fitted' : has ? 'owned · click to fit' : money >= EXCOST[i] ? 'buy for $' + EXCOST[i] : '$' + EXCOST[i] + ' · need $' + (EXCOST[i] - money) + ' more'}</small></button>`; }); } h += `</div>`;
   h += `<button class="wipe" data-a="treset">reset sliders to stock</button><h3>tune presets · free</h3><div class="grid">`; TUNES.forEach((t, i) => { h += `<button class="card${i === tn ? ' on' : ''}" data-a="tune" data-i="${i}">${t.n}<small>${t.d}</small></button>`; });
-  h += `</div><h3>graphics (K)</h3><div class="grid">`; GFX.forEach((q, i) => { h += `<button class="card${i === (SAVE.gfx === undefined ? 1 : SAVE.gfx) ? ' on' : ''}" data-a="gfx" data-i="${i}">${q.n}<small>${q.d}</small></button>`; });
+  h += `</div><h3>graphics (K)</h3><div class="grid">`; GFX.forEach((q, i) => { h += `<button class="card${i === SAVE.gfx ? ' on' : ''}" data-a="gfx" data-i="${i}">${q.n}<small>${q.d}</small></button>`; });
   h += `</div><button class="wipe" data-a="debt">clear debt${money < 0 ? " ($" + money + ")" : ""}</button><button class="wipe" data-a="wipe">reset my garage and money</button></div>`; gEl.innerHTML = h;
 }
 function openGarage() { if (mode !== 'play') return; gView = 'garage'; showDrag = 0; endTest(); mode = 'garage'; for (const k in keys) keys[k] = false; gEl.style.display = 'flex'; drawGarage(); }
@@ -3769,7 +3800,7 @@ gEl.addEventListener('click', e => {
   if (a === 'tint') { const q = TINTS[+i], own = SAVE.tintOwn || (SAVE.tintOwn = {}), l = own[garI] || (own[garI] = []); if (q.cost && !l.includes(+i)) { if (money < q.cost) return; money -= q.cost; l.push(+i); chime(560); } (SAVE.tint || (SAVE.tint = {}))[garI] = +i; setCar(garI); }
   if (a === 'liv') { const q = LIVS[+i], own = SAVE.livOwn || (SAVE.livOwn = {}), l = own[garI] || (own[garI] = []); if (q.cost && !l.includes(+i)) { if (money < q.cost) return; money -= q.cost; l.push(+i); chime(560); } (SAVE.liv || (SAVE.liv = {}))[garI] = +i; setCar(garI); }
   if (a === 'sign') { SAVE.sign = +i; setCar(garI); }
-  if (a === 'gfx') setGfx(+i);
+  if (a === 'gfx') pickGfx(+i);
   if (a === 'tune') { SAVE.tune[garI] = +i; const pre = TUNES[+i].tn, own = SAVE.tnOwn && SAVE.tnOwn[garI] || {}, cur = Object.assign({}, carTn(garI)); for (const g of TGROUPS) if (own[g.k]) for (const q of g.ps) cur[q.k] = Math.max(q.lo, Math.min(q.hi, (pre && pre[q.k]) || 0)); (SAVE.tn || (SAVE.tn = {}))[garI] = cur; applyTune(); }
   if (a === 'tpart') { const g = TGROUPS.find(q => q.k === i); if (!g || money < g.cost) return; const o = SAVE.tnOwn || (SAVE.tnOwn = {}), l = o[garI] || (o[garI] = {}); if (l[i]) return; money -= g.cost; l[i] = 1; chime(600); }
   if (a === 'horn') { const n = +i, own = SAVE.hornOwn || (SAVE.hornOwn = []); if (n && !own.includes(n)) { if (money < HORNS[n].cost) return; money -= HORNS[n].cost; own.push(n); chime(560); } SAVE.horn = n; horn(); }
@@ -3781,7 +3812,7 @@ gEl.addEventListener('click', e => {
   saveGame(); drawGarage();
 });
 { let dragX = null; const cv = renderer.domElement; cv.addEventListener('pointerdown', e => { if (mode === 'garage' && gView === 'show') dragX = e.clientX; }); window.addEventListener('pointermove', e => { if (dragX === null) return; showDrag -= (e.clientX - dragX) * 0.008; dragX = e.clientX; }); window.addEventListener('pointerup', () => { dragX = null; }); }            // showroom: drag sideways to turn the cab
-if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
+if (!GFX[SAVE.gfx]) { SAVE.gfx = 0; SAVE.gfxTry = 1; } trial.t = SAVE.gfxTry || 0; setGfx(SAVE.gfx);
 money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = SAVE.owned[0]; setCar(SAVE.car); setInterval(() => { gBtn.style.display = hBtn.style.display = pBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') { saveGame(); wishWatch(); } if (mode === 'garage' && gView === 'phone' && pTab === 'offers' && offers.length) { if (offers.some(o => offerLeft(o, clock) <= 0)) drawGarage(); else document.querySelectorAll('.offbar i').forEach(b => { b.style.width = Math.round(offerLeft(offers[+b.dataset.k], clock) * 100) + '%'; }); } }, 1000);
 window.__drive = {
   state: () => ({ mode, x: Math.round(P.x), z: Math.round(P.z), y: +P.y.toFixed(1), speed: +Math.hypot(P.vx, P.vz).toFixed(1), air: +P.air.toFixed(2), money, trips, street: P.edge >= 0 ? names[edges[P.edge].n] : '', job: job && { stage: job.stage, name: job.pt.name, x: job.pt.x, z: job.pt.z, th: Math.atan2(job.pt.ax || 0, job.pt.az || 1) }, traffic: traffic.length, time: TIMES[timeIdx].name }),
