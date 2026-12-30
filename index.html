@@ -3447,16 +3447,17 @@ function careerTab() {
   return h;
 }
 let offers = [];
+const OFFER_TTL = 100, offerLeft = (o, now) => Math.max(0, Math.min(1, 1 - (now - o.t0) / OFFER_TTL));            // a booked rider waits about 100 s of game time, then looks for another cab
 function rollOffers() {            // three riders near enough to reach, each with a place, a rough fare and a distance from the cab
   const near = PLACES.filter(p => { const d = Math.hypot(p.x - P.x, p.z - P.z); return d > 250 && d < 3000; }), pool = (near.length >= 3 ? near : PLACES).slice(), rg = regulars(); offers = [];
   for (let k = 0; k < 3 && pool.length; k++) { const p = pool.splice(Math.floor(rnd() * pool.length), 1)[0], d = Math.hypot(p.x - P.x, p.z - P.z); let o;
     if (k === 0 && rg.length && rnd() < 0.5) { const [nm, r] = rg[Math.floor(rnd() * rg.length)]; o = { who: nm, seed: r.seed, regular: true }; } else { const i = Math.floor(rnd() * NAMES.length); o = { who: NAMES[i], seed: Math.floor(rnd() * 5e5) * 2 + (i % 2) }; }
-    offers.push(Object.assign(o, { place: p, away: d, est: Math.round((10 + d * 0.012 * 2.2) * 1.1 * (1 + wxBonus()) * (holiday() ? 1 + HOLI_PAY : 1)) })); }
+    offers.push(Object.assign(o, { t0: clock, place: p, away: d, est: Math.round((10 + d * 0.012 * 2.2) * 1.1 * (1 + wxBonus()) * (holiday() ? 1 + HOLI_PAY : 1)) })); }
 }
 function offersTab() {
   let h = `<h3>fare offers</h3>`; if (activity !== 0) return h + `<div class="row"><div>offers are for taxi mode<small>switch the activity to taxi to get fare offers</small></div></div>`;
-  if (!offers.length) rollOffers();
-  for (let k = 0; k < offers.length; k++) { const o = offers[k]; h += `<div class="row"><div>${o.who}${o.regular ? ' <span class="lvl">regular</span>' : ''} at ${o.place.name}<small>${(o.away / 1609).toFixed(1)} miles away \u00b7 booked fares pay 10% more</small></div><button class="card" data-a="takeoffer" data-i="${k}">take it<small>$${o.est}</small></button></div>`; }
+  if (!offers.length || offers.some(o => offerLeft(o, clock) <= 0)) rollOffers();
+  for (let k = 0; k < offers.length; k++) { const o = offers[k], away = Math.hypot(o.place.x - P.x, o.place.z - P.z); h += `<div class="row"><div>${o.who}${o.regular ? ' <span class="lvl">regular</span>' : ''} at ${o.place.name}<small>${(away / 1609).toFixed(1)} miles away \u00b7 booked fares pay 10% more</small><div class="bar offbar" style="margin-top:4px"><i data-k="${k}" style="width:${Math.round(offerLeft(o, clock) * 100)}%"></i></div></div><button class="card" data-a="takeoffer" data-i="${k}">take it<small>$${o.est}</small></button></div>`; }
   return h + `<div class="grid"><button class="card" data-a="refoffers">look for new offers<small>shows three other riders</small></button></div>`;
 }
 function phoneTabs() { return `<div class="grid" style="margin-bottom:6px">` + PTABS.map(([k, n]) => `<button class="card${pTab === k ? ' on' : ''}" data-a="ptab" data-i="${k}">${n}</button>`).join('') + `</div>`; }
@@ -3498,7 +3499,7 @@ function drawPhone() {
 const shiftRecap = (earn, fares, secs, goal) => { earn = Math.max(0, Math.round(earn)); const m = Math.floor(secs / 60), per = fares > 0 ? Math.round(earn / fares) : 0; return '$' + earn + ' from ' + fares + ' fare' + (fares === 1 ? '' : 's') + ' in ' + m + ' min' + (per ? '  ($' + per + ' a fare)' : '') + (goal > 0 && earn >= goal ? '  goal met' : ''); };
 function sleepNow() { if (shiftSecs >= 60 || shiftFares > 0) { const rc = shiftRecap(shiftEarn, shiftFares, shiftSecs, goalAmt()); titleCard = { t: 4, a: 'shift over', b: rc, col: '#bff5c8' }; SAVE.lastShift = { d: dayKey(), r: rc }; } if (pbNote(PB, 'shift', Math.round(shiftEarn))) toast('your best shift so far: $' + Math.round(shiftEarn), '#ffcc4d'); if (pbNote(PB, 'pace', shiftPace(shiftEarn, shiftSecs))) toast('your best pace so far: $' + shiftPace(shiftEarn, shiftSecs) + ' an hour', '#ffcc4d'); shiftSecs = 0; shiftEarn = 0; shiftFares = 0; shiftBest = 0; streak = 0; SAVE.rest = hasFlat('cof') ? 720 : 300; setTime(0); energy = 100; energyWarn = 0; if (hasFlat('bed')) { fuel = tankCap(); hull = 100; tread = 100; treadWarn = 0; } chime(520); toast('good morning: rested, +' + Math.round(restBonus() * 100) + '% on fares for a while', '#bff5c8'); }
 function openHome() { if (mode !== 'play') return; if (Math.hypot(P.vx, P.vz) > 1.5) { toast('stop the cab first to go home', '#ffd872'); return; } openGarage(); gView = 'home'; drawGarage(); }
-function openPhone() { if (mode !== 'play') return; openGarage(); gView = 'phone'; pTab = 'you'; offers = []; drawGarage(); }
+function openPhone() { if (mode !== 'play') return; openGarage(); gView = 'phone'; pTab = 'you'; drawGarage(); }
 function closeGarage() { if (mode !== 'garage') return; mode = 'play'; gView = 'garage'; gEl.classList.remove('show'); gEl.style.display = 'none'; saveGame(); }
 const pBtn = document.getElementById('pbtn'); pBtn.addEventListener('mousedown', e => e.preventDefault()); pBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'phone' ? closeGarage() : openPhone(); pBtn.blur(); });
 const hBtn = document.getElementById('hbtn'); hBtn.addEventListener('mousedown', e => e.preventDefault()); hBtn.addEventListener('click', () => { audio(); mode === 'garage' && gView === 'home' ? closeGarage() : openHome(); hBtn.blur(); });
@@ -3548,7 +3549,7 @@ gEl.addEventListener('click', e => {
 });
 { let dragX = null; const cv = renderer.domElement; cv.addEventListener('pointerdown', e => { if (mode === 'garage' && gView === 'show') dragX = e.clientX; }); window.addEventListener('pointermove', e => { if (dragX === null) return; showDrag -= (e.clientX - dragX) * 0.008; dragX = e.clientX; }); window.addEventListener('pointerup', () => { dragX = null; }); }            // showroom: drag sideways to turn the cab
 if (SAVE.gfx === undefined) SAVE.gfx = 1; setGfx(SAVE.gfx);
-money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = SAVE.owned[0]; setCar(SAVE.car); setInterval(() => { gBtn.style.display = hBtn.style.display = pBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') { saveGame(); wishWatch(); } }, 1000);
+money = SAVE.money; if (!SAVE.owned.includes(SAVE.car)) SAVE.car = SAVE.owned[0]; setCar(SAVE.car); setInterval(() => { gBtn.style.display = hBtn.style.display = pBtn.style.display = mode === 'menu' || mode === 'pause' ? 'none' : 'block'; if (mode === 'play') { saveGame(); wishWatch(); } if (mode === 'garage' && gView === 'phone' && pTab === 'offers' && offers.length) { if (offers.some(o => offerLeft(o, clock) <= 0)) drawGarage(); else document.querySelectorAll('.offbar i').forEach(b => { b.style.width = Math.round(offerLeft(offers[+b.dataset.k], clock) * 100) + '%'; }); } }, 1000);
 window.__drive = {
   state: () => ({ mode, x: Math.round(P.x), z: Math.round(P.z), y: +P.y.toFixed(1), speed: +Math.hypot(P.vx, P.vz).toFixed(1), air: +P.air.toFixed(2), money, trips, street: P.edge >= 0 ? names[edges[P.edge].n] : '', job: job && { stage: job.stage, name: job.pt.name, x: job.pt.x, z: job.pt.z, th: Math.atan2(job.pt.ax || 0, job.pt.az || 1) }, traffic: traffic.length, time: TIMES[timeIdx].name }),
   deckHits: () => { const out = []; edges.forEach(e => { if (!e.deck || e.deck === 2) return; const Q = e.P; for (let k = 0; k < e.m; k++) { const x = Q[k * 3], z = Q[k * 3 + 1], y = Q[k * 3 + 2], g = groundH(x, z); if (y < g + 2.5) continue; const arr = bcell.get((Math.floor(x / BC) + 2048) * 4096 + Math.floor(z / BC) + 2048); if (!arr) continue;

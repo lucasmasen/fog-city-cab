@@ -767,3 +767,7 @@ console.log('pump bill ok');
   assert.equal(waitTip(0), 1); assert.equal(waitTip(60), 1, 'a full minute is still free');
   assert(Math.abs(waitTip(80) - 0.9) < 1e-12, '20 s over is 10% off'); assert.equal(waitTip(500), 0.7, 'the trim stops at 30%');
   assert(waitTip(70) > waitTip(90), 'waiting longer never tips more'); }
+// fare offer expiry: full bar when fresh, empty after 100 s of game time, never outside 0..1
+{ const { offerLeft, OFFER_TTL } = new Function(grabIn('offerLeft', /^const OFFER_TTL = .*$/m) + '\nreturn { offerLeft, OFFER_TTL };')();
+  assert.equal(OFFER_TTL, 100); assert.equal(offerLeft({ t0: 50 }, 50), 1); assert.equal(offerLeft({ t0: 50 }, 100), 0.5);
+  assert.equal(offerLeft({ t0: 50 }, 150), 0, 'expired at 100 s'); assert.equal(offerLeft({ t0: 50 }, 900), 0, 'stays at zero'); assert.equal(offerLeft({ t0: 50 }, 10), 1, 'clock never reads above full'); }
