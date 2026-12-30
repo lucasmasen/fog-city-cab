@@ -58,7 +58,15 @@ notes: edit tools/game.src.html, then run python3 build.py inside tools/ to rege
 2026-12-29 17h Pacific: phone fare offers expire after 100 s with a countdown bar, expired ones refresh, distance live (node test). 1 feature commit plus this log (quota 5, stopped short: other open items need hands-on play in a real browser, no padding). issue #294 opened; PR #295 opened and merged via gh api.
 
 ## today's request
-none
+make the freeways drivable (lucas asked 12/29: "make all the roads actually accurate and highways drivable"). this takes several runs: keep this request here until step 3 is done, log progress each run, and build no new fare types, missions, badges or phone cards until then. a run that only fixes roads is a good run, even with one commit.
+
+what is wrong, measured 12/29 with `python3 tools/check_roads.py`: the routes are real openstreetmap lines, but the heights are not. ground-level freeways are draped on the 25 m elevation grid, so they copy every bump; bridge pieces are lifted by a formula and do not meet the ground pieces smoothly. of 1170 freeway and ramp pieces, 247 are too steep and 177 joins have a height jump.
+
+1. write `tools/smooth_roads.py`. it needs only data/roads.json and data/dem.bin (no network). solve one height for every freeway and ramp point together, so pieces that share a node share a height: start from today's heights, limit the slope (freeway 6%, ramp 9%), keep at least 5 m between a freeway and any road it crosses over or under, keep tunnels below ground, keep the golden gate and bay bridge decks about where they are, and leave the ends that join city streets at street height. save the result as `h` on those pieces. note: a piece with `h` is treated as a raised deck today (barriers, pillars, no guardrail), so add a flag for ground-level freeways and shape the ground up or down to meet the road beside them. no floating roads and no hills poking through the road.
+2. drive it. in headless chromium, put the cab on each of these and hold full throttle in lane from end to end, both directions: 101 (james lick and bayshore), 280 (southern embarcadero and foran), the central freeway, 80 onto the bay bridge, presidio parkway onto the golden gate bridge. log top speed, times the wheels left the road, and crashes. fix what fails. then drive at least ten on-ramps and ten off-ramps. take a screenshot of each freeway and look at it.
+3. make it feel like a freeway: green overhead signs with the real exit names, a solid divider between directions, merge lanes, and traffic that keeps to freeway speed.
+
+done means: `check_roads.py` exits 0, all runs in step 2 finish with no launch and no crash into the road itself, and city streets still pass the node tests. if a target cannot be met somewhere, name the place and the reason in the log. never loosen the numbers in check_roads.py to pass.
 <!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
 
 ## log
