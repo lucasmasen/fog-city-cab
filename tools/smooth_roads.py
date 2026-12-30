@@ -149,7 +149,7 @@ for (A, B), l in list(over.items()):
             if len(inc[nd]) != 2: continue
             j = next((j for j in inc[nd] if j != i), i)
             if j != i and j != B: over[j, B] += l; over[B, j] += [(x, z, not up) for x, z, up in l]
-pairs = collections.defaultdict(list)
+pairs = collections.defaultdict(list); hold = []            # hold: a ramp point whose middle is still under a lane of the freeway it leaves, and the spot of that lane it must stay level with
 for i in solve:
     if kind[i] not in FREE: continue
     row = pts[i]
@@ -183,7 +183,20 @@ for (i, j), l in sorted(pairs.items()):
         near = [o for o in over[i, j] if math.dist(o[:2], (X[v], Z[v])) < 90]            # close to where one passes over the other, so not level lanes
         if near or (abs(diff) > 8 and not bridge):
             if d < 0.7 * half: clear.append((me, it, False, i, j) if (near[0][2] if near else diff > 0) else (it, me, False, j, i))
-        elif bridge or d < 0.6 * half or (kind[i] != kind[j] and abs(diff) < 6 and d < max(width[i], width[j]) / 2 + 1) or (abs(diff) < 3.5 and kind[i] == kind[j]): level.append((v, sp))            # a ramp still on top of the lane it leaves, or two halves of one road
+        elif bridge or d < 0.6 * half or (kind[i] != kind[j] and abs(diff) < 6 and d < max(width[i], width[j]) / 2 + 1) or (abs(diff) < 3.5 and kind[i] == kind[j]):
+            ramp = kind[i].endswith('_link') and kind[j] in ('motorway', 'trunk')
+            if ramp and d < width[j] / 2 + 1.0 and abs(diff) < 6: hold.append((v, sp, j))            # stays at the lane's height until it is clear of the lane, then lets down gently
+            if not (kind[j].endswith('_link') and kind[i] in ('motorway', 'trunk')): level.append((v, sp))            # a freeway never follows its ramp            # a ramp still on top of the lane it leaves, or two halves of one road
+count = collections.Counter(v for v, _, _ in hold); first = {v: j for v, _, j in hold if count[v] == 1}            # under two decks at once (a ramp between double decks) there is no one lane to follow
+hold = []
+for i in solve:            # only the stretch that starts where the ramp leaves (or joins) that freeway: the same road's ends meet there
+    if not kind[i].endswith('_link'): continue
+    for row, nd in ((pts[i], E[i]['a']), (pts[i][::-1], E[i]['b'])):
+        for v, _, _ in row:
+            if v == nodept.get(nd): continue            # the joining point is the freeway's own
+            sp = next((q[3] for q in pairs[i, first[v]] if q[0] == v), None) if v in first and first[v] in inc[nd] else None
+            if sp is None: break
+            hold.append((v, sp))
 for v, y in moved.items():
     if v not in fixed: tgt[v] = y
 print('crossings to keep clear %d, side by side points %d' % (len(clear), len(level)))
@@ -218,6 +231,8 @@ def fit(sweeps):
             d = h[i] + (h[j] - h[i]) * w - h[v]
             if abs(d) > 0.1 and v not in fixed: h[v] += d * 0.5
             if abs(d) > 0.1 and i not in fixed and j not in fixed: h[i] -= d * 0.5 * (1 - w); h[j] -= d * 0.5 * w
+        for v, (a, b, w) in hold:
+            if v not in fixed: h[v] = min(max(h[a] + (h[b] - h[a]) * w, L[v]), U[v])
         back = 0.12 * (1 - s / 400) ** 2; h = [min(max(y + back * w * (t - y), l), u) for y, w, t, l, u in zip(h, pull, tgt, L, U)]
     base = h = cut(ease(h)); h = h[:]
     for s in range(sweeps):
@@ -228,12 +243,17 @@ def fit(sweeps):
             w = ls / 2 / SMOOTH ** 2 * max(pull[i], 0.05); sw += w; sh += w * base[i]
             for a, b, t in beside.get(i, ()): sw += 2.0; sh += 2.0 * (h[a] + (h[b] - h[a]) * t)
             y = sh / sw; h[i] = min(max(y, L[i]), U[i])
+        for v, (a, b, w) in hold:
+            if v not in fixed: h[v] = min(max(h[a] + (h[b] - h[a]) * w, L[v]), U[v])
         if s % 10 == 9: h = cut(ease(h))
     h = cut(ease(h))
+    for v, (a, b, w) in hold:
+        if v not in fixed: h[v] = min(max(h[a] + (h[b] - h[a]) * w, L[v]), U[v])
+    pinned = {v for v, _ in hold}
     for s in range(3):            # round off the corners where a limit stopped the curve
         n = h[:]
         for i in range(len(X)):
-            if i in fixed or len(adj[i]) != 2: continue
+            if i in fixed or i in pinned or len(adj[i]) != 2: continue
             (a, la, _), (b, lb, _) = adj[i]; n[i] = 0.5 * h[i] + 0.5 * (h[a] * lb + h[b] * la) / (la + lb)
         h = n
     return h, L, U, tight
@@ -256,6 +276,13 @@ for turn in range(14):
     print('  pass %d: %d crossings short, worst %.1f m' % (turn + 1, short, worst))
     if not short and turn < 12: h, L, U, tight = fit(120); break
 
+# a ramp that cannot follow its freeway's lane without a steep step (a freeway climbing away from it, a merge squeezed into a few metres) goes back to letting down at once
+held = {v for v, _ in hold}; broken = set()
+for i in solve:
+    g = GRADE.get(kind[i], STREET_GRADE)
+    if any(a in held or b in held for (a, _, _), (b, _, _) in zip(pts[i], pts[i][1:]) if abs(h[a] - h[b]) > 1.05 * g * max(math.dist((X[a], Z[a]), (X[b], Z[b])), 0.3)): broken.add(i)
+if broken:
+    own = {v for i in broken for v, _, _ in pts[i]}; hold = [q for q in hold if q[0] not in own]; print('ramps that could not hold the lane: %d' % len(broken)); h, L, U, tight = fit(120)
 # ------------------------------------------------------------ write back: the old points, plus only as many new ones as the curve needs
 store = {}; added = 0; FREEWAY = {cls.index(q) for q in ('motorway', 'motorway_link')}; ends = collections.defaultdict(list)
 for A, k, t, B, q, u, x, z, sn in crossings:            # a road on the ground that passes over another becomes a bridge there: give it a point where each end of that bridge stands
