@@ -58,6 +58,8 @@ notes: edit tools/game.src.html, then run python3 build.py inside tools/ to rege
 2026-12-29 17h Pacific: phone fare offers expire after 100 s with a countdown bar, expired ones refresh, distance live (node test). 1 feature commit plus this log (quota 5, stopped short: other open items need hands-on play in a real browser, no padding). issue #294 opened; PR #295 opened and merged via gh api.
 
 ## today's request
+claimed 12/29 6:15pm Pacific: steps 1 and 2 below are being built from lucas's mac on branch `freeways`. hourly agent: do not touch data/roads.json, tools/smooth_roads.py, tools/check_roads.py or the road, deck and tunnel code in tools/game.src.html until that branch is merged and this line is gone. until then only fix small bugs elsewhere, or stop the run with no commit at all (no log commit needed).
+
 make the freeways drivable (lucas asked 12/29: "make all the roads actually accurate and highways drivable"). this takes several runs: keep this request here until step 3 is done, log progress each run, and build no new fare types, missions, badges or phone cards until then. a run that only fixes roads is a good run, even with one commit.
 
 what is wrong, measured 12/29 with `python3 tools/check_roads.py`: the routes are real openstreetmap lines, but the heights are not. ground-level freeways are draped on the 25 m elevation grid, so they copy every bump; bridge pieces are lifted by a formula and do not meet the ground pieces smoothly. of 1170 freeway and ramp pieces, 247 are too steep and 177 joins have a height jump.
