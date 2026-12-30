@@ -156,10 +156,10 @@ const SEG = { n: 0 }; let SX1, SZ1, SY1, SX2, SZ2, SY2, SHW, SE, SD;
   const tunEnd = k => inc[k].some(([oi]) => edges[oi].deck === 2), offEnd = k => inc[k].some(([oi]) => edges[oi].deck);
   for (const e of edges) { if (!e.h || e.deck === 2) continue; const inn = e.w / 2 + 6.5, ta = (e.gr ? offEnd : tunEnd)(e.a), tb = (e.gr ? offEnd : tunEnd)(e.b);            /* 6.5: far enough out that no ground triangle touching the road has a corner on the bank */
     if (e.gr) visit(e, true, inn + REACH, (W, q, d, y, k, past, before) => { if (past > 5.5 && ((before && k === 0 && ta) || (!before && k === e.m - 2 && tb))) return;            /* do not dig away the hill over a tunnel mouth, or bank up the street under the next bridge */
-      const s = Math.max(0, d - inn) * BANK; if (d <= inn) W.in[q] = 1; if (y - 0.05 - s > W.lo[q]) W.lo[q] = y - 0.05 - s; if (y - 0.05 + s < W.up[q]) W.up[q] = y - 0.05 + s; });
-    else visit(e, true, inn, (W, q, d, y, k, past, before) => { if (past > 5.5 && ((before && k === 0 && ta) || (!before && k === e.m - 2 && tb))) return; W.in[q] = 1; if (y - 0.1 < W.up[q]) W.up[q] = y - 0.1; }); }
-  for (const e of edges) if (!e.h) visit(e, false, e.w / 2 + 5, (W, q) => { W.st[q] = 1; });
-  for (const [o, W] of work) { const F = new Float32Array(FV); let big = 0; for (let b = 0; b <= FN; b++) for (let a = 0; a <= FN; a++) { const q = b * FW1 + a, n = nat(o, a, b), g = W.st[q] && !W.in[q] ? n : Math.min(Math.max(n, W.lo[q]), W.up[q]); F[q] = g; big = Math.max(big, Math.abs(g - n)); } if (big > 0.1) FINE.set(o, F); }
+      const s = Math.max(0, d - inn) * BANK; if (d <= inn) W.in[q] = Math.max(W.in[q], d <= e.w / 2 + 3 ? 2 : 1); if (y - 0.05 - s > W.lo[q]) W.lo[q] = y - 0.05 - s; if (y - 0.05 + s < W.up[q]) W.up[q] = y - 0.05 + s; });
+    else visit(e, true, inn, (W, q, d, y, k, past, before) => { if (past > 5.5 && ((before && k === 0 && ta) || (!before && k === e.m - 2 && tb))) return; W.in[q] = Math.max(W.in[q], d <= e.w / 2 + 3 ? 2 : 1); if (y - 0.1 < W.up[q]) W.up[q] = y - 0.1; }); }
+  for (const e of edges) if (!e.h) visit(e, false, e.w / 2 + 7.2, (W, q) => { W.st[q] = 1; });
+  for (const [o, W] of work) { const F = new Float32Array(FV); let big = 0; for (let b = 0; b <= FN; b++) for (let a = 0; a <= FN; a++) { const q = b * FW1 + a, n = nat(o, a, b), g = W.st[q] && W.in[q] < 2 ? n : Math.min(Math.max(n, W.lo[q]), W.up[q]); F[q] = g; big = Math.max(big, Math.abs(g - n)); } if (big > 0.1) FINE.set(o, F); }
   for (const [o, F] of FINE) for (const [di, dj] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) { if (FINE.has(o + di + dj * NX)) continue;            /* where the fine grid stops, its edge matches the plain ground, so there are no cracks */
     for (let b = dj > 0 ? FN : 0; b <= (dj < 0 ? 0 : FN); b++) for (let a = di > 0 ? FN : 0; a <= (di < 0 ? 0 : FN); a++) F[b * FW1 + a] = nat(o, a, b); }
   for (const e of edges) if (!e.h) for (let k = 0; k < e.m; k++) e.P[k * 3 + 2] = Math.max(groundH(e.P[k * 3], e.P[k * 3 + 1]), 1.2);
@@ -216,11 +216,20 @@ function laneHere(x, z, y, skip) {
   }
   return false;
 }
+// is this spot in the lanes of a freeway at this height? (the map lost a few underpasses: people and bikes stay off there)
+function onFreeway(x, z, y) {
+  const arr = cells.get(ck(x, z)); if (!arr) return false;
+  for (let n = 0; n < arr.length; n++) {
+    const s = arr[n]; if (!SD[s] || edges[SE[s]].c !== 0) continue; const ax = SX1[s], az = SZ1[s], dx = SX2[s] - ax, dz = SZ2[s] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz + 1e-6), 0, 1), px = ax + dx * t - x, pz = az + dz * t - z;
+    if (px * px + pz * pz < SHW[s] * SHW[s] && Math.abs(SY1[s] + (SY2[s] - SY1[s]) * t - y) < 2.4) return true;
+  }
+  return false;
+}
 // does a raised road (freeway deck, ramp, bridge approach) pass here between heights yLo and yHi?
-function deckNear(x, z, yLo, yHi, m) {            // returns the height of the lowest one, or 0
+function deckNear(x, z, yLo, yHi, m, tubes) {            // returns the height of the lowest one, or 0
   const arr = cells.get(ck(x, z)); if (!arr) return 0; let low = 0;
   for (let n = 0; n < arr.length; n++) {
-    const s = arr[n]; if (SD[s] === 2) continue; const ax = SX1[s], az = SZ1[s], dx = SX2[s] - ax, dz = SZ2[s] - az;
+    const s = arr[n]; if (SD[s] === 2 && !tubes) continue; const ax = SX1[s], az = SZ1[s], dx = SX2[s] - ax, dz = SZ2[s] - az;
     const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz + 1e-6), 0, 1), px = ax + dx * t - x, pz = az + dz * t - z, hw = SHW[s] + m;
     if (px * px + pz * pz > hw * hw) continue;
     const y = SY1[s] + (SY2[s] - SY1[s]) * t; if (y > yLo && y < yHi && (!low || y < low)) low = y;
@@ -231,9 +240,9 @@ const TUN = [];
 edges.forEach((e, ei) => { if (e.deck !== 2) return; const Q = e.P, inner = k => inc[k].some(([oi]) => oi !== ei && edges[oi].deck === 2); let s0 = 0;
   for (let k = 1; k < e.m; k++) { const last = k === e.m - 1; let cut = last;
     if (!last) { const d0x = Q[s0 * 3 + 3] - Q[s0 * 3], d0z = Q[s0 * 3 + 4] - Q[s0 * 3 + 1], dx = Q[k * 3 + 3] - Q[k * 3], dz = Q[k * 3 + 4] - Q[k * 3 + 1]; cut = Math.abs(Math.atan2(d0x * dz - d0z * dx, d0x * dx + d0z * dz)) > 0.045 || Math.abs((Q[k * 3 + 5] - Q[k * 3 + 2]) / (Math.hypot(dx, dz) || 1) - (Q[s0 * 3 + 5] - Q[s0 * 3 + 2]) / (Math.hypot(d0x, d0z) || 1)) > 0.012; }
-    if (cut) { const fa = s0 > 0 || inner(e.a) ? 1 : 0, fb = !last || inner(e.b) ? 2 : 0; TUN.push([Q[s0 * 3], Q[s0 * 3 + 1], Q[k * 3], Q[k * 3 + 1], Q[s0 * 3 + 2], Q[k * 3 + 2], e.w / 2 + 1.25, fa + fb]); s0 = k; } } });
+    if (cut) { const fa = s0 > 0 || inner(e.a) ? 1 : 0, fb = !last || inner(e.b) ? 2 : 0; TUN.push([Q[s0 * 3], Q[s0 * 3 + 1], Q[k * 3], Q[k * 3 + 1], Q[s0 * 3 + 2], Q[k * 3 + 2], e.w / 2 + 1.25, fa + fb + (deckNear((Q[s0 * 3] + Q[k * 3]) / 2, (Q[s0 * 3 + 1] + Q[k * 3 + 1]) / 2, (Q[s0 * 3 + 2] + Q[k * 3 + 2]) / 2 + 3, (Q[s0 * 3 + 2] + Q[k * 3 + 2]) / 2 + 7.3, 1, true) ? 0.25 : 0)]); s0 = k;            /* the extra quarter marks a tube with another road right on top: that road must not be cut */ } } });
 // true where a point on the surface would hang inside a tunnel's tube (between its road and its roof)
-function inTunBand(x, z, y) { for (const t of TUN) { const abx = t[2] - t[0], abz = t[3] - t[1], l2 = abx * abx + abz * abz || 1, f = ((x - t[0]) * abx + (z - t[1]) * abz) / l2; if (f < -0.02 || f > 1.02) continue; const ry = t[4] + (t[5] - t[4]) * clamp(f, 0, 1); if (y < ry + 1.6 || y > ry + 7.3) continue; if (Math.abs((x - t[0]) * abz - (z - t[1]) * abx) / Math.sqrt(l2) < t[6] + 1.5) return true; } return false; }
+function inTunBand(x, z, y) { for (const t of TUN) { const abx = t[2] - t[0], abz = t[3] - t[1], l2 = abx * abx + abz * abz || 1, f = ((x - t[0]) * abx + (z - t[1]) * abz) / l2; if (f < -0.02 || f > 1.02) continue; const ry = t[4] + (t[5] - t[4]) * clamp(f, 0, 1); if (y < ry + 1.6 || y > ry + (t[7] % 1 ? 4.6 : 7.3)) continue; if (Math.abs((x - t[0]) * abz - (z - t[1]) * abx) / Math.sqrt(l2) < t[6] + 1.5) return true; } return false; }
 function twinNear(x, z, yRef, m, skip, tx, tz, nm) {
   const arr = cells.get(ck(x, z)); if (!arr) return false;
   for (let n = 0; n < arr.length; n++) {
@@ -348,7 +357,7 @@ addEventListener('resize', resize);
 void main() {
   for (int i = 0; i < 64; i++) { if (i >= uTN) break; vec4 A = uTA[i], B = uTB[i]; vec2 ab = A.zw - A.xy; float l2 = dot(ab, ab); vec2 ap = vWP.xz - A.xy; float t = dot(ap, ab) / l2;
     float ry = mix(B.x, B.y, clamp(t, 0.0, 1.0)); if (vWP.y > ry + 7.3 || vWP.y < ry - 6.0) continue; float d;
-    if (t < 0.0) { if (B.w != 1.0 && B.w != 3.0) continue; d = length(ap); } else if (t > 1.0) { if (B.w < 2.0) continue; d = length(vWP.xz - A.zw); } else d = abs(ap.x * ab.y - ap.y * ab.x) / sqrt(l2);
+    if (t < 0.0) { if (floor(B.w) != 1.0 && floor(B.w) != 3.0) continue; d = length(ap); } else if (t > 1.0) { if (B.w < 2.0) continue; d = length(vWP.xz - A.zw); } else d = abs(ap.x * ab.y - ap.y * ab.x) / sqrt(l2);
     if (d < B.z) discard; }`); sh.uniforms.uRep = { value: new THREE.Vector2(FW / 5, FH / 5) };
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDet, uAer; uniform vec2 uRep; uniform float uWT, uAerK;')
       .replace('#include <map_fragment>', `#include <map_fragment>\ndiffuseColor.rgb *= (0.55 + 0.6 * texture2D(uDet, vMapUv * uRep).r) * (0.8 + 0.3 * texture2D(uDet, vMapUv * uRep * 0.071).r);
@@ -472,7 +481,7 @@ const piers = [], SWALK = 2.6;
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 vWP; uniform vec4 uTA[64]; uniform vec4 uTB[64]; uniform int uTN;
 void main() {
   for (int i = 0; i < 64; i++) { if (i >= uTN) break; vec4 A = uTA[i], B = uTB[i]; vec2 ab = A.zw - A.xy; float l2 = dot(ab, ab); vec2 ap = vWP.xz - A.xy; float t = dot(ap, ab) / l2;
-    if (t < 0.0 || t > 1.0) continue; float ry = mix(B.x, B.y, t); if (vWP.y > ry + 7.3 || vWP.y < ry + 1.6) continue;
+    if (t < 0.0 || t > 1.0) continue; float ry = mix(B.x, B.y, t); if (vWP.y > ry + (fract(B.w) > 0.1 ? 4.6 : 7.3) || vWP.y < ry + 1.6) continue;
     if (abs(ap.x * ab.y - ap.y * ab.x) / sqrt(l2) < B.z) discard; }`);
     // detail laid out on the ground itself, so no two blocks look the same: worn and fresh areas, repaving patches, manhole covers
     const road = m.map && m.polygonOffsetFactor <= -6;
@@ -534,16 +543,18 @@ float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
       flush();
     }
     if (e.deck === 2) {            // a tunnel: tiled walls, a roof, two strips of lights, and a concrete mouth at each open end
-      const d = acc(P[0], P[1], 11), g = acc(P[0], P[1], 10), o = 1.25, H = 6.4, fl = [], fr = [], tl = [], tr = [], sl = [], sr = [], l1 = [], l2 = [], l3 = [], l4 = [], ol = [], otl = [], or_ = [], otr = [];
+      let H = 6.4, below = false; for (let k = 0; k < m; k++) { const y = P[k * 3 + 2], up = deckNear(P[k * 3], P[k * 3 + 1], y + 3, y + 9.8, 1, true); if (up) H = Math.min(H, Math.max(4.8, up - y - 0.45)); if (deckNear(P[k * 3], P[k * 3 + 1], y - 9.8, y - 3, 1, true)) below = true; }            /* one tube on top of the other (the island tunnel): the lower one fits under the upper road */
+      const top = H < 6.4 ? 0.3 : 3.2, foot = below ? 0.7 : 6;
+      const d = acc(P[0], P[1], 11), g = acc(P[0], P[1], 10), o = 1.25, fl = [], fr = [], tl = [], tr = [], sl = [], sr = [], l1 = [], l2 = [], l3 = [], l4 = [], ol = [], otl = [], or_ = [], otr = [];
       for (let k = 0; k < m; k++) { const x = P[k * 3], z = P[k * 3 + 1], y = P[k * 3 + 2], nx = NRM[k * 2], nz = NRM[k * 2 + 1], a = hw + o, b = hw * 0.5, a2 = a + 0.6;
-        ol.push([x + nx * a2, y - 6, z + nz * a2]); otl.push([x + nx * a2, y + H, z + nz * a2]); or_.push([x - nx * a2, y - 6, z - nz * a2]); otr.push([x - nx * a2, y + H, z - nz * a2]);
+        ol.push([x + nx * a2, y - foot, z + nz * a2]); otl.push([x + nx * a2, y + H, z + nz * a2]); or_.push([x - nx * a2, y - foot, z - nz * a2]); otr.push([x - nx * a2, y + H, z - nz * a2]);
         fl.push([x + nx * a, y - 0.5, z + nz * a]); tl.push([x + nx * a, y + H, z + nz * a]); fr.push([x - nx * a, y - 0.5, z - nz * a]); tr.push([x - nx * a, y + H, z - nz * a]);
         sl.push([x + nx * (hw - 0.05), y + 0.26, z + nz * (hw - 0.05)]); sr.push([x - nx * (hw - 0.05), y + 0.26, z - nz * (hw - 0.05)]);
         l1.push([x + nx * (b + 0.28), y + H - 0.07, z + nz * (b + 0.28)]); l2.push([x + nx * (b - 0.28), y + H - 0.07, z + nz * (b - 0.28)]); l3.push([x - nx * (b + 0.28), y + H - 0.07, z - nz * (b + 0.28)]); l4.push([x - nx * (b - 0.28), y + H - 0.07, z - nz * (b - 0.28)]); }
       d.strip(fl, tl); d.strip(tr, fr); d.strip(otl, otr); d.strip(ol, otl); d.strip(otr, or_);   /* the outer skin closes any sliver between the tube and the cut hillside */ d.strip(fl.map(q => [q[0], q[1] + 0.76, q[2]]), sl); d.strip(sr, fr.map(q => [q[0], q[1] + 0.76, q[2]])); g.strip(l1, l2); g.strip(l3, l4);
       for (const end of [0, 1]) { const nk = end ? e.b : e.a; if (inc[nk].some(([oi]) => oi !== ei && edges[oi].deck === 2)) continue; const k = end ? m - 1 : 0, x = P[k * 3], z = P[k * 3 + 1], y = P[k * 3 + 2], nx = NRM[k * 2], nz = NRM[k * 2 + 1], ry = Math.atan2(-nz, nx) + Math.PI / 2;
         const part = (w, h, lat, yy) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.6), mats[2]); me.position.set(x + nx * lat, y + yy, z + nz * lat); me.rotation.y = Math.atan2(nx, nz) + Math.PI / 2; me.castShadow = true; scene.add(me); };
-        part(e.w + 2 * (o + 2.6), 3.2, 0, H + 1.6); part(2.6, H + 0.6, hw + o + 1.3, H / 2 - 0.3); part(2.6, H + 0.6, -(hw + o + 1.3), H / 2 - 0.3); }
+        part(e.w + 2 * (o + 2.6), top, 0, H + top / 2); const post = below ? H : H + 0.6; for (const sd of [1, -1]) part(2.6, post, sd * (hw + o + 1.3), H - post / 2); }
     } else if (e.deck) {
       const red = /golden gate/i.test(names[e.n]), d = acc(P[0], P[1], red ? 3 : 2);
       d.strip(wl, wlb); d.strip(wr, wrb); d.strip(wlb, wrb);
@@ -585,7 +596,7 @@ float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
     const hy = (x, z, rise) => y === null ? Math.max(groundH(x, z), 1.2) + 0.31 : y + rise + 0.27;            /* on a freeway the patch tilts with the road */
     const a = acc(nd[0], nd[1], 4), base = a.pos.length / 3, n = ring.length;
     a.pos.push(nd[0], hy(nd[0], nd[1], 0), nd[1]); a.uv.push(nd[0] / 9, nd[1] / 9);
-    ring.forEach(([x, z, rise], q) => { a.pos.push(x, hy(x, z, rise), z); a.uv.push(x / 9, z / 9); a.idx.push(base, base + 1 + q, base + 1 + (q + 1) % n); });
+    ring.forEach(([x, z, rise], q) => { a.pos.push(x, hy(x, z, rise), z); a.uv.push(x / 9, z / 9); const [x2, z2] = ring[(q + 1) % n], up = (z - nd[1]) * (x2 - nd[0]) - (x - nd[0]) * (z2 - nd[1]) >= 0, i1 = base + 1 + q, i2 = base + 1 + (q + 1) % n; a.idx.push(base, up ? i1 : i2, up ? i2 : i1); });            /* always face up: a folded-over corner used to show as a black shard */
   });
   for (const a of buckets.values()) { const m = a.mesh(mats[a.type]); m.receiveShadow = true; scene.add(m); if (a.type === 9) lod.push({ x: a.cx, z: a.cz, r2: 1500 * 1500, meshes: [m], v: true }); }
   const pm = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 1, 2.4).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: 0xb4b0a4 }), piers.length), M = new THREE.Matrix4();
@@ -1794,7 +1805,7 @@ function stepBikes(dt) {
       if (!opts.length) { if (e.o) { b.on = false; continue; } b.dir = -b.dir; b.s = 0; }
       else { let pick = opts[Math.floor(rnd() * opts.length)]; if (rnd() < 0.8) { let bd = -2; for (const o of opts) { const ne = edges[o[0]]; posOn(ne, o[1] === 0 ? 0 : ne.len); const dd = (pt.tx * cx + pt.tz * cz) * (o[1] === 0 ? 1 : -1); if (dd > bd) { bd = dd; pick = o; } } } b.ei = pick[0]; b.dir = pick[1] === 0 ? 1 : -1; b.s = 0; e = edges[b.ei]; } }
     posOn(e, b.dir > 0 ? b.s : e.len - b.s); const off = bikeOff(e), tx = pt.tx * b.dir, tz = pt.tz * b.dir; if (v > 0.1) walkTo(b, pt.x - tz * off, pt.z + tx * off, v * 1.35, dt);
-    const d2 = (b.x - P.x) ** 2 + (b.z - P.z) ** 2; if (d2 > 270 * 270) { b.on = false; continue; }
+    const d2 = (b.x - P.x) ** 2 + (b.z - P.z) ** 2; if (d2 > 270 * 270 || onFreeway(b.x, b.z, y)) { b.on = false; continue; }
     if (mode === 'play' && sp > 3 && P.air < 0.05 && d2 < 20 && Math.abs(y - P.y) < 2.5) { const al = (b.x - P.x) * fx + (b.z - P.z) * fz, la = (b.x - P.x) * fz - (b.z - P.z) * fx; if (Math.abs(al) < 2.9 && Math.abs(la) < 1.15) { b.down = 8; b.kx = P.vx * 0.5; b.kz = P.vz * 0.5; P.vx *= 0.8; P.vz *= 0.8; fine(150 + Math.round(sp * 4), 'you hit a cyclist'); bump(2.5); shake = 1; thud(); continue; } }
     bM.compose(bV.set(b.x, y, b.z), bQ.setFromEuler(bE.set(0, b.yaw, 0)), bS1); bikeFix.setMatrixAt(k, bM); bikeTop.setMatrixAt(k, bM);
   }
@@ -2006,6 +2017,7 @@ function stepPeds(dt) {
     if (street) p.dodge += ((d2 < 40 && sp > 1 && sp < 9 ? 2.2 : 0) - p.dodge) * Math.min(1, dt * 6);
     walkTo(p, tx, tz, v * (p.cross ? 1.15 : 1.5), dt);
     const y = street ? walkY(p.x, p.z) - (p.cross ? 0.1 : 0) : groundH(p.x, p.z) + 0.02;
+    if (street && onFreeway(p.x, p.z, y)) { p.on = false; hidePed(k); continue; }            /* the map lost a few underpasses: nobody walks across a freeway */
     if (mode === 'play' && sp > 3 && P.air < 0.05 && d2 < 16 && Math.abs(y - P.y) < 2) { const al = (p.x - P.x) * fx + (p.z - P.z) * fz, la = (p.x - P.x) * fz - (p.z - P.z) * fx; if (Math.abs(al) < 2.5 && Math.abs(la) < 1.08) { hitPed(p, sp); continue; } }
     drawPed(k, p, y, 0);
   }
@@ -2959,7 +2971,8 @@ function stepCamera(dt, snap) {
   const sp = Math.hypot(P.vx, P.vz);
   if (cam === 4) { const h = P.tun ? 5.9 : 46 + sp * 0.7; camPos.set(P.x + fx * (6 + sp * 0.5), P.y + h, P.z + fz * (6 + sp * 0.5)); camera.position.copy(camPos); camera.up.set(fx, 0, fz); camera.lookAt(camPos.x, P.y, camPos.z); return; }
   const farCam = cam === 1, dist = ((farCam ? 17 : 9.8) + sp * (farCam ? 0.09 : 0.06)) * CAMD[SAVE.camD || 0].m, tx = P.x - fx * dist * back, tz = P.z - fz * dist * back;
-  const ty = P.tun ? P.y + 4.4 : Math.max(P.y + (farCam ? 9 : 4.9), surfaceAt(tx, tz, P.y + 5) + 2.2), k = snap ? 1 : Math.min(1, dt * 6);
+  const roofY = P.tun ? 0 : deckNear(tx, tz, P.y + 3.6, P.y + 13, 1), ty = P.tun ? P.y + 4.4 : roofY ? Math.min(P.y + (farCam ? 9 : 4.9), roofY - 2.4) : Math.max(P.y + (farCam ? 9 : 4.9), surfaceAt(tx, tz, P.y + 5) + 2.2),            /* under another deck the camera stays below it */
+    k = snap ? 1 : Math.min(1, dt * 6);
   camPos.x += (tx - camPos.x) * k; camPos.y += (ty - camPos.y) * k; camPos.z += (tz - camPos.z) * k;
   camera.position.copy(camPos);
   if (shake > 0) { const shk = SAVE.noShake ? 0 : shake; camera.position.x += (Math.random() - 0.5) * shk; camera.position.y += (Math.random() - 0.5) * shk; shake = Math.max(0, shake - dt * 2.5); }
