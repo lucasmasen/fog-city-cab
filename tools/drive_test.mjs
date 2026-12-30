@@ -37,10 +37,10 @@ await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
 const br = await chromium.launch({ executablePath: process.env.CHROME, headless: true, args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
 const guard = setTimeout(() => { console.log('TIME UP: closing the browser'); br.close().finally(() => process.exit(2)); }, +(process.env.MAXMS || 170000));
 try {
-  const pg = await (await br.newContext({ viewport: { width: 1100, height: 640 } })).newPage(), errs = []; pg.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); }); pg.on('pageerror', e => errs.push('pageerror ' + e.message.slice(0, 200)));
+  const pg = await (await br.newContext({ viewport: { width: 800, height: 480 } })).newPage(), errs = []; pg.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); }); pg.on('pageerror', e => errs.push('pageerror ' + e.message.slice(0, 200)));
   await pg.addInitScript(() => { let s = 7; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => window.__hold ? 0 : raf(f); });            // same traffic every time; the test runs the clock itself
   const load = async () => { const t0 = Date.now(); await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html`); await pg.waitForFunction(() => window.__drive, null, { timeout: 60000 }); if (!load.n) console.log('loaded in ' + (Date.now() - t0) + ' ms'); load.n = 1; await pg.waitForTimeout(800);
-  await pg.mouse.click(550, 320); await pg.waitForTimeout(500); await pg.evaluate(() => { window.__hold = true; window.__draw = window.__drive.gl.renderer.render; }); }; await load(); const tot = { km: 0, air: 0, crash: 0, car: 0, bump: 0, fall: 0, lost: 0 };
+  await pg.mouse.click(400, 240); await pg.waitForTimeout(500); await pg.evaluate(() => { window.__hold = true; window.__draw = window.__drive.gl.renderer.render; }); }; await load(); const tot = { km: 0, air: 0, crash: 0, car: 0, bump: 0, fall: 0, lost: 0 };
   for (const [ri, run] of runs.entries()) { if (ri && (!run.ramp || ri % 6 === 0)) await load();            /* a fresh cab */
     const r = await pg.evaluate(({ P, TOP, shots }) => new Promise(done => { const D = window.__drive, R = D.gl.renderer; R.render = () => {};
       const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = S[S.length - 1];
