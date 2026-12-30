@@ -1,5 +1,5 @@
 [
-{"at": [37.70483, -122.47214], "top": "John Daly Boulevard", "top_bearing": 74, "under": "Alemany Boulevard", "under_bearing": 11, "layers": [1, 0]},
+{"at": [37.70483, -122.47214], "top": "John Daly Boulevard", "top_bearing": 74, "under": "Alemany Boulevard", "under_bearing": 11, "layers": [1, 0], "move": "both"},
 {"at": [37.70502, -122.47209], "top": "John Daly Boulevard", "top_bearing": 75, "under": "Alemany Boulevard", "under_bearing": 11, "layers": [1, 0]},
 {"at": [37.7051, -122.47173], "top": "Junipero Serra Boulevard", "top_bearing": 5, "under": "Junipero Serra Freeway", "under_bearing": 21, "layers": [0, -1]},
 {"at": [37.70536, -122.47095], "top": "motorway_link", "top_bearing": 179, "under": "John F Foran Freeway", "under_bearing": 19, "layers": [1, 0]},
