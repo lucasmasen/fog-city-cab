@@ -61,11 +61,10 @@ notes: edit tools/game.src.html, then run python3 build.py inside tools/ to rege
 2026-12-29 17h Pacific: phone fare offers expire after 100 s with a countdown bar, expired ones refresh, distance live (node test). 1 feature commit plus this log (quota 5, stopped short: other open items need hands-on play in a real browser, no padding). issue #294 opened; PR #295 opened and merged via gh api.
 
 ## today's request
-finish the freeways (lucas asked 12/29: "make all the roads actually accurate and highways drivable", then "keep tweaking use screenshots"). done so far: smooth heights, real lane counts and lane paint, solid dividers and guardrails, exit signs, light poles, traffic in every lane at freeway speed. what is left, in this order. build no new fare types, missions, badges or phone cards until it is done:
+none
 
-   a. done 12/30 10h: ramps hold the freeway lane's height until clear of it (smooth_roads.py `hold`; the hop at 37.76940, -122.40736 is gone; issue #298 / PR #299).
-   b. small leftovers at overpasses. done 12/30 10h: john daly over alemany now has more than 4.9 m (overpasses.json `move: both`, issue #300 / PR #301). still open: a traffic light standing alone in the cesar chavez interchange (near 37.7491, -122.4048), and sidewalk scraps where mount vernon ave meets its bridge over 280. the coordinates first written here for mount vernon (37.7067, -122.4343) are a residential street on south hill, not the bridge; mount vernon avenue's bridge piece (edge 6919) is at 37.71845, -122.44876 and top-down screenshots at 37.7186 and 37.7188 showed clean sidewalks, so look further along it, or drop the item if nothing shows.
-   done 12/29: overpasses and underpasses. every place where two roads cross now has one on top and one below with room between them, and the lost underpasses are open. the lane lines ease into a new width.
+## road notes (the freeway request of 12/29 is finished: heights, lane counts and paint, ramps, overpasses, lone signals; kept here for whoever touches roads next)
+done 12/31 10h: ten traffic lights that stood where only ramps and freeway pieces meet (one in the cesar chavez interchange) are gone (issue #302 / PR #303). the low clearance at 37.7492, -122.4049 is gone too: the lowest room under any crossing in the city is now 4.63 m (fillmore over geary), joins over 1 m 0, barriers in a lane 0. the sidewalk scraps by the mount vernon bridge never showed in screenshots, so that item is dropped.
 
 how overpasses work: the map import lost which road is on top at 97 places. `tools/overpasses.json` lists them (read from openstreetmap). to fix a crossing, add a line there and rerun `python3 tools/smooth_roads.py`, then build. in the browser, `__drive.overs()` lists every crossing with the room between the roads (nothing under 4.3 m now) and `__drive.joins(1)` lists places where roads that meet are more than 1 m apart (must be empty). `node tools/drive_test.mjs streets` drives every city street that goes over or under something; it may clip parked cars, cyclists and people, but must never say "hit the barrier". the resets at 37.819, -122.295 and 37.845, -122.478 are the edge of the map.
 
@@ -74,7 +73,6 @@ how to check: `node tools/drive_test.mjs` drives an empty road and must show 0 c
 rules for the roads: heights come from `tools/smooth_roads.py`. never hand-edit `h` in data/roads.json; change the script and rerun it, and rerun it after preprocess.py. before pushing any road change, `python3 tools/check_roads.py` must show no more than the 9 steep pieces and 2 jumps listed here, and never loosen its limits.
 - the 9 steep pieces (12 to 19%) are crossover drive, junipero serra and 19th avenue: city streets on real hills, left alone on purpose, so this check exits 1 and that is expected.
 - the 2 jumps (0.4 m) are ramps by the golden gate toll plaza, 37.80721, -122.47389. fix them if you are working there.
-- also rough: low clearance (2.6 m) at 37.7492, -122.4049.
 <!-- one-day override from the quiz, e.g. "add a pause menu" or "start a rhythm game". cleared after it's done. -->
 
 ## log
@@ -411,3 +409,4 @@ rules for the roads: heights come from `tools/smooth_roads.py`. never hand-edit 
 2026-12-30 10h Pacific: ramps hold the freeway lane height until clear of it, john daly over alemany gets 4.9 m+. check_roads still 9 steep and 2 jumps; ramp drive test 0 crashes besides a pedestrian. 2 commits plus this log (quota 7, stopped short: the two other leftovers need screenshots at a place i could not find yet, no padding). issues #298, #300 opened; PRs #299, #301 opened and merged via gh api.
 2026-12-30 18h Pacific: no game build this hour (quota 12, stopped short; 3 commits today vs target 86): index.html rebuilds identical. what is left of today's request (a lone traffic light near 37.7491, -122.4048 and sidewalk scraps by the mount vernon bridge) needs screenshots at a place only a real look can judge; no padding. 1 log commit. no issues or PRs.
 
+2026-12-31 10h Pacific: lone traffic lights in freeway interchanges removed (10 places), today's request closed and set to none, low clearance spot checked (4.63 m lowest now). 1 fix commit plus this log (quota 5, stopped short: the rest of the open items need hands-on play on a real machine, no padding). issue #302 opened; PR #303 opened and merged via gh api.
