@@ -1585,6 +1585,7 @@ const P = { x: SPAWN.x, z: SPAWN.z, th: 0, vx: 0, vz: 0, steer: 0, y: 0, yv: 0, 
 const CYC = 32, signals = [];            // { k, r, off, ap: [{ ei, end, g, dx, dz }] }
 nodes.forEach((nd, k) => {
   if (!nd[2] || inc[k].length < 3) return;
+  if (!inc[k].some(([ei]) => edges[ei].c >= 2 && edges[ei].c <= 7)) return;            // the map marks a few signals where only ramps and freeway pieces meet (10 of them, e.g. the cesar chavez interchange): no light there
   let ref = null, r = 0; const ap = [];
   for (const [ei, end] of inc[k]) {
     const e = edges[ei], a = end ? e.m - 1 : 0, b = end ? e.m - 2 : 1, dx = e.P[b * 3] - e.P[a * 3], dz = e.P[b * 3 + 1] - e.P[a * 3 + 1], il = 1 / (Math.hypot(dx, dz) || 1), an = Math.atan2(dz, dx);
