@@ -299,6 +299,9 @@ assert.equal(storyLeft(STORIES.find(s => s.id === 'ferry'), 100), 320, 'timed st
 assert.equal(storyLeft(STORIES.find(s => s.id === 'ferry'), 9999), 0, 'clock stops at zero');
 assert.equal(storyLeft(STORIES[0], 50), null, 'untimed stories have no clock');
 assert.equal(storyPick(STORIES.filter(s => s.id !== 'ferry').map(s => s.id), 135, false).id, 'ferry', 'last ferry unlocks at 135 fares');
+assert.equal(storyPick(STORIES.filter(s => s.id !== 'newyear').map(s => s.id), 155, false), null, 'countdown night is offered only after dark');
+assert.equal(storyPick(STORIES.filter(s => s.id !== 'newyear').map(s => s.id), 154, true), null, 'countdown night waits for 155 fares');
+assert.equal(storyPick(STORIES.filter(s => s.id !== 'newyear').map(s => s.id), 155, true).id, 'newyear', 'countdown night unlocks at 155 fares after dark');
 assert(STORIES.every(s => s.steps.length >= 3 && s.pay > 0 && s.intro), 'every story has steps, pay and intro');
 assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids are unique');
 { // every story stop is a real landmark
