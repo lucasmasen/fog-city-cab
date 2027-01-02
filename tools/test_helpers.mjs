@@ -302,6 +302,12 @@ assert.equal(storyPick(STORIES.filter(s => s.id !== 'ferry').map(s => s.id), 135
 assert.equal(storyPick(STORIES.filter(s => s.id !== 'newyear').map(s => s.id), 155, false), null, 'countdown night is offered only after dark');
 assert.equal(storyPick(STORIES.filter(s => s.id !== 'newyear').map(s => s.id), 154, true), null, 'countdown night waits for 155 fares');
 assert.equal(storyPick(STORIES.filter(s => s.id !== 'newyear').map(s => s.id), 155, true).id, 'newyear', 'countdown night unlocks at 155 fares after dark');
+assert.equal(storyPick(STORIES.filter(s => s.id !== 'kites').map(s => s.id), 175, false).id, 'kites', 'kite day unlocks at 175 fares, any hour');
+assert.equal(storyPick(STORIES.filter(s => s.id !== 'kites').map(s => s.id), 174, true), null, 'kite day waits for 175 fares');
+const placeBlock = src.match(/^const PLACES = \[[\s\S]*?\n\];/m)[0];
+const PLACE_NAMES = [...placeBlock.matchAll(/\[(?:'([^']+)'|"([^"]+)"), *-?\d/g)].map(m => m[1] || m[2]);
+assert(PLACE_NAMES.length > 30, 'parsed the landmark list');
+assert(STORIES.every(s => s.steps.every(st => PLACE_NAMES.includes(st.at))), 'every story stop is a real landmark');
 assert(STORIES.every(s => s.steps.length >= 3 && s.pay > 0 && s.intro), 'every story has steps, pay and intro');
 assert.equal(new Set(STORIES.map(s => s.id)).size, STORIES.length, 'story ids are unique');
 { // every story stop is a real landmark
